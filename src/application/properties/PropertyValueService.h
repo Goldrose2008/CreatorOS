@@ -22,6 +22,7 @@ public:
 
     std::vector<PropertyValue> getPropertyValuesForObject(std::int64_t objectId) const;
     std::optional<PropertyValue> getPropertyValue(std::int64_t objectId, std::int64_t propertyId) const;
+    std::vector<PropertyValue> preparePropertyValues(const Object &object, const std::vector<PropertyValue> &sourceValues, const std::optional<Object> &existingObject = std::nullopt) const;
 
     bool savePropertyValue(std::int64_t objectId, std::int64_t propertyId, const std::string &sourceValue);
     bool removePropertyValue(std::int64_t objectId, std::int64_t propertyId);
