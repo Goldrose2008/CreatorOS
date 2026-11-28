@@ -54,24 +54,24 @@ bool MainWindow::initialize(QString *errorMessage)
     accountRepository_ = std::make_unique<AccountRepository>(databaseManager_);
     contentRepository_ = std::make_unique<ContentRepository>(databaseManager_);
     contentTypeRepository_ = std::make_unique<ContentTypeRepository>(databaseManager_);
+    propertyDefinitionRepository_ = std::make_unique<PropertyDefinitionRepository>(databaseManager_);
+    propertyValueRepository_ = std::make_unique<PropertyValueRepository>(databaseManager_);
     objectTypeRepository_ = std::make_unique<ObjectTypeRepository>(databaseManager_);
     objectRepository_ = std::make_unique<ObjectRepository>(databaseManager_);
     objectRelationRepository_ = std::make_unique<ObjectRelationRepository>(databaseManager_);
     platformRepository_ = std::make_unique<PlatformRepository>(databaseManager_);
     projectRepository_ = std::make_unique<ProjectRepository>(databaseManager_);
-    propertyDefinitionRepository_ = std::make_unique<PropertyDefinitionRepository>(databaseManager_);
-    propertyValueRepository_ = std::make_unique<PropertyValueRepository>(databaseManager_);
     taskRepository_ = std::make_unique<TaskRepository>(databaseManager_);
     
     accountService_ = std::make_unique<AccountService>(*accountRepository_, *platformRepository_);
     contentService_ = std::make_unique<ContentService>(*contentRepository_, *projectRepository_, *contentTypeRepository_);
+    propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
+    propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     objectTypeService_ = std::make_unique<ObjectTypeService>(*objectTypeRepository_, *objectRepository_);
     objectService_ = std::make_unique<ObjectService>(*objectRepository_, *objectTypeRepository_);
     objectRelationService_ = std::make_unique<ObjectRelationService>(*objectRelationRepository_, *objectRepository_);
     platformService_ = std::make_unique<PlatformService>(*platformRepository_);
     projectService_ = std::make_unique<ProjectService>(*projectRepository_, *contentTypeRepository_);
-    propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
-    propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     taskService_ = std::make_unique<TaskService>(*taskRepository_, *projectRepository_, *contentRepository_);
     
     try

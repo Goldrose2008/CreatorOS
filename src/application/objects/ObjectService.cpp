@@ -10,8 +10,10 @@
 #include "../common/ServiceUtils.h"
 #include "../common/StringUtils.h"
 #include "../object_types/IObjectTypeRepository.h"
+#include "../properties/PropertyValueService.h"
 
-ObjectService::ObjectService(IObjectRepository &repository, IObjectTypeRepository &objectTypeRepository) : repository_(repository), objectTypeRepository_(objectTypeRepository)
+ObjectService::ObjectService(IObjectRepository &repository, IObjectTypeRepository &objectTypeRepository, PropertyValueService &propertyValueService) 
+    : repository_(repository), objectTypeRepository_(objectTypeRepository), propertyValueService_(propertyValueService)
 {
 }
 
@@ -81,22 +83,23 @@ void ObjectService::setObjectFields(Object &object, const Object &source) const
 
     object.objectTypeId = source.objectTypeId;
     object.name = normalizedName;
-    object.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
 }
 
-Object ObjectService::createObject(const Object &sourceObject)
+Object ObjectService::createObject(const Object &sourceObject, const std::vector<PropertyValue> &sourcePropertyValues)
 {
     Object object;
 
     setObjectFields(object, sourceObject);
 
     object.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+    object.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
     object.createdAt = object.updatedAt;
+    const std::vector<PropertyValue> propertyValues = propertyValueService_.preparePropertyValues(object, sourcePropertyValues);
 
-    return CreatorServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object    );
+    return CreatorServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object, propertyValues);
 }
 
-bool ObjectService::updateObject(const Object &sourceObject)
+bool ObjectService::updateObject(const Object &sourceObject, const std::vector<PropertyValue> &sourcePropertyValues)
 {
     const auto existingObject = CreatorServiceUtils::findEntityByID(repository_, sourceObject.id);
 
@@ -107,5 +110,8 @@ bool ObjectService::updateObject(const Object &sourceObject)
 
     setObjectFields(object, sourceObject);
 
-    return repository_.update(object);
+    object.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
+    const std::vector<PropertyValue> propertyValues = propertyValueService_.preparePropertyValues(object, sourcePropertyValues, existingObject);
+
+    return repository_.update(object, propertyValues);
 }

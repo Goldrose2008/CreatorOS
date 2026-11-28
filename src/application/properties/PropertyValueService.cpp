@@ -12,6 +12,7 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -44,6 +45,128 @@ std::optional<PropertyValue> PropertyValueService::getPropertyValue(std::int64_t
         return std::nullopt;
 
     return valueRepository_.findByObjectAndProperty(objectId, propertyId);
+}
+
+std::vector<PropertyValue> PropertyValueService::preparePropertyValues(
+    const Object &object,
+    const std::vector<PropertyValue> &sourceValues,
+    const std::optional<Object> &existingObject
+) const
+{
+    if (!object.objectTypeId.has_value())
+        throw std::invalid_argument("Object type is required.");
+
+    // Получаем все определения общих свойств и свойств текущего ObjectType.
+    std::vector<PropertyDefinition> definitions = definitionRepository_.findCommon();
+    const std::vector<PropertyDefinition> objectTypeDefinitions = definitionRepository_.findByObjectTypeId(object.objectTypeId.value());
+
+    definitions.insert(definitions.end(), objectTypeDefinitions.begin(), objectTypeDefinitions.end());
+
+    // Индексируем значения, полученные из формы.
+    std::unordered_map<std::int64_t, PropertyValue> sourceValuesByProperty;
+
+    for (const PropertyValue &value : sourceValues)
+    {
+        if (value.propertyId <= 0)
+            throw std::invalid_argument("Property ID must be positive.");
+
+        if (!sourceValuesByProperty.emplace(value.propertyId, value).second)
+            throw std::invalid_argument("Duplicate property value.");
+    }
+
+    // Получаем ранее сохранённые значения, если редактируется существующий Object.
+    std::unordered_map<std::int64_t, PropertyValue> existingValuesByProperty;
+
+    if (existingObject.has_value() && existingObject->id > 0)
+    {
+        const std::vector<PropertyValue> existingValues = valueRepository_.findByObjectId(existingObject->id);
+
+        for (const PropertyValue &value : existingValues)
+            existingValuesByProperty.emplace(value.propertyId, value);
+    }
+
+    // Тип не изменился — можно сохранять прежние значения его свойств.
+    const bool objectTypeUnchanged = existingObject.has_value() && existingObject->objectTypeId == object.objectTypeId;
+    std::vector<PropertyValue> preparedValues;
+
+    for (const PropertyDefinition &definition : definitions)
+    {
+        // Отключённые свойства не участвуют в сохранении.
+        if (!definition.isEnabled)
+            continue;
+
+        validatePropertyApplicability(definition, object);
+
+        std::optional<std::string> sourceValue;
+
+        // Значение из формы имеет наивысший приоритет.
+        const auto sourceIterator = sourceValuesByProperty.find(definition.id);
+
+        if (sourceIterator != sourceValuesByProperty.end())
+        {
+            sourceValue = sourceIterator->second.value;
+        }
+        else
+        {
+            // Общие свойства сохраняют прежние значения даже при смене ObjectType.
+            // Свойства ObjectType сохраняют прежние значения только при неизменном типе.
+            const bool canPreserveExistingValue = definition.scope == PropertyDefinitionScope::Common || objectTypeUnchanged;
+
+            if (canPreserveExistingValue)
+            {
+                const auto existingIterator = existingValuesByProperty.find(definition.id);
+
+                if (existingIterator != existingValuesByProperty.end())
+                    sourceValue = existingIterator->second.value;
+            }
+
+            // Если собственного значения нет, используем default_value.
+            if (!sourceValue.has_value() && definition.defaultValue.has_value())
+                sourceValue = definition.defaultValue;
+        }
+
+        std::optional<std::string> normalizedValue;
+
+        if (sourceValue.has_value())
+        {
+            const auto textSettings = definitionRepository_.findTextSettings(definition.id);
+            const auto entityReferenceSettings = definitionRepository_.findEntityReferenceSettings(definition.id);
+
+            normalizedValue = validateAndNormalizeValue(definition, textSettings, entityReferenceSettings, sourceValue.value());
+        }
+
+        // Проверяем обязательность после нормализации.
+        if (definition.isRequired)
+        {
+            bool hasValue = normalizedValue.has_value();
+
+            // Пустой массив не считается заполненным обязательным свойством.
+            if (hasValue && definition.isMultiple)
+            {
+                QJsonParseError parseError;
+                const QJsonDocument document = QJsonDocument::fromJson(QByteArray::fromStdString(normalizedValue.value()), &parseError);
+
+                if (parseError.error != QJsonParseError::NoError || !document.isArray() || document.array().isEmpty())
+                    hasValue = false;
+            }
+
+            if (!hasValue)
+                throw std::invalid_argument("Required property value is missing.");
+        }
+
+        // Отсутствующие необязательные значения не записываем.
+        if (!normalizedValue.has_value())
+            continue;
+
+        PropertyValue preparedValue;
+
+        preparedValue.objectId = object.id;
+        preparedValue.propertyId = definition.id;
+        preparedValue.value = normalizedValue.value();
+        preparedValues.push_back(std::move(preparedValue));
+    }
+
+    return preparedValues;
 }
 
 void PropertyValueService::validatePropertyApplicability(const PropertyDefinition &definition, const Object &object) const

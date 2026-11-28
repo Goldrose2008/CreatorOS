@@ -19,8 +19,8 @@ public:
 
     bool existsActiveByName(const std::string &name, const std::optional<std::int64_t> &excludeId = std::nullopt) const override;
 
-    std::int64_t create(const Object &object) override;
-    bool update(const Object &object) override;
+    std::int64_t create(const Object &object, const std::vector<PropertyValue> &propertyValues) override;
+    bool update(const Object &object, const std::vector<PropertyValue> &propertyValues) override;
     bool removePermanently(std::int64_t id) override;
 
 private:
