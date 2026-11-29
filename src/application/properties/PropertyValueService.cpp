@@ -382,7 +382,12 @@ std::optional<std::string> PropertyValueService::validateAndNormalizeValue(
         if (parseError.error != QJsonParseError::NoError || !document.isArray() || document.array().size() != 1)
             throw std::invalid_argument("Single property value must be a valid JSON scalar.");
 
-        values.append(document.array().first());
+        const QJsonValue value = document.array().first();
+
+        if (value.isNull())
+            return std::nullopt;
+
+        values.append(value);
     }
 
     std::unordered_set<std::string> uniqueValues;
