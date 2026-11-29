@@ -22,6 +22,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <algorithm>
 #include <exception>
 
 #include "../../components/forms/FormField.h"
@@ -114,8 +115,29 @@ ObjectEditorDialog::ObjectEditorDialog(
         this,
         [this](int)
         {
+            QHash<qint64, std::optional<std::string>> commonValues;
+
+            // Сохраняем текущие значения общих свойств перед перестроением формы.
+            for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+            {
+                if (definition.scope != PropertyDefinitionScope::Common)
+                    continue;
+
+                commonValues.insert(definition.id, getPropertyEditorValue(definition));
+            }
+
             loadPropertyDefinitions();
             rebuildPropertyEditors();
+
+            // Возвращаем значения общих свойств.
+            for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+            {
+                if (definition.scope != PropertyDefinitionScope::Common)
+                    continue;
+
+                if (commonValues.contains(definition.id))
+                    setPropertyEditorValue(definition, commonValues.value(definition.id));
+            }
         }
     );
 
@@ -143,6 +165,23 @@ ObjectEditorDialog::ObjectEditorDialog(
 
             if (date.isValid())
                 deadlineEdit_->setDate(date);
+        }
+
+        const std::vector<PropertyValue> existingValues = propertyValueService_.getPropertyValuesForObject(objectId_);
+
+        for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+        {
+            const auto valueIterator = std::find_if(
+                existingValues.begin(),
+                existingValues.end(),
+                [&definition](const PropertyValue &value)
+                {
+                    return value.propertyId == definition.id;
+                }
+            );
+
+            if (valueIterator != existingValues.end())
+                setPropertyEditorValue(definition, valueIterator->value);
         }
     }
 
@@ -299,7 +338,11 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
 
         case PropertyValueType::Boolean:
         {
-            editor = new QCheckBox(propertiesContainer_);
+            auto *checkBox = new QCheckBox(propertiesContainer_);
+            checkBox->setTristate(true);
+            checkBox->setCheckState(Qt::PartiallyChecked);
+
+            editor = checkBox;
             break;
         }
 
@@ -348,6 +391,7 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
     field->setField(editor);
     propertiesLayout_->addWidget(field);
     propertyEditors_.insert(definition.id, editor);
+    setPropertyEditorValue(definition, definition.defaultValue);
 }
 
 std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const PropertyDefinition &definition) const
@@ -393,7 +437,7 @@ std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const Prop
         {
             auto *checkBox = qobject_cast<QCheckBox *>(editor);
 
-            if (checkBox == nullptr)
+            if (checkBox == nullptr || checkBox->checkState() == Qt::PartiallyChecked)
                 return std::nullopt;
 
             jsonValue = checkBox->isChecked();
@@ -464,3 +508,141 @@ void ObjectEditorDialog::collectPropertyValues()
     }
 }
 
+void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value)
+{
+    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
+
+    if (editor == nullptr)
+        return;
+
+    if (!value.has_value())
+    {
+        switch (definition.valueType)
+        {
+            case PropertyValueType::Text:
+            case PropertyValueType::Number:
+            case PropertyValueType::EntityReference:
+            {
+                auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+                if (lineEdit != nullptr)
+                    lineEdit->clear();
+
+                break;
+            }
+
+            case PropertyValueType::Boolean:
+            {
+                auto *checkBox = qobject_cast<QCheckBox *>(editor);
+
+                if (checkBox != nullptr)
+                    checkBox->setCheckState(Qt::PartiallyChecked);
+
+                break;
+            }
+
+            case PropertyValueType::Date:
+            {
+                auto *dateEdit = qobject_cast<QDateEdit *>(editor);
+
+                if (dateEdit != nullptr)
+                    dateEdit->setDate(QDate::currentDate());
+
+                break;
+            }
+
+            case PropertyValueType::DateTime:
+            {
+                auto *dateTimeEdit = qobject_cast<QDateTimeEdit *>(editor);
+
+                if (dateTimeEdit != nullptr)
+                    dateTimeEdit->setDateTime(QDateTime::currentDateTime());
+
+                break;
+            }
+        }
+
+        return;
+    }
+
+    const QByteArray wrappedJson =QByteArray("[") + QByteArray::fromStdString(value.value()) + QByteArray("]");
+    const QJsonDocument document = QJsonDocument::fromJson(wrappedJson);
+
+    if (!document.isArray() || document.array().size() != 1)
+        return;
+
+    const QJsonValue jsonValue = document.array().first();
+
+    switch (definition.valueType)
+    {
+        case PropertyValueType::Text:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit != nullptr && jsonValue.isString())
+                lineEdit->setText(jsonValue.toString());
+
+            break;
+        }
+
+        case PropertyValueType::Number:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit != nullptr && jsonValue.isDouble())
+                lineEdit->setText(QString::number(jsonValue.toDouble(), 'g', 17));
+
+            break;
+        }
+
+        case PropertyValueType::Boolean:
+        {
+            auto *checkBox = qobject_cast<QCheckBox *>(editor);
+
+            if (checkBox != nullptr && jsonValue.isBool())
+                checkBox->setCheckState(jsonValue.toBool() ? Qt::Checked : Qt::Unchecked);
+
+            break;
+        }
+
+        case PropertyValueType::Date:
+        {
+            auto *dateEdit = qobject_cast<QDateEdit *>(editor);
+
+            if (dateEdit != nullptr && jsonValue.isString())
+            {
+                const QDate date = QDate::fromString(jsonValue.toString(), Qt::ISODate);
+
+                if (date.isValid())
+                    dateEdit->setDate(date);
+            }
+
+            break;
+        }
+
+        case PropertyValueType::DateTime:
+        {
+            auto *dateTimeEdit = qobject_cast<QDateTimeEdit *>(editor);
+
+            if (dateTimeEdit != nullptr && jsonValue.isString())
+            {
+                const QDateTime dateTime = QDateTime::fromString(jsonValue.toString(), Qt::ISODateWithMs);
+
+                if (dateTime.isValid())
+                    dateTimeEdit->setDateTime(dateTime.toLocalTime());
+            }
+
+            break;
+        }
+
+        case PropertyValueType::EntityReference:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit != nullptr && jsonValue.isString())
+                lineEdit->setText(jsonValue.toString());
+
+            break;
+        }
+    }
+}

@@ -71,4 +71,5 @@ private:
     void collectPropertyValues();
     QWidget *createSingleValueEditor(const PropertyDefinition &definition);
     std::optional<std::string> getPropertyEditorValue(const PropertyDefinition &definition) const;
+    void setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value);
 };
