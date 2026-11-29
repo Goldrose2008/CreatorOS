@@ -267,3 +267,81 @@ void ObjectEditorDialog::rebuildPropertyEditors()
         createPropertyEditor(definition);
     }
 }
+
+void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definition)
+{
+    QWidget *editor = nullptr;
+
+    switch (definition.valueType)
+    {
+        case PropertyValueType::Text:
+        {
+            auto *lineEdit = new QLineEdit(propertiesContainer_);
+            editor = lineEdit;
+            break;
+        }
+
+        case PropertyValueType::Number:
+        {
+            auto *lineEdit = new QLineEdit(propertiesContainer_);
+
+            auto *validator = new QDoubleValidator(lineEdit);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+        }
+
+        case PropertyValueType::Boolean:
+        {
+            editor = new QCheckBox(propertiesContainer_);
+            break;
+        }
+
+        case PropertyValueType::Date:
+        {
+            auto *dateEdit = new QDateEdit(propertiesContainer_);
+
+            dateEdit->setCalendarPopup(true);
+            dateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+            dateEdit->setDate(QDate::currentDate());
+
+            editor = dateEdit;
+            break;
+        }
+
+        case PropertyValueType::DateTime:
+        {
+            auto *dateTimeEdit = new QDateTimeEdit(propertiesContainer_);
+
+            dateTimeEdit->setCalendarPopup(true);
+            dateTimeEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+            dateTimeEdit->setDateTime(QDateTime::currentDateTime());
+
+            editor = dateTimeEdit;
+            break;
+        }
+
+        case PropertyValueType::EntityReference:
+        {
+            auto *lineEdit = new QLineEdit(propertiesContainer_);
+            lineEdit->setPlaceholderText(QStringLiteral("UUID"));
+            editor = lineEdit;
+            break;
+        }
+    }
+
+    if (editor == nullptr)
+        return;
+
+    auto *field = new FormField(propertiesContainer_);
+    field->setLabel(QString::fromUtf8(definition.name.c_str()));
+
+    if (definition.description.has_value())
+        field->setDescription(QString::fromUtf8(definition.description->c_str()));
+
+    field->setField(editor);
+    propertiesLayout_->addWidget(field);
+    propertyEditors_.insert(definition.id, editor);
+}
