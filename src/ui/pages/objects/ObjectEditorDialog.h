@@ -1,19 +1,23 @@
 
 #pragma once
 
+#include <QHash>
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 #include "../../components/forms/EditorDialog.h"
 #include "../../../domain/models/Object.h"
+#include "../../../domain/models/PropertyDefinition.h"
 #include "../../../domain/models/PropertyValue.h"
 
+class QCheckBox;
 class QComboBox;
+class QDateEdit;
 class QLineEdit;
 class QPlainTextEdit;
-class QCheckBox;
-class QDateEdit;
+class QScrollArea;
+class QVBoxLayout;
 class QWidget;
 
 class ObjectService;
@@ -54,6 +58,13 @@ private:
     QPlainTextEdit *descriptionEdit_;
     QCheckBox *deadlineCheck_;
     QDateEdit *deadlineEdit_;
-
+    
+    QVBoxLayout *propertiesLayout_;
+    QWidget *propertiesContainer_;
+    QHash<qint64, QWidget*> propertyEditors_;
+    std::vector<PropertyDefinition> currentPropertyDefinitions_;
     std::vector<PropertyValue> propertyValues_;
+
+    void rebuildPropertyEditors();
+    void loadPropertyDefinitions();
 };

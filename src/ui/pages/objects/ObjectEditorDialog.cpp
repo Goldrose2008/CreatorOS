@@ -8,8 +8,10 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
-#include <QVBoxLayout>
+#include <QScrollArea>
 #include <QVariant>
+#include <QVBoxLayout>
+#include <QWidget>
 
 #include <exception>
 
@@ -47,7 +49,9 @@ ObjectEditorDialog::ObjectEditorDialog(
       nameEdit_(new QLineEdit(this)),
       descriptionEdit_(new QPlainTextEdit(this)),
       deadlineCheck_(new QCheckBox(this)),
-      deadlineEdit_(new QDateEdit(this))
+      deadlineEdit_(new QDateEdit(this)),
+      propertiesContainer_(new QWidget(this)),
+      propertiesLayout_(new QVBoxLayout(propertiesContainer_))
 {
     resize(620, 680);
 
@@ -80,10 +84,34 @@ ObjectEditorDialog::ObjectEditorDialog(
     contentLayout()->addWidget(deadlineCheck_);
     contentLayout()->addWidget(deadlineField);
 
+    propertiesLayout_->setContentsMargins(0, 0, 0, 0);
+    propertiesLayout_->setSpacing(8);
+
+    auto *propertiesScrollArea = new QScrollArea(this);
+    propertiesScrollArea->setWidgetResizable(true);
+    propertiesScrollArea->setFrameShape(QFrame::NoFrame);
+    propertiesScrollArea->setWidget(propertiesContainer_);
+
+    contentLayout()->addWidget(propertiesScrollArea);
+
     const std::vector<ObjectType> objectTypes = objectTypeService_.getAllObjectTypes();
 
     for (const ObjectType &objectType : objectTypes)
         objectTypeCombo_->addItem(QString::fromUtf8(objectType.name.c_str()), QVariant::fromValue<qlonglong>(objectType.id));
+
+    connect(
+        objectTypeCombo_,
+        &QComboBox::currentIndexChanged,
+        this,
+        [this](int)
+        {
+            loadPropertyDefinitions();
+            rebuildPropertyEditors();
+        }
+    );
+
+    loadPropertyDefinitions();
+    rebuildPropertyEditors();
 
     if (object.has_value())
     {
@@ -184,5 +212,42 @@ bool ObjectEditorDialog::applyChanges()
         );
 
         return false;
+    }
+}
+
+void ObjectEditorDialog::loadPropertyDefinitions()
+{
+    currentPropertyDefinitions_.clear();
+
+    if (objectTypeCombo_->currentIndex() < 0)
+        return;
+
+    const std::int64_t objectTypeId = objectTypeCombo_->currentData().toLongLong();
+    const std::vector<PropertyDefinition> commonProperties = propertyDefinitionService_.getCommonProperties();
+    const std::vector<PropertyDefinition> typeProperties = propertyDefinitionService_.getPropertiesByObjectTypeID(objectTypeId);
+
+    for (const PropertyDefinition &definition : commonProperties)
+    {
+        if (definition.isEnabled)
+            currentPropertyDefinitions_.push_back(definition);
+    }
+
+    for (const PropertyDefinition &definition : typeProperties)
+    {
+        if (definition.isEnabled)
+            currentPropertyDefinitions_.push_back(definition);
+    }
+}
+
+void ObjectEditorDialog::rebuildPropertyEditors()
+{
+    propertyEditors_.clear();
+
+    while (QLayoutItem *item = propertiesLayout_->takeAt(0))
+    {
+        if (item->widget())
+            item->widget()->deleteLater();
+
+        delete item;
     }
 }
