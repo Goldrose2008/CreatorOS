@@ -1,0 +1,188 @@
+
+#include "ObjectEditorDialog.h"
+
+#include <QComboBox>
+#include <QCheckBox>
+#include <QDateEdit>
+#include <QDate>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
+#include <QVariant>
+
+#include <exception>
+
+#include "../../components/forms/FormField.h"
+#include "../../localization/LocalizationService.h"
+#include "../../../application/objects/ObjectService.h"
+#include "../../../application/object_types/ObjectTypeService.h"
+#include "../../../application/properties/PropertyDefinitionService.h"
+#include "../../../application/properties/PropertyValueService.h"
+#include "../../../domain/models/ObjectType.h"
+
+ObjectEditorDialog::ObjectEditorDialog(
+    ObjectService &objectService,
+    ObjectTypeService &objectTypeService,
+    PropertyDefinitionService &propertyDefinitionService,
+    PropertyValueService &propertyValueService,
+    LocalizationService &localization,
+    QWidget *parent,
+    std::optional<Object> object
+)
+    : EditorDialog(
+        object.has_value() ? Mode::Edit : Mode::Create,
+        object.has_value() ? localization.text(QStringLiteral("common.dialog.edit.title")) : localization.text(QStringLiteral("objects.create.title")),
+        localization.text(QStringLiteral("common.action.save")),
+        localization.text(QStringLiteral("common.action.cancel")),
+        parent
+    ),
+      objectService_(objectService),
+      objectTypeService_(objectTypeService),
+      propertyDefinitionService_(propertyDefinitionService),
+      propertyValueService_(propertyValueService),
+      localization_(localization),
+      objectId_(object.has_value() ? object->id : 0),
+      objectTypeCombo_(new QComboBox(this)),
+      nameEdit_(new QLineEdit(this)),
+      descriptionEdit_(new QPlainTextEdit(this)),
+      deadlineCheck_(new QCheckBox(this)),
+      deadlineEdit_(new QDateEdit(this))
+{
+    resize(620, 680);
+
+    auto *objectTypeField = new FormField(this);
+    objectTypeField->setLabel(localization_.text(QStringLiteral("objects.type")));
+    objectTypeField->setField(objectTypeCombo_);
+
+    auto *nameField = new FormField(this);
+    nameField->setLabel(localization_.text(QStringLiteral("common.label.name")));
+    nameField->setField(nameEdit_);
+
+    auto *descriptionField = new FormField(this);
+    descriptionField->setLabel(localization_.text(QStringLiteral("common.label.description")));
+    descriptionField->setField(descriptionEdit_);
+
+    auto *deadlineField = new FormField(this);
+    deadlineField->setLabel(localization_.text(QStringLiteral("objects.deadline")));
+    deadlineField->setField(deadlineEdit_);
+
+    deadlineCheck_->setText(localization_.text(QStringLiteral("objects.deadline.enabled")));
+    deadlineEdit_->setCalendarPopup(true);
+    deadlineEdit_->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+
+    const QDate tomorrow = QDate::currentDate().addDays(1);
+    deadlineEdit_->setDate(tomorrow);
+
+    contentLayout()->addWidget(objectTypeField);
+    contentLayout()->addWidget(nameField);
+    contentLayout()->addWidget(descriptionField);
+    contentLayout()->addWidget(deadlineCheck_);
+    contentLayout()->addWidget(deadlineField);
+
+    const std::vector<ObjectType> objectTypes = objectTypeService_.getAllObjectTypes();
+
+    for (const ObjectType &objectType : objectTypes)
+        objectTypeCombo_->addItem(QString::fromUtf8(objectType.name.c_str()), QVariant::fromValue<qlonglong>(objectType.id));
+
+    if (object.has_value())
+    {
+        nameEdit_->setText(QString::fromUtf8(object->name.c_str()));
+
+        if (object->description.has_value())
+            descriptionEdit_->setPlainText(QString::fromUtf8(object->description->c_str()));
+
+        if (object->objectTypeId.has_value())
+        {
+            const int index = objectTypeCombo_->findData(QVariant::fromValue<qlonglong>(object->objectTypeId.value()));
+
+            if (index >= 0)
+                objectTypeCombo_->setCurrentIndex(index);
+        }
+
+        if (object->deadlineAt.has_value())
+        {
+            const QDate date = QDate::fromString(QString::fromUtf8(object->deadlineAt->c_str()), Qt::ISODate);
+
+            if (date.isValid())
+                deadlineEdit_->setDate(date);
+        }
+    }
+
+    deadlineCheck_->setChecked(true);
+
+    connect(
+        deadlineCheck_,
+        &QCheckBox::toggled,
+        deadlineEdit_,
+        &QDateEdit::setEnabled
+    );
+
+    deadlineEdit_->setEnabled(deadlineCheck_->isChecked());
+
+    if (objectTypeCombo_->count() == 0)
+    {
+        setSaveEnabled(false);
+
+        QMessageBox::warning(
+            this,
+            localization_.text(QStringLiteral("common.state.error.title")),
+            localization_.text(QStringLiteral("objects.type.none_available"))
+        );
+    }
+}
+
+bool ObjectEditorDialog::applyChanges()
+{
+    if (nameEdit_->text().trimmed().isEmpty())
+    {
+        QMessageBox::warning(
+            this,
+            localization_.text(QStringLiteral("common.state.error.title")),
+            localization_.text(QStringLiteral("common.validation.name_required"))
+        );
+
+        nameEdit_->setFocus();
+        return false;
+    }
+
+    if (objectTypeCombo_->currentIndex() < 0)
+        return false;
+
+    Object sourceObject;
+
+    sourceObject.id = objectId_;
+    sourceObject.name = nameEdit_->text().toStdString();
+    sourceObject.description = descriptionEdit_->toPlainText().toStdString();
+    sourceObject.objectTypeId = objectTypeCombo_->currentData().toLongLong();
+
+    if (deadlineCheck_->isChecked())
+        sourceObject.deadlineAt = deadlineEdit_->date().toString(Qt::ISODate).toStdString();
+    else
+        sourceObject.deadlineAt = std::nullopt;
+
+    try
+    {
+        if (isEditMode())
+        {
+            if (!objectService_.updateObject(sourceObject, propertyValues_))
+                return false;
+        }
+        else
+        {
+            objectService_.createObject(sourceObject, propertyValues_);
+        }
+
+        return true;
+    }
+    catch (const std::exception &)
+    {
+        QMessageBox::warning(
+            this,
+            localization_.text(QStringLiteral("common.state.error.title")),
+            localization_.text(QStringLiteral("objects.save.error"))
+        );
+
+        return false;
+    }
+}

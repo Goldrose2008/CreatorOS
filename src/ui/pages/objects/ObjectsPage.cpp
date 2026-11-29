@@ -7,12 +7,15 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QStringList>
-#include <QVBoxLayout>
 #include <QtMath>
+#include <QVBoxLayout>
 
 #include <exception>
 
+#include "ObjectEditorDialog.h"
 #include "../../components/entity/EntityCard.h"
 #include "../../components/entity/EntityList.h"
 #include "../../components/layout/PageHeader.h"
@@ -51,6 +54,22 @@ ObjectsPage::ObjectsPage(
     auto *header = new PageHeader(this);
     header->setTitle(localization_.text(QStringLiteral("objects")));
     header->setDescription(localization_.text(QStringLiteral("objects.description")));
+
+    auto *createButton = new QPushButton(localization_.text(QStringLiteral("objects.create.title")), header);
+    header->addAction(createButton);
+
+    connect(
+        createButton,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            ObjectEditorDialog dialog(objectService_, objectTypeService_, propertyDefinitionService_, propertyValueService_, localization_, this);
+
+            if (dialog.exec() == QDialog::Accepted)
+                reload();
+        }
+    );
 
     objectList_->setEmptyState(QString(), localization_.text(QStringLiteral("objects.empty.description")));
     layout->addWidget(header);
@@ -92,6 +111,21 @@ void ObjectsPage::reload()
             {
                 auto *item = new EntityCard(localization_, objectList_);
                 item->setTitle(QString::fromUtf8(object.name.c_str()));
+
+                item->setOpenAction(
+                    [this, object]()
+                    {
+                        const auto currentObject = objectService_.getObjectByID(object.id);
+
+                        if (!currentObject.has_value())
+                            return;
+
+                        ObjectEditorDialog dialog(objectService_, objectTypeService_, propertyDefinitionService_, propertyValueService_, localization_, this, currentObject);
+
+                        if (dialog.exec() == QDialog::Accepted)
+                            reload();
+                    }
+                );
 
                 if (object.objectTypeId.has_value())
                 {

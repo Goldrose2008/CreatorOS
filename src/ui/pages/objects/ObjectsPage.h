@@ -12,6 +12,8 @@ class ObjectService;
 class ObjectTypeService;
 class PropertyDefinitionService;
 class PropertyValueService;
+
+struct Object;
 struct PropertyDefinition;
 
 class ObjectsPage final : public QWidget

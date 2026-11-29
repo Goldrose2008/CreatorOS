@@ -175,6 +175,8 @@ qt_add_executable(CreatorOS
 
     src/ui/pages/objects/ObjectsPage.cpp
     src/ui/pages/objects/ObjectsPage.h
+    src/ui/pages/objects/ObjectEditorDialog.cpp
+    src/ui/pages/objects/ObjectEditorDialog.h
 
     src/ui/pages/platforms/PlatformsPage.cpp
     src/ui/pages/platforms/PlatformsPage.h

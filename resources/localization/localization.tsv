@@ -71,11 +71,14 @@ home	Главная	Home
 library	Библиотека	Library
 
 objects	Объекты	Objects
+objects.create.title	Новый объект	New object
+objects.deadline	Дедлайн	Deadline
+objects.deadline.enabled	Указать дедлайн	Set a deadline
 objects.description	Все объекты CreatorOS в одном рабочем пространстве.	All CreatorOS objects in one workspace.
 objects.empty.description	Список объектов пока пуст.	There are no objects yet.
 objects.type	Тип	Type
-objects.deadline	Дедлайн	Deadline
-
+objects.type.none_available	Нет доступных типов объектов. Создайте хотя бы один тип объектов.	No object types available. Create at least one object type.
+objects.save.error	Не удалось сохранить объект. Проверьте введённые данные.	Could not save the object. Check the entered data.
 
 object_types	Типы объектов	Object types
 object_types.create.title	Новый тип объекта	New object type
