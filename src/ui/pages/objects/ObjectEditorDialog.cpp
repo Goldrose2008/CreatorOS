@@ -251,19 +251,19 @@ void ObjectEditorDialog::rebuildPropertyEditors()
 {
     propertyEditors_.clear();
 
-    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
-    {
-        if (definition.isMultiple)
-            continue;
-
-        createPropertyEditor(definition);
-    }
-
     while (QLayoutItem *item = propertiesLayout_->takeAt(0))
     {
         if (item->widget())
             item->widget()->deleteLater();
 
         delete item;
+    }
+
+    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+    {
+        if (definition.isMultiple)
+            continue;
+
+        createPropertyEditor(definition);
     }
 }
