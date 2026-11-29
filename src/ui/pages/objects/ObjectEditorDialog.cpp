@@ -14,6 +14,7 @@
 #include <QJsonValue>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QScrollArea>
@@ -199,6 +200,8 @@ bool ObjectEditorDialog::applyChanges()
 
     try
     {
+        collectPropertyValues();
+
         if (isEditMode())
         {
             if (!objectService_.updateObject(sourceObject, propertyValues_))
@@ -287,6 +290,7 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
 
             auto *validator = new QDoubleValidator(lineEdit);
             validator->setNotation(QDoubleValidator::StandardNotation);
+            validator->setLocale(QLocale::c());
 
             lineEdit->setValidator(validator);
             editor = lineEdit;
@@ -345,3 +349,118 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
     propertiesLayout_->addWidget(field);
     propertyEditors_.insert(definition.id, editor);
 }
+
+std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const PropertyDefinition &definition) const
+{
+    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
+
+    if (editor == nullptr)
+        return std::nullopt;
+
+    QJsonValue jsonValue;
+
+    switch (definition.valueType)
+    {
+        case PropertyValueType::Text:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit == nullptr || lineEdit->text().trimmed().isEmpty())
+                return std::nullopt;
+
+            jsonValue = lineEdit->text();
+            break;
+        }
+
+        case PropertyValueType::Number:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit == nullptr || lineEdit->text().trimmed().isEmpty())
+                return std::nullopt;
+
+            bool ok = false;
+            const double number = lineEdit->text().toDouble(&ok);
+
+            if (!ok)
+                return std::nullopt;
+
+            jsonValue = number;
+            break;
+        }
+
+        case PropertyValueType::Boolean:
+        {
+            auto *checkBox = qobject_cast<QCheckBox *>(editor);
+
+            if (checkBox == nullptr)
+                return std::nullopt;
+
+            jsonValue = checkBox->isChecked();
+            break;
+        }
+
+        case PropertyValueType::Date:
+        {
+            auto *dateEdit = qobject_cast<QDateEdit *>(editor);
+
+            if (dateEdit == nullptr)
+                return std::nullopt;
+
+            jsonValue = dateEdit->date().toString(Qt::ISODate);
+            break;
+        }
+
+        case PropertyValueType::DateTime:
+        {
+            auto *dateTimeEdit = qobject_cast<QDateTimeEdit *>(editor);
+
+            if (dateTimeEdit == nullptr)
+                return std::nullopt;
+
+            jsonValue = dateTimeEdit->dateTime().toUTC().toString(Qt::ISODateWithMs);
+            break;
+        }
+
+        case PropertyValueType::EntityReference:
+        {
+            auto *lineEdit = qobject_cast<QLineEdit *>(editor);
+
+            if (lineEdit == nullptr || lineEdit->text().trimmed().isEmpty())
+                return std::nullopt;
+
+            jsonValue = lineEdit->text().trimmed();
+            break;
+        }
+    }
+
+    QJsonArray array;
+    array.append(jsonValue);
+    const QByteArray serialized =QJsonDocument(array).toJson(QJsonDocument::Compact);
+
+    return serialized.mid(1, serialized.size() - 2).toStdString();
+}
+
+void ObjectEditorDialog::collectPropertyValues()
+{
+    propertyValues_.clear();
+
+    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+    {
+        // На этом шаге обрабатываем только одиночные свойства.
+        if (definition.isMultiple)
+            continue;
+
+        const std::optional<std::string> value = getPropertyEditorValue(definition);
+
+        if (!value.has_value())
+            continue;
+
+        PropertyValue propertyValue;
+        propertyValue.propertyId = definition.id;
+        propertyValue.value = value.value();
+
+        propertyValues_.push_back(std::move(propertyValue));
+    }
+}
+
