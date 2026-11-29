@@ -3,8 +3,16 @@
 
 #include <QComboBox>
 #include <QCheckBox>
-#include <QDateEdit>
 #include <QDate>
+#include <QDateEdit>
+#include <QDateTime>
+#include <QDateTimeEdit>
+#include <QDoubleValidator>
+#include <QFormLayout>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonValue>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -242,6 +250,14 @@ void ObjectEditorDialog::loadPropertyDefinitions()
 void ObjectEditorDialog::rebuildPropertyEditors()
 {
     propertyEditors_.clear();
+
+    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+    {
+        if (definition.isMultiple)
+            continue;
+
+        createPropertyEditor(definition);
+    }
 
     while (QLayoutItem *item = propertiesLayout_->takeAt(0))
     {
