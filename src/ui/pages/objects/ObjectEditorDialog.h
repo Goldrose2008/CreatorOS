@@ -59,8 +59,8 @@ private:
     QCheckBox *deadlineCheck_;
     QDateEdit *deadlineEdit_;
     
-    QVBoxLayout *propertiesLayout_;
     QWidget *propertiesContainer_;
+    QVBoxLayout *propertiesLayout_;
     QHash<qint64, QWidget*> propertyEditors_;
     std::vector<PropertyDefinition> currentPropertyDefinitions_;
     std::vector<PropertyValue> propertyValues_;
