@@ -1,8 +1,10 @@
 #include "AppShell.h"
 
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QPalette>
-#include <QHBoxLayout>
+#include <QPropertyAnimation>
+#include <QSizePolicy>
 
 #include "MenuComposer.h"
 #include "Sidebar.h"
@@ -78,11 +80,14 @@ AppShell::AppShell(
     QWidget *parent
 )
     : QWidget(parent),
-    contentService_(&contentService),
+      contentService_(&contentService),
       projectService_(&projectService),
       taskService_(&taskService),
       localization_(new LocalizationService(this)),
       sidebar_(new Sidebar(this)),
+      settingsSidebarContainer_(new QWidget(this)),
+      settingsSidebar_(new Sidebar(settingsSidebarContainer_)),
+      settingsSidebarAnimation_(new QPropertyAnimation(settingsSidebarContainer_, "maximumWidth", this)),
       workspace_(new Workspace(this)),
       navigation_(new NavigationController(workspace_, this))
 {
@@ -92,9 +97,22 @@ AppShell::AppShell(
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
+
+    auto *settingsSidebarLayout = new QHBoxLayout(settingsSidebarContainer_);
+    settingsSidebarLayout->setContentsMargins(0, 0, 0, 0);
+    settingsSidebarLayout->setSpacing(0);
+    settingsSidebarLayout->addWidget(settingsSidebar_);
+    settingsSidebarContainer_->setMinimumWidth(0);
+    settingsSidebarContainer_->setMaximumWidth(0);
+    settingsSidebarContainer_->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    settingsSidebarContainer_->hide();
+    settingsSidebarAnimation_->setDuration(180);
+
     MenuComposer::build(sidebar_, localization_);
+    MenuComposer::buildSettings(settingsSidebar_, localization_);
 
     layout->addWidget(sidebar_);
+    layout->addWidget(settingsSidebarContainer_);
     layout->addWidget(workspace_, 1);
 
     addPlaceholderPage(
@@ -151,6 +169,40 @@ AppShell::AppShell(
         &NavigationController::currentPageChanged,
         sidebar_,
         &Sidebar::setActiveRoute
+    );
+
+    connect(
+        navigation_,
+        &NavigationController::currentPageChanged,
+        this,
+        [this](const QString &route)
+        {
+            const bool showSettings = route.startsWith(QStringLiteral("settings"));
+            settingsSidebar_->setActiveRoute(route);
+            settingsSidebarAnimation_->stop();
+
+            if (showSettings)
+            {
+                settingsSidebarContainer_->show();
+                settingsSidebarAnimation_->setStartValue(settingsSidebarContainer_->maximumWidth());
+                settingsSidebarAnimation_->setEndValue(CreatorMetrics::SidebarWidth);
+            }
+            else
+            {
+                settingsSidebarAnimation_->setStartValue(settingsSidebarContainer_->maximumWidth());
+                settingsSidebarAnimation_->setEndValue(0);
+
+                connect(
+                    settingsSidebarAnimation_,
+                    &QPropertyAnimation::finished,
+                    settingsSidebarContainer_,
+                    &QWidget::hide,
+                    Qt::SingleShotConnection
+                );
+            }
+
+            settingsSidebarAnimation_->start();
+        }
     );
 
     connect(
@@ -240,26 +292,6 @@ AppShell::AppShell(
         {
             navigation_->navigateTo(QStringLiteral("tasks"));
         });
-
-    connect(
-        settingsPage,
-        &SettingsPage::objectTypesRequested,
-        this,
-        [this]()
-        {
-            navigation_->navigateTo(QStringLiteral("settings/object-types"));
-        }
-    );
-
-    connect(
-        objectTypesPage,
-        &ObjectTypesPage::backRequested,
-        this,
-        [this]()
-        {
-            navigation_->navigateTo(QStringLiteral("settings"));
-        }
-    );
 
     connect(
         navigation_,

@@ -2,6 +2,8 @@
 
 #include <QWidget>
 
+class QPropertyAnimation;
+
 class AccountService;
 class ContentService;
 class LocalizationService;
@@ -37,6 +39,9 @@ public:
 private:
     LocalizationService *localization_;
     Sidebar *sidebar_;
+    Sidebar *settingsSidebar_;
+    QWidget *settingsSidebarContainer_;
+    QPropertyAnimation *settingsSidebarAnimation_;
     Workspace *workspace_;
     NavigationController *navigation_;
     ProjectService *projectService_;

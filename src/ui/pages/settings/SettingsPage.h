@@ -11,6 +11,4 @@ class SettingsPage final : public QWidget
 public:
     explicit SettingsPage(LocalizationService &localization, QWidget *parent = nullptr);
 
-signals:
-    void objectTypesRequested();
 };

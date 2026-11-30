@@ -70,6 +70,7 @@ home	Главная	Home
 
 library	Библиотека	Library
 
+object	Объект	Object
 objects	Объекты	Objects
 objects.create.title	Новый объект	New object
 objects.deadline	Дедлайн	Deadline
@@ -120,7 +121,8 @@ projects.description	Все проекты CreatorOS в одном рабоче�
 projects.empty.description	Создание проектов будет доступно после подключения основного контента.	Project creation will become available after main content is connected.
 
 settings	Настройки	Settings
-settings.description	Настройки и справочники приложения.	Application settings and reference data.
+settings.back	В главное меню	Back to main menu
+settings.object.description	Общие свойства и настройки объектов.	Common properties and settings for objects.
 
 system	Система	System
 

@@ -107,3 +107,34 @@ void MenuComposer::build(Sidebar *sidebar, const LocalizationService *localizati
         QStringLiteral("settings")
     );
 }
+
+void MenuComposer::buildSettings(Sidebar *sidebar, const LocalizationService *localization)
+{
+    auto *settings = new MenuSection(sidebar);
+    settings->setText(localization->text(QStringLiteral("settings")));
+    sidebar->addSection(settings);
+
+    addItem(
+        sidebar,
+        localization,
+        QStringLiteral("object"),
+        IconId::Projects,
+        QStringLiteral("settings")
+    );
+
+    addItem(
+        sidebar,
+        localization,
+        QStringLiteral("object_types"),
+        IconId::Settings,
+        QStringLiteral("settings/object-types")
+    );
+
+    addItem(
+        sidebar,
+        localization,
+        QStringLiteral("settings.back"),
+        IconId::Home,
+        QStringLiteral("home")
+    );
+}

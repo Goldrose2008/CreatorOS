@@ -15,9 +15,6 @@ public:
 
     void reload();
 
-signals:
-    void backRequested();
-
 private:
     ObjectTypeService &objectTypeService_;
     LocalizationService &localization_;
