@@ -39,8 +39,8 @@ public:
 private:
     LocalizationService *localization_;
     Sidebar *sidebar_;
-    Sidebar *settingsSidebar_;
     QWidget *settingsSidebarContainer_;
+    Sidebar *settingsSidebar_;
     QPropertyAnimation *settingsSidebarAnimation_;
     Workspace *workspace_;
     NavigationController *navigation_;

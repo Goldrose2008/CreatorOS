@@ -17,4 +17,6 @@ SettingsPage::SettingsPage(LocalizationService &localization, QWidget *parent) :
     auto *header = new PageHeader(this);
     header->setTitle(localization.text(QStringLiteral("object")));
     header->setDescription(localization.text(QStringLiteral("settings.object.description")));
+    layout->addWidget(header);
+
 }

@@ -35,6 +35,10 @@ ObjectTypesPage::ObjectTypesPage(ObjectTypeService &objectTypeService, Localizat
     auto *createButton = new QPushButton(localization_.text(QStringLiteral("common.action.create")), this);
     header->addAction(createButton);
 
+    objectTypesList_->setEmptyState(QString(), localization_.text(QStringLiteral("object_types.empty.description")));
+    layout->addWidget(header);
+    layout->addWidget(objectTypesList_, 1);
+
     connect(
         objectTypesList_,
         &EntityList::retryRequested,

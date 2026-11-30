@@ -80,16 +80,16 @@ AppShell::AppShell(
     QWidget *parent
 )
     : QWidget(parent),
-      contentService_(&contentService),
-      projectService_(&projectService),
-      taskService_(&taskService),
       localization_(new LocalizationService(this)),
       sidebar_(new Sidebar(this)),
       settingsSidebarContainer_(new QWidget(this)),
       settingsSidebar_(new Sidebar(settingsSidebarContainer_)),
       settingsSidebarAnimation_(new QPropertyAnimation(settingsSidebarContainer_, "maximumWidth", this)),
       workspace_(new Workspace(this)),
-      navigation_(new NavigationController(workspace_, this))
+      navigation_(new NavigationController(workspace_, this)),
+      contentService_(&contentService),
+      projectService_(&projectService),
+      taskService_(&taskService)
 {
     localization_->load(QStringLiteral(":/localization/localization.tsv"));
 
@@ -159,6 +159,13 @@ AppShell::AppShell(
 
     connect(
         sidebar_,
+        &Sidebar::routeTriggered,
+        navigation_,
+        &NavigationController::navigateTo
+    );
+
+    connect(
+        settingsSidebar_,
         &Sidebar::routeTriggered,
         navigation_,
         &NavigationController::navigateTo
