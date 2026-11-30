@@ -9,14 +9,17 @@
 #include <QDateTimeEdit>
 #include <QDoubleValidator>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QLabel>
+#include <QLayoutItem>
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QVariant>
 #include <QVBoxLayout>
@@ -24,6 +27,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <memory>
 
 #include "../../components/forms/FormField.h"
 #include "../../localization/LocalizationService.h"
@@ -304,82 +308,12 @@ void ObjectEditorDialog::rebuildPropertyEditors()
     }
 
     for (const PropertyDefinition &definition : currentPropertyDefinitions_)
-    {
-        if (definition.isMultiple)
-            continue;
-
         createPropertyEditor(definition);
-    }
 }
 
 void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definition)
 {
-    QWidget *editor = nullptr;
-
-    switch (definition.valueType)
-    {
-        case PropertyValueType::Text:
-        {
-            auto *lineEdit = new QLineEdit(propertiesContainer_);
-            editor = lineEdit;
-            break;
-        }
-
-        case PropertyValueType::Number:
-        {
-            auto *lineEdit = new QLineEdit(propertiesContainer_);
-
-            auto *validator = new QDoubleValidator(lineEdit);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            validator->setLocale(QLocale::c());
-
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
-        }
-
-        case PropertyValueType::Boolean:
-        {
-            auto *checkBox = new QCheckBox(propertiesContainer_);
-            checkBox->setTristate(true);
-            checkBox->setCheckState(Qt::PartiallyChecked);
-
-            editor = checkBox;
-            break;
-        }
-
-        case PropertyValueType::Date:
-        {
-            auto *dateEdit = new QDateEdit(propertiesContainer_);
-
-            dateEdit->setCalendarPopup(true);
-            dateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
-            dateEdit->setDate(QDate::currentDate());
-
-            editor = dateEdit;
-            break;
-        }
-
-        case PropertyValueType::DateTime:
-        {
-            auto *dateTimeEdit = new QDateTimeEdit(propertiesContainer_);
-
-            dateTimeEdit->setCalendarPopup(true);
-            dateTimeEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
-            dateTimeEdit->setDateTime(QDateTime::currentDateTime());
-
-            editor = dateTimeEdit;
-            break;
-        }
-
-        case PropertyValueType::EntityReference:
-        {
-            auto *lineEdit = new QLineEdit(propertiesContainer_);
-            lineEdit->setPlaceholderText(QStringLiteral("UUID"));
-            editor = lineEdit;
-            break;
-        }
-    }
+    QWidget *editor = definition.isMultiple ? createMultipleValueEditor(definition) : createSingleValueEditor(definition);
 
     if (editor == nullptr)
         return;
@@ -393,6 +327,7 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
     field->setField(editor);
     propertiesLayout_->addWidget(field);
     propertyEditors_.insert(definition.id, editor);
+
     setPropertyEditorValue(definition, definition.defaultValue);
 }
 
@@ -508,6 +443,155 @@ void ObjectEditorDialog::collectPropertyValues()
 
         propertyValues_.push_back(std::move(propertyValue));
     }
+}
+
+QWidget *ObjectEditorDialog::createSingleValueEditor(const PropertyDefinition &definition)
+{
+    QWidget *editor = nullptr;
+
+    switch (definition.valueType)
+    {
+        case PropertyValueType::Text:
+        {
+            editor = new QLineEdit(propertiesContainer_);
+            break;
+        }
+
+        case PropertyValueType::Number:
+        {
+            auto *lineEdit = new QLineEdit(propertiesContainer_);
+            auto *validator = new QDoubleValidator(lineEdit);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            validator->setLocale(QLocale::c());
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+        }
+
+        case PropertyValueType::Boolean:
+        {
+            auto *checkBox = new QCheckBox(propertiesContainer_);
+            checkBox->setTristate(true);
+            checkBox->setCheckState(Qt::PartiallyChecked);
+            editor = checkBox;
+            break;
+        }
+
+        case PropertyValueType::Date:
+        {
+            auto *dateEdit = new QDateEdit(propertiesContainer_);
+            dateEdit->setCalendarPopup(true);
+            dateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+            dateEdit->setDate(QDate::currentDate());
+            editor = dateEdit;
+            break;
+        }
+
+        case PropertyValueType::DateTime:
+        {
+            auto *dateTimeEdit = new QDateTimeEdit(propertiesContainer_);
+            dateTimeEdit->setCalendarPopup(true);
+            dateTimeEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+            dateTimeEdit->setDateTime(QDateTime::currentDateTime());
+            editor = dateTimeEdit;
+            break;
+        }
+
+        case PropertyValueType::EntityReference:
+        {
+            auto *lineEdit = new QLineEdit(propertiesContainer_);
+            lineEdit->setPlaceholderText(QStringLiteral("UUID"));
+            editor = lineEdit;
+            break;
+        }
+    }
+
+    return editor;
+}
+
+QWidget *ObjectEditorDialog::createMultipleValueEditor(const PropertyDefinition &definition)
+{
+    auto *container = new QWidget(propertiesContainer_);
+    auto *layout = new QVBoxLayout(container);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(6);
+
+    auto addValueRow = [this, definition, container, layout]()
+    {
+        auto *row = new QWidget(container);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        rowLayout->setSpacing(6);
+        QWidget *editor = createSingleValueEditor(definition);
+
+        if (editor == nullptr)
+        {
+            delete row;
+            return;
+        }
+
+        editor->setParent(row);
+
+        auto *removeButton = new QPushButton(QStringLiteral("×"), row);
+        removeButton->setFixedWidth(32);
+        removeButton->setToolTip(QStringLiteral("Remove value"));
+        rowLayout->addWidget(editor, 1);
+        rowLayout->addWidget(removeButton);
+        row->setProperty("propertyValueRow", true);
+        layout->addWidget(row);
+
+        connect(
+            removeButton,
+            &QPushButton::clicked,
+            row,
+            [row, container]()
+            {
+                auto *layout = qobject_cast<QVBoxLayout *>(container->layout());
+
+                if (layout == nullptr)
+                    return;
+
+                // Не оставляем свойство без редактора:
+                // при удалении последнего элемента создаём пустую строку.
+                if (layout->count() <= 2)
+                {
+                    auto *rowLayout = qobject_cast<QHBoxLayout *>(row->layout());
+
+                    if (rowLayout != nullptr && rowLayout->count() > 0)
+                    {
+                        QWidget *editor = rowLayout->itemAt(0)->widget();
+
+                        if (editor != nullptr)
+                        {
+                            switch (editor->metaObject()->className()[0])
+                            {
+                                default:
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                row->deleteLater();
+            }
+        );
+    };
+
+    auto *addButton = new QPushButton(QStringLiteral("+ Add value"), container);
+    addButton->setProperty("propertyValueAddButton", true);
+
+    connect(
+        addButton,
+        &QPushButton::clicked,
+        container,
+        addValueRow
+    );
+
+    layout->addWidget(addButton);
+
+    addValueRow();
+
+    return container;
 }
 
 void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value)

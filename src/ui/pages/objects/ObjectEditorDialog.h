@@ -69,7 +69,12 @@ private:
     void loadPropertyDefinitions();
     void createPropertyEditor(const PropertyDefinition &definition);
     void collectPropertyValues();
+
     QWidget *createSingleValueEditor(const PropertyDefinition &definition);
+    QWidget *createMultipleValueEditor(const PropertyDefinition &definition);
+
+    std::optional<std::string> getSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor) const;
+    void setSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor, const std::optional<std::string> &value);
     std::optional<std::string> getPropertyEditorValue(const PropertyDefinition &definition) const;
     void setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value);
 };
