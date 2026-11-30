@@ -152,7 +152,7 @@ AppShell::AppShell(
     addPlaceholderPage(navigation_, workspace_, QStringLiteral("analytics"), localization_->text(QStringLiteral("analytics")));
   
 // Настройки
-    auto *settingsPage = new SettingsPage(*localization_, workspace_);
+    auto *settingsPage = new SettingsPage(propertyDefinitionService, *localization_, workspace_);
     auto *objectTypesPage = new ObjectTypesPage(objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("settings"), settingsPage});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesPage});

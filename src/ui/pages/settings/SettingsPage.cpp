@@ -6,8 +6,11 @@
 #include "../../components/layout/PageHeader.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/Metrics.h"
+#include "../../../application/properties/PropertyDefinitionService.h"
 
-SettingsPage::SettingsPage(LocalizationService &localization, QWidget *parent) : QWidget(parent)
+SettingsPage::SettingsPage(PropertyDefinitionService &propertyDefinitionService, LocalizationService &localization, QWidget *parent) 
+    : propertyDefinitionService_(propertyDefinitionService),
+      QWidget(parent)     
 {
     auto *layout = new QVBoxLayout(this);
 
