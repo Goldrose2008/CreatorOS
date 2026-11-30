@@ -295,8 +295,10 @@ void ObjectEditorDialog::rebuildPropertyEditors()
 
     while (QLayoutItem *item = propertiesLayout_->takeAt(0))
     {
-        if (item->widget())
-            item->widget()->deleteLater();
+        QWidget *widget = item->widget();
+
+        if (widget != nullptr)
+            delete widget;
 
         delete item;
     }
