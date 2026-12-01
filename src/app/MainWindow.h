@@ -7,8 +7,6 @@
 
 class AccountRepository;
 class AccountService;
-class ContentTypeRepository;
-class ContentRepository;
 class ObjectRelationRepository;
 class ObjectRelationService;
 class ObjectRepository;
@@ -17,7 +15,6 @@ class ObjectTypeRepository;
 class ObjectTypeService;
 class PlatformRepository;
 class PlatformService;
-class ProjectRepository;
 class PropertyDefinitionRepository;
 class PropertyDefinitionService;
 class PropertyValueRepository;
@@ -38,15 +35,12 @@ private:
     DatabaseManager databaseManager_;
     
     std::unique_ptr<AccountRepository> accountRepository_;
-    std::unique_ptr<ContentRepository> contentRepository_;
-    std::unique_ptr<ContentTypeRepository> contentTypeRepository_;
     std::unique_ptr<PropertyDefinitionRepository> propertyDefinitionRepository_;
     std::unique_ptr<PropertyValueRepository> propertyValueRepository_;
     std::unique_ptr<ObjectRelationRepository> objectRelationRepository_;
     std::unique_ptr<ObjectRepository> objectRepository_;
     std::unique_ptr<ObjectTypeRepository> objectTypeRepository_;
     std::unique_ptr<PlatformRepository> platformRepository_;
-    std::unique_ptr<ProjectRepository> projectRepository_;
 
     std::unique_ptr<AccountService> accountService_;
     std::unique_ptr<PropertyDefinitionService> propertyDefinitionService_;

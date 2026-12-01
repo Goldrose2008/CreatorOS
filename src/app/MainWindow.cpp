@@ -14,13 +14,10 @@
 #include "../application/properties/PropertyDefinitionService.h"
 #include "../application/properties/PropertyValueService.h"
 #include "../infrastructure/database/AccountRepository.h"
-#include "../infrastructure/database/ContentRepository.h"
-#include "../infrastructure/database/ContentTypeRepository.h"
 #include "../infrastructure/database/ObjectRelationRepository.h"
 #include "../infrastructure/database/ObjectRepository.h"
 #include "../infrastructure/database/ObjectTypeRepository.h"
 #include "../infrastructure/database/PlatformRepository.h"
-#include "../infrastructure/database/ProjectRepository.h"
 #include "../infrastructure/database/PropertyDefinitionRepository.h"
 #include "../infrastructure/database/PropertyValueRepository.h"
 
@@ -48,16 +45,13 @@ bool MainWindow::initialize(QString *errorMessage)
     }
 
     accountRepository_ = std::make_unique<AccountRepository>(databaseManager_);
-    contentRepository_ = std::make_unique<ContentRepository>(databaseManager_);
-    contentTypeRepository_ = std::make_unique<ContentTypeRepository>(databaseManager_);
     propertyDefinitionRepository_ = std::make_unique<PropertyDefinitionRepository>(databaseManager_);
     propertyValueRepository_ = std::make_unique<PropertyValueRepository>(databaseManager_);
     objectTypeRepository_ = std::make_unique<ObjectTypeRepository>(databaseManager_);
     objectRepository_ = std::make_unique<ObjectRepository>(databaseManager_);
     objectRelationRepository_ = std::make_unique<ObjectRelationRepository>(databaseManager_);
     platformRepository_ = std::make_unique<PlatformRepository>(databaseManager_);
-    projectRepository_ = std::make_unique<ProjectRepository>(databaseManager_);
-    
+        
     accountService_ = std::make_unique<AccountService>(*accountRepository_, *platformRepository_);
     propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
     propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);

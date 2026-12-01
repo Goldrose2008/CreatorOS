@@ -44,9 +44,6 @@ qt_add_executable(CreatorOS
     src/application/objects/ObjectService.cpp
     src/application/objects/ObjectService.h
 
-    src/application/content/IContentTypeRepository.h
-    src/application/content/IContentRepository.h
-
     src/application/defaults/DefaultData.h
 
     src/application/platforms/IPlatformRepository.h
@@ -59,8 +56,6 @@ qt_add_executable(CreatorOS
     src/application/properties/IPropertyValueRepository.h
     src/application/properties/PropertyValueService.cpp
     src/application/properties/PropertyValueService.h
-
-    src/application/projects/IProjectRepository.h
     
     src/domain/models/ObjectType.h
     src/domain/models/Object.h
@@ -74,21 +69,12 @@ qt_add_executable(CreatorOS
     src/domain/models/PropertyValue.h
 
     src/domain/models/Account.h
-    src/domain/models/Content.cpp
-    src/domain/models/Content.h
-    src/domain/models/ContentType.h
     src/domain/models/Platform.h
-    src/domain/models/Project.cpp
-    src/domain/models/Project.h
 
     src/infrastructure/database/AccountRepository.cpp
     src/infrastructure/database/AccountRepository.h
     src/infrastructure/database/DatabaseManager.cpp
     src/infrastructure/database/DatabaseManager.h
-    src/infrastructure/database/ContentRepository.cpp
-    src/infrastructure/database/ContentRepository.h
-    src/infrastructure/database/ContentTypeRepository.cpp
-    src/infrastructure/database/ContentTypeRepository.h
     src/infrastructure/database/ObjectRelationRepository.cpp
     src/infrastructure/database/ObjectRelationRepository.h
     src/infrastructure/database/ObjectRepository.cpp
@@ -97,8 +83,6 @@ qt_add_executable(CreatorOS
     src/infrastructure/database/ObjectTypeRepository.h
     src/infrastructure/database/PlatformRepository.cpp
     src/infrastructure/database/PlatformRepository.h
-    src/infrastructure/database/ProjectRepository.cpp
-    src/infrastructure/database/ProjectRepository.h
     src/infrastructure/database/PropertyDefinitionRepository.cpp
     src/infrastructure/database/PropertyDefinitionRepository.h
     src/infrastructure/database/PropertyValueRepository.cpp

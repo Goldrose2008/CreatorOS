@@ -14,7 +14,7 @@
 
 ## 2.2. `src/app` - запуск приложения
 `AppInfo.h` - Единственный источник основных данных приложения. На текущий момент содержит название и версию приложения. 
-`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Project/Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
+`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
 
 ## 2.3 `src/application`
 Что приложение умеет делать с сущностью
@@ -51,13 +51,6 @@
 
 `/properties/IPropertyValueRepository.h` - Определяет доступные операции для получения, сохранения и удаления значений пользовательских свойств, установленных для конкретных объектов.
 `/properties/PropertyValueService` - Прикладные операции с сохранёнными значениями пользовательских свойств объектов: получение, проверка, нормализация, сохранение и удаление.
-
-`/content/ContentService` - Что можно делать с сущностью Content: создание, редактирование, удаление и так далее.
-`/content/IContentRepository.h` - перечень доступных операций в БД с сущностью Content.
-`/content/IContentTypeRepository` - Application-контракт чтения справочника типов контента. 
-
-`/projects/IProjectRepository.h` | Абстрактный контракт хранилища Project: получение списка, получение по ID, создание, изменение и удаление. |
-`/projects/ProjectService.h + ProjectService.cpp` | Реализация сценариев Project, включая нормализацию и базовую проверку входных данных, проверку ContentType и обращение к репозиториям. |
 
 ### Правила составления файлов ...Service
 Service реализует прикладные сценарии работы с сущностью. Он отвечает за правила и последовательность действий, а не за непосредственное выполнение SQL-запросов.
@@ -115,9 +108,6 @@ Service реализует прикладные сценарии работы с
 
 `src/domain/models/Account.h` - Доменная модель Account.
 `src/domain/models/Platform.h` - Доменная модель Platform.
-`src/domain/models/Project.h + Project.cpp` | Доменная модель проекта: идентификатор, название, описание, владелец, дата выхода, статус, прогресс и даты создания/изменения. |
-`src/domain/models/Content.h + Content.cpp` | Минимальная доменная модель Content: проект-владелец, тип контента, роль main/additional и название. |
-`src/domain/models/ContentType.h` | Минимальная доменная модель справочника ContentType: идентификатор и название типа контента. |
 
 ## 2.5 `src/infrastructure`
 Реализации хранилища и технических интеграций.
@@ -133,10 +123,6 @@ Service реализует прикладные сценарии работы с
 
 | `src/infrastructure/database/AccountRepository.h + AccountRepository.cpp` | SQL-операции с таблицей `accounts`: список, получение по ID, создание, изменение и удаление. |
 | `src/infrastructure/database/PlatformRepository.h + PlatformRepository.cpp` | SQL-операции с таблицей `platforms`: список, получение по ID, CRUD и проверка связанных Accounts. |
-| `src/infrastructure/database/ContentTypeRepository.h + ContentTypeRepository.cpp` | SQL-чтение справочника `content_types`: получение всех типов и типа по ID. |
-| `src/infrastructure/database/ContentRepository.h + ContentRepository.cpp` | SQL-операции с таблицей `contents`: чтение всех записей и выборка по Project/ID, создание, изменение и удаление Content. |
-| 
-| `src/infrastructure/database/ProjectRepository.h + ProjectRepository.cpp` | SQL-операции с таблицей `projects`: чтение, создание, изменение и удаление проектов. |
 
 ## 2.6 `src/ui`
 UI-компоненты, страницы, навигация, shell и визуальные стили на Qt Widgets.
@@ -148,7 +134,7 @@ UI-компоненты, страницы, навигация, shell и визу
 |---|---|
 | `src/ui/components/entity/EntityCard.h + EntityCard.cpp` | Реализация общего каркаса и UI-поведения `EntityCard`: заголовок, описание, статус, прогресс, метаданные, дополнительные области и действия. |
 | `src/ui/components/entity/EntityHeader.h + EntityHeader.cpp` | Реализация заголовка сущности с названием, описанием, status widget, metadata и action widgets. |
-| `src/ui/components/entity/EntityDetails.h + EntityDetails.cpp` | Реализация общей структуры `EntityDetails`: navigation, header, состояния, summary/info, actions и content-регионы. |
+| `src/ui/components/entity/EntityDetails.h + EntityDetails.cpp` | Реализация общей структуры `EntityDetails`: navigation, header, состояния, summary/info, actions. |
 | `src/ui/components/entity/EntityList.h + EntityList.cpp` | Реализация списка сущностей: добавление и очистка элементов, подсчёт текущего количества; размещён рядом с общими entity-компонентами. |
 
 ### Foundation
@@ -230,7 +216,7 @@ UI-компоненты, страницы, навигация, shell и визу
 
 | Файл | Назначение |
 |---|---|
-| `src/ui/shell/AppShell.h + AppShell.cpp` | Собирает Sidebar + Workspace, подключает LocalizationService, NavigationController и страницы Project, Content, Platform и Account; связывает списки с соответствующими страницами подробностей. |
+| `src/ui/shell/AppShell.h + AppShell.cpp` | Собирает Sidebar + Workspace, подключает LocalizationService, NavigationController и страницы Platform и Account; связывает списки с соответствующими страницами подробностей. |
 | `src/ui/shell/Sidebar.h + Sidebar.cpp` | Sidebar, добавление секций/элементов и управление активным route. |
 | `src/ui/shell/Workspace.h + Workspace.cpp` | Контейнер отображения текущей страницы приложения. |
 | `src/ui/shell/MenuComposer.h + MenuComposer.cpp` | Собирает Sidebar из MenuSection/MenuItem и передаёт локализованные подписи, иконки и routes. |
