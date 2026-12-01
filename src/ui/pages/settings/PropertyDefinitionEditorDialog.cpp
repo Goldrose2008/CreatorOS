@@ -18,6 +18,7 @@
 
 #include <exception>
 #include <stdexcept>
+#include <utility>
 
 #include "../../components/forms/FormField.h"
 #include "../../localization/LocalizationService.h"
@@ -27,7 +28,10 @@ PropertyDefinitionEditorDialog::PropertyDefinitionEditorDialog(
     PropertyDefinitionService &propertyDefinitionService,
     LocalizationService &localization,
     QWidget *parent,
-    std::optional<PropertyDefinition> definition
+    std::optional<PropertyDefinition> definition,
+    PropertyDefinitionScope scope,
+    std::optional<std::int64_t> objectTypeId,
+    SaveMode saveMode
 )
     : EditorDialog(
         definition.has_value() ? Mode::Edit : Mode::Create,
@@ -38,6 +42,9 @@ PropertyDefinitionEditorDialog::PropertyDefinitionEditorDialog(
     ),
       propertyDefinitionService_(propertyDefinitionService),
       localization_(localization),
+      scope_(definition.has_value() ? definition->scope : scope),
+      objectTypeId_(definition.has_value() ? definition->objectTypeId : objectTypeId),
+      saveMode_(saveMode),
       propertyId_(definition.has_value() ? definition->id : 0),
       nameEdit_(new QLineEdit(this)),
       descriptionEdit_(new QPlainTextEdit(this)),
@@ -199,6 +206,11 @@ void PropertyDefinitionEditorDialog::updateValueTypeFields()
     entityReferenceSettingsContainer_->setVisible(valueType == PropertyValueType::EntityReference);
 }
 
+const std::optional<PropertyDefinitionEditorDraft> &PropertyDefinitionEditorDialog::draft() const
+{
+    return draft_;
+}
+
 std::optional<std::string> PropertyDefinitionEditorDialog::collectDefaultValue() const
 {
     const QString value = defaultValueEdit_->toPlainText().trimmed();
@@ -237,15 +249,14 @@ std::vector<PropertyOption> PropertyDefinitionEditorDialog::collectOptions() con
     return options;
 }
 
-bool PropertyDefinitionEditorDialog::applyChanges()
+bool PropertyDefinitionEditorDialog::collectDraft(PropertyDefinitionEditorDraft &draft)
 {
     PropertyDefinition sourceDefinition;
 
     sourceDefinition.id = propertyId_;
-    sourceDefinition.scope = PropertyDefinitionScope::Common;
-    sourceDefinition.objectTypeId = std::nullopt;
+    sourceDefinition.scope = scope_;
+    sourceDefinition.objectTypeId = objectTypeId_;
     sourceDefinition.name = nameEdit_->text().toStdString();
-
     const QString description = descriptionEdit_->toPlainText();
 
     if (!description.trimmed().isEmpty())
@@ -260,16 +271,26 @@ bool PropertyDefinitionEditorDialog::applyChanges()
     sourceDefinition.isEnabled = enabledCheck_->isChecked();
     sourceDefinition.showOnCard = showOnCardCheck_->isChecked();
 
+    if (!propertyDefinitionService_.isPropertyNameValid(sourceDefinition.name, sourceDefinition.scope,
+        sourceDefinition.objectTypeId, propertyId_ > 0 ? std::optional<std::int64_t>(propertyId_) : std::nullopt))
+    {
+        QMessageBox::warning(this,
+            localization_.text(QStringLiteral("common.state.error.title")),
+            localization_.text(QStringLiteral("property.save.error"))
+        );
+
+        return false;
+    }
+
     std::optional<PropertyTextSettings> textSettings;
     std::optional<PropertyEntityReferenceSettings> entityReferenceSettings;
 
     if (sourceDefinition.valueType == PropertyValueType::Text)
     {
         PropertyTextSettings settings;
-
+        settings.propertyId = propertyId_;
         bool minValid = true;
         bool maxValid = true;
-
         const QString minText = minLengthEdit_->text().trimmed();
         const QString maxText = maxLengthEdit_->text().trimmed();
 
@@ -304,52 +325,76 @@ bool PropertyDefinitionEditorDialog::applyChanges()
     else if (sourceDefinition.valueType == PropertyValueType::EntityReference)
     {
         PropertyEntityReferenceSettings settings;
+        settings.propertyId = propertyId_;
         settings.targetEntityType = targetEntityTypeEdit_->text().toStdString();
         entityReferenceSettings = settings;
     }
 
-    std::vector<PropertyOption> options;
+    std::vector<PropertyOption> options = collectOptions();
 
-    try
+    if (isEditMode())
     {
-        options = collectOptions();
+        const auto oldOptions = propertyDefinitionService_.getOptions(propertyId_);
 
-        if (isEditMode())
+        if (!oldOptions.empty())
         {
-            const auto oldOptions = propertyDefinitionService_.getOptions(propertyId_);
+            bool optionsChanged = oldOptions.size() != options.size();
 
-            if (!oldOptions.empty())
+            if (!optionsChanged)
             {
-                bool optionsChanged = oldOptions.size() != options.size();
-
-                if (!optionsChanged)
+                for (std::size_t i = 0; i < oldOptions.size(); ++i)
                 {
-                    for (std::size_t i = 0; i < oldOptions.size(); ++i)
+                    if (oldOptions[i].value != options[i].value)
                     {
-                        if (oldOptions[i].value != options[i].value)
-                        {
-                            optionsChanged = true;
-                            break;
-                        }
+                        optionsChanged = true;
+                        break;
                     }
-                }
-
-                if (optionsChanged)
-                {
-                    const auto answer = QMessageBox::warning(
-                        this,
-                        localization_.text(QStringLiteral("property.options.change.title")),
-                        localization_.text(QStringLiteral("property.options.change.description")),
-                        QMessageBox::Yes | QMessageBox::No,
-                        QMessageBox::No
-                    );
-
-                    if (answer != QMessageBox::Yes)
-                        return false;
                 }
             }
 
-            if (!propertyDefinitionService_.updatePropertyDefinition(sourceDefinition, textSettings, entityReferenceSettings, options))
+            if (optionsChanged)
+            {
+                const auto answer = QMessageBox::warning(this,
+                    localization_.text(QStringLiteral("property.options.change.title")),
+                    localization_.text(QStringLiteral("property.options.change.description")),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No
+                );
+
+                if (answer != QMessageBox::Yes)
+                    return false;
+            }
+        }
+    }
+
+    for (PropertyOption &option : options)
+        option.propertyId = propertyId_;
+
+    draft.definition = sourceDefinition;
+    draft.textSettings = textSettings;
+    draft.entityReferenceSettings = entityReferenceSettings;
+    draft.options = std::move(options);
+
+    return true;
+}
+
+bool PropertyDefinitionEditorDialog::applyChanges()
+{
+    try
+    {
+        PropertyDefinitionEditorDraft preparedDraft;
+
+        if (!collectDraft(preparedDraft))
+            return false;
+
+        if (saveMode_ == SaveMode::Draft)
+        {
+            draft_ = std::move(preparedDraft);
+            return true;
+        }
+
+        if (isEditMode())
+        {
+            if (!propertyDefinitionService_.updatePropertyDefinition(preparedDraft.definition, preparedDraft.textSettings, preparedDraft.entityReferenceSettings, preparedDraft.options))
             {
                 QMessageBox::warning(this,
                     localization_.text(QStringLiteral("common.state.error.title")),
@@ -361,7 +406,7 @@ bool PropertyDefinitionEditorDialog::applyChanges()
         }
         else
         {
-            propertyDefinitionService_.createPropertyDefinition(sourceDefinition, textSettings, entityReferenceSettings, options);
+            propertyDefinitionService_.createPropertyDefinition(preparedDraft.definition, preparedDraft.textSettings, preparedDraft.entityReferenceSettings, preparedDraft.options);
         }
 
         return true;

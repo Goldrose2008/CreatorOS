@@ -18,17 +18,37 @@ class QLineEdit;
 class QPlainTextEdit;
 class QWidget;
 
+struct PropertyDefinitionEditorDraft
+{
+    PropertyDefinition definition;
+
+    std::optional<PropertyTextSettings> textSettings;
+    std::optional<PropertyEntityReferenceSettings> entityReferenceSettings;
+
+    std::vector<PropertyOption> options;
+};
+
 class PropertyDefinitionEditorDialog final : public EditorDialog
 {
     Q_OBJECT
 
 public:
+    enum class SaveMode
+    {
+        Immediate,
+        Draft
+    };
     explicit PropertyDefinitionEditorDialog(
         PropertyDefinitionService &propertyDefinitionService,
         LocalizationService &localization,
         QWidget *parent = nullptr,
-        std::optional<PropertyDefinition> definition = std::nullopt
+        std::optional<PropertyDefinition> definition = std::nullopt,
+        PropertyDefinitionScope scope = PropertyDefinitionScope::Common,
+        std::optional<std::int64_t> objectTypeId = std::nullopt,
+        SaveMode saveMode = SaveMode::Immediate
     );
+
+    const std::optional<PropertyDefinitionEditorDraft> &draft() const;
 
 protected:
     bool applyChanges() override;
@@ -36,6 +56,7 @@ protected:
 private:
     void loadDefinition();
     void updateValueTypeFields();
+    bool collectDraft(PropertyDefinitionEditorDraft &draft);
 
     std::optional<std::string> collectDefaultValue() const;
     std::vector<PropertyOption> collectOptions() const;
@@ -43,6 +64,12 @@ private:
     PropertyDefinitionService &propertyDefinitionService_;
     LocalizationService &localization_;
 
+    PropertyDefinitionScope scope_;
+    std::optional<std::int64_t> objectTypeId_;
+    SaveMode saveMode_;
+
+    std::optional<PropertyDefinitionEditorDraft> draft_;
+    
     std::int64_t propertyId_ = 0;
 
     QLineEdit *nameEdit_;
