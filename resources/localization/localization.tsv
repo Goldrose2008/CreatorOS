@@ -21,6 +21,7 @@ common.action.back	Назад	Back
 common.action.cancel	Отмена	Cancel
 common.action.create	Создать	Create
 common.action.delete	Удалить	Delete
+common.action.done	Готово	Done
 common.action.edit	Изменить	Edit
 common.action.open	Открыть	Open
 common.action.retry	Повторить	Retry
@@ -89,7 +90,10 @@ object_types.delete.description	Вы действительно хотите у�
 object_types.delete.error	Не удалось удалить тип объекта. Попробуйте ещё раз.	Could not delete the object type. Please try again.
 object_types.delete.last_forbidden	Нельзя удалить последний оставшийся тип объектов.	The last remaining object type cannot be deleted.
 object_types.description	Управление типами, используемыми для классификации объектов CreatorOS.	Manage the types used to classify CreatorOS objects.
+object_types.description.empty	Описание не указано	Description is not provided
 object_types.empty.description	Список типов объектов пуст.	The object type list is empty.
+object_types.properties.title	Свойства	Object properties
+object_types.properties.empty	У этого типа пока нет пользовательских свойств.	This type has no custom properties yet.
 object_types.save.error	Не удалось сохранить тип объекта. Проверьте данные и попробуйте ещё раз.	Could not save the object type. Check the data and try again.
 object_types.validation.name_exists	Тип объекта с таким названием уже существует.	Object type with this name already exists.
 

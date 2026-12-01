@@ -153,7 +153,7 @@ AppShell::AppShell(
   
 // Настройки
     auto *settingsPage = new SettingsPage(propertyDefinitionService, *localization_, workspace_);
-    auto *objectTypesPage = new ObjectTypesPage(objectTypeService, *localization_, workspace_);
+    auto *objectTypesPage = new ObjectTypesPage(objectTypeService, propertyDefinitionService,*localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("settings"), settingsPage});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesPage});
 
