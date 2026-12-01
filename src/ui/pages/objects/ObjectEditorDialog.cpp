@@ -331,10 +331,163 @@ void ObjectEditorDialog::createPropertyEditor(const PropertyDefinition &definiti
     setPropertyEditorValue(definition, definition.defaultValue);
 }
 
-std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const PropertyDefinition &definition) const
+void ObjectEditorDialog::collectPropertyValues()
 {
-    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
+    propertyValues_.clear();
 
+    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
+    {
+        const std::optional<std::string> value = getPropertyEditorValue(definition);
+
+        if (!value.has_value())
+            continue;
+
+        PropertyValue propertyValue;
+        propertyValue.propertyId = definition.id;
+        propertyValue.value = value.value();
+        propertyValues_.push_back(std::move(propertyValue));
+    }
+}
+
+QWidget *ObjectEditorDialog::createSingleValueEditor(const PropertyDefinition &definition)
+{
+    QWidget *editor = nullptr;
+
+    switch (definition.valueType)
+    {
+        case PropertyValueType::Text:
+        {
+            editor = new QLineEdit();
+            break;
+        }
+
+        case PropertyValueType::Number:
+        {
+            auto *lineEdit = new QLineEdit();
+            auto *validator = new QDoubleValidator(lineEdit);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            validator->setLocale(QLocale::c());
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+        }
+
+        case PropertyValueType::Boolean:
+        {
+            auto *checkBox = new QCheckBox();
+            checkBox->setTristate(true);
+            checkBox->setCheckState(Qt::PartiallyChecked);
+            editor = checkBox;
+            break;
+        }
+
+        case PropertyValueType::Date:
+        {
+            auto *dateEdit = new QDateEdit();
+            dateEdit->setCalendarPopup(true);
+            dateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+            dateEdit->setDate(QDate::currentDate());
+            editor = dateEdit;
+            break;
+        }
+
+        case PropertyValueType::DateTime:
+        {
+            auto *dateTimeEdit = new QDateTimeEdit();
+            dateTimeEdit->setCalendarPopup(true);
+            dateTimeEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+            dateTimeEdit->setDateTime(QDateTime::currentDateTime());
+            editor = dateTimeEdit;
+            break;
+        }
+
+        case PropertyValueType::EntityReference:
+        {
+            auto *lineEdit = new QLineEdit();
+            lineEdit->setPlaceholderText(QStringLiteral("UUID"));
+            editor = lineEdit;
+            break;
+        }
+    }
+
+    return editor;
+}
+
+QWidget *ObjectEditorDialog::createMultipleValueEditor(const PropertyDefinition &definition)
+{
+    auto *container = new QWidget(propertiesContainer_);
+    auto *layout = new QVBoxLayout(container);
+
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(6);
+
+    auto *addButton = new QPushButton(QStringLiteral("+ Add value"), container);
+    addButton->setProperty("propertyValueAddButton", true);
+
+    connect(
+        addButton,
+        &QPushButton::clicked,
+        container,
+        [this, definition, container]()
+        {
+            addMultipleValueRow(definition, container);
+        }
+    );
+
+    layout->addWidget(addButton);
+
+    addMultipleValueRow(definition, container);
+
+    return container;
+}
+
+void ObjectEditorDialog::addMultipleValueRow(const PropertyDefinition &definition, QWidget *container)
+{
+    auto *layout = qobject_cast<QVBoxLayout *>(container->layout());
+
+    if (layout == nullptr)
+        return;
+
+    auto *row = new QWidget(container);
+    auto *rowLayout = new QHBoxLayout(row);
+
+    rowLayout->setContentsMargins(0, 0, 0, 0);
+    rowLayout->setSpacing(6);
+
+    QWidget *editor = createSingleValueEditor(definition);
+
+    if (editor == nullptr)
+    {
+        delete row;
+        return;
+    }
+
+    editor->setParent(row);
+
+    auto *removeButton = new QPushButton(QStringLiteral("×"), row);
+    removeButton->setFixedWidth(32);
+    removeButton->setToolTip(QStringLiteral("Remove value"));
+    rowLayout->addWidget(editor, 1);
+    rowLayout->addWidget(removeButton);
+    row->setProperty("propertyValueRow", true);
+
+    const int addButtonIndex = layout->count() - 1;
+    layout->insertWidget(addButtonIndex, row);
+
+    connect(
+        removeButton,
+        &QPushButton::clicked,
+        row,
+        [row, layout]()
+        {
+            layout->removeWidget(row);
+            delete row;
+        }
+    );
+}
+
+std::optional<std::string> ObjectEditorDialog::getSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor) const
+{
     if (editor == nullptr)
         return std::nullopt;
 
@@ -417,187 +570,14 @@ std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const Prop
 
     QJsonArray array;
     array.append(jsonValue);
-    const QByteArray serialized =QJsonDocument(array).toJson(QJsonDocument::Compact);
+
+    const QByteArray serialized = QJsonDocument(array).toJson(QJsonDocument::Compact);
 
     return serialized.mid(1, serialized.size() - 2).toStdString();
 }
 
-void ObjectEditorDialog::collectPropertyValues()
+void ObjectEditorDialog::setSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor, const std::optional<std::string> &value)
 {
-    propertyValues_.clear();
-
-    for (const PropertyDefinition &definition : currentPropertyDefinitions_)
-    {
-        // На этом шаге обрабатываем только одиночные свойства.
-        if (definition.isMultiple)
-            continue;
-
-        const std::optional<std::string> value = getPropertyEditorValue(definition);
-
-        if (!value.has_value())
-            continue;
-
-        PropertyValue propertyValue;
-        propertyValue.propertyId = definition.id;
-        propertyValue.value = value.value();
-
-        propertyValues_.push_back(std::move(propertyValue));
-    }
-}
-
-QWidget *ObjectEditorDialog::createSingleValueEditor(const PropertyDefinition &definition)
-{
-    QWidget *editor = nullptr;
-
-    switch (definition.valueType)
-    {
-        case PropertyValueType::Text:
-        {
-            editor = new QLineEdit(propertiesContainer_);
-            break;
-        }
-
-        case PropertyValueType::Number:
-        {
-            auto *lineEdit = new QLineEdit(propertiesContainer_);
-            auto *validator = new QDoubleValidator(lineEdit);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            validator->setLocale(QLocale::c());
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
-        }
-
-        case PropertyValueType::Boolean:
-        {
-            auto *checkBox = new QCheckBox(propertiesContainer_);
-            checkBox->setTristate(true);
-            checkBox->setCheckState(Qt::PartiallyChecked);
-            editor = checkBox;
-            break;
-        }
-
-        case PropertyValueType::Date:
-        {
-            auto *dateEdit = new QDateEdit(propertiesContainer_);
-            dateEdit->setCalendarPopup(true);
-            dateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
-            dateEdit->setDate(QDate::currentDate());
-            editor = dateEdit;
-            break;
-        }
-
-        case PropertyValueType::DateTime:
-        {
-            auto *dateTimeEdit = new QDateTimeEdit(propertiesContainer_);
-            dateTimeEdit->setCalendarPopup(true);
-            dateTimeEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
-            dateTimeEdit->setDateTime(QDateTime::currentDateTime());
-            editor = dateTimeEdit;
-            break;
-        }
-
-        case PropertyValueType::EntityReference:
-        {
-            auto *lineEdit = new QLineEdit(propertiesContainer_);
-            lineEdit->setPlaceholderText(QStringLiteral("UUID"));
-            editor = lineEdit;
-            break;
-        }
-    }
-
-    return editor;
-}
-
-QWidget *ObjectEditorDialog::createMultipleValueEditor(const PropertyDefinition &definition)
-{
-    auto *container = new QWidget(propertiesContainer_);
-    auto *layout = new QVBoxLayout(container);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(6);
-
-    auto addValueRow = [this, definition, container, layout]()
-    {
-        auto *row = new QWidget(container);
-        auto *rowLayout = new QHBoxLayout(row);
-        rowLayout->setContentsMargins(0, 0, 0, 0);
-        rowLayout->setSpacing(6);
-        QWidget *editor = createSingleValueEditor(definition);
-
-        if (editor == nullptr)
-        {
-            delete row;
-            return;
-        }
-
-        editor->setParent(row);
-
-        auto *removeButton = new QPushButton(QStringLiteral("×"), row);
-        removeButton->setFixedWidth(32);
-        removeButton->setToolTip(QStringLiteral("Remove value"));
-        rowLayout->addWidget(editor, 1);
-        rowLayout->addWidget(removeButton);
-        row->setProperty("propertyValueRow", true);
-        layout->addWidget(row);
-
-        connect(
-            removeButton,
-            &QPushButton::clicked,
-            row,
-            [row, container]()
-            {
-                auto *layout = qobject_cast<QVBoxLayout *>(container->layout());
-
-                if (layout == nullptr)
-                    return;
-
-                // Не оставляем свойство без редактора:
-                // при удалении последнего элемента создаём пустую строку.
-                if (layout->count() <= 2)
-                {
-                    auto *rowLayout = qobject_cast<QHBoxLayout *>(row->layout());
-
-                    if (rowLayout != nullptr && rowLayout->count() > 0)
-                    {
-                        QWidget *editor = rowLayout->itemAt(0)->widget();
-
-                        if (editor != nullptr)
-                        {
-                            switch (editor->metaObject()->className()[0])
-                            {
-                                default:
-                                    break;
-                            }
-                        }
-                    }
-                }
-
-                row->deleteLater();
-            }
-        );
-    };
-
-    auto *addButton = new QPushButton(QStringLiteral("+ Add value"), container);
-    addButton->setProperty("propertyValueAddButton", true);
-
-    connect(
-        addButton,
-        &QPushButton::clicked,
-        container,
-        addValueRow
-    );
-
-    layout->addWidget(addButton);
-
-    addValueRow();
-
-    return container;
-}
-
-void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value)
-{
-    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
-
     if (editor == nullptr)
         return;
 
@@ -651,7 +631,7 @@ void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &defini
         return;
     }
 
-    const QByteArray wrappedJson =QByteArray("[") + QByteArray::fromStdString(value.value()) + QByteArray("]");
+    const QByteArray wrappedJson = QByteArray("[") + QByteArray::fromStdString(value.value()) + QByteArray("]");
     const QJsonDocument document = QJsonDocument::fromJson(wrappedJson);
 
     if (!document.isArray() || document.array().size() != 1)
@@ -730,5 +710,125 @@ void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &defini
 
             break;
         }
+    }
+}
+
+std::optional<std::string> ObjectEditorDialog::getPropertyEditorValue(const PropertyDefinition &definition) const
+{
+    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
+
+    if (editor == nullptr)
+        return std::nullopt;
+
+    if (!definition.isMultiple)
+        return getSingleValueEditorValue(definition, editor);
+
+    auto *layout = qobject_cast<QVBoxLayout *>(editor->layout());
+
+    if (layout == nullptr)
+        return std::nullopt;
+
+    QJsonArray values;
+
+    for (int i = 0; i < layout->count(); ++i)
+    {
+        QWidget *row = layout->itemAt(i)->widget();
+
+        if (row == nullptr || !row->property("propertyValueRow").toBool())
+            continue;
+
+        auto *rowLayout = qobject_cast<QHBoxLayout *>(row->layout());
+
+        if (rowLayout == nullptr || rowLayout->count() == 0)
+            continue;
+
+        QWidget *valueEditor = rowLayout->itemAt(0)->widget();
+        const std::optional<std::string> value = getSingleValueEditorValue(definition, valueEditor);
+
+        if (!value.has_value())
+            continue;
+
+        const QByteArray wrappedJson = QByteArray("[") + QByteArray::fromStdString(value.value()) + QByteArray("]");
+        const QJsonDocument document = QJsonDocument::fromJson(wrappedJson);
+
+        if (!document.isArray() || document.array().size() != 1)
+            continue;
+
+        values.append(document.array().first());
+    }
+
+    if (values.isEmpty())
+        return std::nullopt;
+
+    return QJsonDocument(values).toJson(QJsonDocument::Compact).toStdString();
+}
+
+void ObjectEditorDialog::setPropertyEditorValue(const PropertyDefinition &definition, const std::optional<std::string> &value)
+{
+    QWidget *editor = propertyEditors_.value(definition.id, nullptr);
+
+    if (editor == nullptr)
+        return;
+
+    if (!definition.isMultiple)
+    {
+        setSingleValueEditorValue(definition, editor, value);
+        return;
+    }
+
+    auto *layout = qobject_cast<QVBoxLayout *>(editor->layout());
+
+    if (layout == nullptr)
+        return;
+
+    // Удаляем все существующие строки, но оставляем кнопку добавления.
+    while (layout->count() > 1)
+    {
+        QLayoutItem *item = layout->takeAt(0);
+        QWidget *row = item->widget();
+
+        if (row != nullptr)
+            delete row;
+
+        delete item;
+    }
+
+    QJsonArray values;
+
+    if (value.has_value())
+    {
+        const QJsonDocument document = QJsonDocument::fromJson(QByteArray::fromStdString(value.value()));
+
+        if (document.isArray())
+            values = document.array();
+    }
+
+    // Если значений нет, создаём одну пустую строку для удобства редактирования.
+    if (values.isEmpty())
+    {
+        addMultipleValueRow(definition, editor);
+        return;
+    }
+
+    for (const QJsonValue &jsonValue : values)
+    {
+        addMultipleValueRow(definition, editor);
+
+        const int rowIndex = layout->count() - 2;
+        QWidget *row = layout->itemAt(rowIndex)->widget();
+
+        if (row == nullptr)
+            continue;
+
+        auto *rowLayout = qobject_cast<QHBoxLayout *>(row->layout());
+
+        if (rowLayout == nullptr || rowLayout->count() == 0)
+            continue;
+
+        QWidget *valueEditor = rowLayout->itemAt(0)->widget();
+        const QByteArray wrappedJson = QJsonDocument(QJsonArray{jsonValue}).toJson(QJsonDocument::Compact);
+        const QByteArray scalarJson = wrappedJson.mid(1, wrappedJson.size() - 2);
+
+        setSingleValueEditorValue(definition, valueEditor, scalarJson.toStdString());
     }
 }

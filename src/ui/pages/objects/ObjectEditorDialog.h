@@ -72,6 +72,7 @@ private:
 
     QWidget *createSingleValueEditor(const PropertyDefinition &definition);
     QWidget *createMultipleValueEditor(const PropertyDefinition &definition);
+    void addMultipleValueRow(const PropertyDefinition &definition, QWidget *container);
 
     std::optional<std::string> getSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor) const;
     void setSingleValueEditorValue(const PropertyDefinition &definition, QWidget *editor, const std::optional<std::string> &value);
