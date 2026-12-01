@@ -1,16 +1,19 @@
 #include "ObjectTypesPage.h"
 
+#include <QDialog>
 #include <QFrame>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <QHBoxLayout>
 #include <QWidget>
 
+#include <algorithm>
 #include <exception>
 #include <stdexcept>
 #include <utility>
@@ -181,7 +184,69 @@ void ObjectTypesPage::reload()
                 propertiesTitleFont.setBold(true);
                 propertiesTitle->setFont(propertiesTitleFont);
                 detailsLayout->addWidget(propertiesTitle);
-                const std::vector<PropertyDefinition> properties = propertyDefinitionService_.getPropertiesByObjectTypeID(objectType.id);
+                auto *addPropertyButton = new QPushButton(localization_.text(QStringLiteral("property.create")), detailsWidget);
+                detailsLayout->addWidget(addPropertyButton);
+
+                connect(
+                    addPropertyButton,
+                    &QPushButton::clicked,
+                    section,
+                    [this, objectType]()
+                    {
+                        PropertyDefinitionEditorDialog dialog(propertyDefinitionService_, localization_, this, std::nullopt,
+                            PropertyDefinitionScope::ObjectType, objectType.id, PropertyDefinitionEditorDialog::SaveMode::Draft);
+
+                        if (dialog.exec() != QDialog::Accepted || !dialog.draft().has_value())
+                            return;
+
+                        editedProperties_[objectType.id].push_back(dialog.draft().value());
+
+                        reload();
+                    }
+                );
+
+                std::vector<PropertyDefinition> properties = propertyDefinitionService_.getPropertiesByObjectTypeID(objectType.id);
+                const auto deletedIterator = deletedPropertyIds_.find(objectType.id);
+
+                if (deletedIterator != deletedPropertyIds_.end())
+                {
+                    const auto &deletedIds = deletedIterator->second;
+
+                    properties.erase(std::remove_if(properties.begin(), properties.end(),
+                            [&deletedIds](const PropertyDefinition &property)
+                            {
+                                return std::find(deletedIds.begin(), deletedIds.end(), property.id) != deletedIds.end();
+                            }
+                        ),
+                        properties.end()
+                    );
+                }
+
+                const auto draftsIterator = editedProperties_.find(objectType.id);
+
+                if (draftsIterator != editedProperties_.end())
+                {
+                    for (const PropertyDefinitionEditorDraft &draft : draftsIterator->second)
+                    {
+                        if (draft.definition.id <= 0)
+                        {
+                            properties.push_back(draft.definition);
+                            continue;
+                        }
+
+                        const auto propertyIterator = std::find_if(
+                            properties.begin(),
+                            properties.end(),
+                            [&draft](const PropertyDefinition &property)
+                            {
+                                return property.id == draft.definition.id;
+                            }
+                        );
+
+                        if (propertyIterator != properties.end())
+                            *propertyIterator = draft.definition;
+                    }
+                }
 
                 if (properties.empty())
                 {
@@ -201,7 +266,11 @@ void ObjectTypesPage::reload()
                         if (property.isRequired)
                             metadata.append(localization_.text(QStringLiteral("property.meta.required")));
 
-                        metadata.append(property.isEnabled ? localization_.text(QStringLiteral("property.meta.enabled")) : localization_.text(QStringLiteral("property.meta.disabled")));
+                        metadata.append(property.isEnabled
+                                ? localization_.text(QStringLiteral("property.meta.enabled"))
+                                : localization_.text(QStringLiteral("property.meta.disabled"))
+                        );
+
                         auto *propertyWidget = new QWidget(detailsWidget);
                         auto *propertyLayout = new QVBoxLayout(propertyWidget);
 
@@ -213,6 +282,7 @@ void ObjectTypesPage::reload()
                         );
 
                         propertyLayout->setSpacing(CreatorMetrics::SpacingSmall);
+
                         auto *propertyNameLabel = new QLabel(QString::fromStdString(property.name), propertyWidget);
                         QFont propertyNameFont = propertyNameLabel->font();
                         propertyNameFont.setBold(true);
@@ -228,6 +298,121 @@ void ObjectTypesPage::reload()
 
                         auto *propertyMetadataLabel = new QLabel(metadata.join(QStringLiteral(" · ")), propertyWidget);
                         propertyLayout->addWidget(propertyMetadataLabel);
+                        auto *propertyActionsLayout = new QHBoxLayout();
+                        auto *editPropertyButton = new QPushButton(localization_.text(QStringLiteral("common.action.edit")), propertyWidget);
+                        auto *deletePropertyButton = new QPushButton(localization_.text(QStringLiteral("common.action.delete")), propertyWidget);
+                        propertyActionsLayout->addWidget(editPropertyButton);
+                        propertyActionsLayout->addWidget(deletePropertyButton);
+                        propertyActionsLayout->addStretch();
+                        propertyLayout->addLayout(propertyActionsLayout);
+                        const auto stagedIterator = editedProperties_.find(objectType.id);
+                        std::optional<PropertyDefinitionEditorDraft> stagedDraft;
+
+                        if (stagedIterator != editedProperties_.end())
+                        {
+                            const auto foundDraft = std::find_if(
+                                stagedIterator->second.begin(),
+                                stagedIterator->second.end(),
+                                [&property](const PropertyDefinitionEditorDraft &draft)
+                                {
+                                    return draft.definition.id == property.id;
+                                }
+                            );
+
+                            if (foundDraft != stagedIterator->second.end())
+                                stagedDraft = *foundDraft;
+                        }
+
+                        connect(
+                            editPropertyButton,
+                            &QPushButton::clicked,
+                            section,
+                            [this, objectType, property, stagedDraft]()
+                            {
+                                PropertyDefinitionEditorDialog dialog(
+                                    propertyDefinitionService_,
+                                    localization_,
+                                    this,
+                                    property.id > 0 ? std::optional<PropertyDefinition>(property) : std::nullopt,
+                                    PropertyDefinitionScope::ObjectType,
+                                    objectType.id,
+                                    PropertyDefinitionEditorDialog::SaveMode::Draft,
+                                    stagedDraft
+                                );
+
+                                if (dialog.exec() != QDialog::Accepted || !dialog.draft().has_value())
+                                    return;
+
+                                auto &drafts = editedProperties_[objectType.id];
+
+                                const auto existingDraft = std::find_if(
+                                    drafts.begin(),
+                                    drafts.end(),
+                                    [&property](const PropertyDefinitionEditorDraft &draft)
+                                    {
+                                        return draft.definition.id == property.id;
+                                    }
+                                );
+
+                                if (existingDraft != drafts.end())
+                                    *existingDraft = dialog.draft().value();
+                                else
+                                    drafts.push_back(dialog.draft().value());
+
+                                reload();
+                            }
+                        );
+
+                        connect(
+                            deletePropertyButton,
+                            &QPushButton::clicked,
+                            section,
+                            [this, objectType, property]()
+                            {
+                                ConfirmModal::confirm(this,
+                                    localization_.text(QStringLiteral("property.delete.title")),
+                                    localization_.text(QStringLiteral("property.delete.description")),
+                                    localization_.text(QStringLiteral("common.action.delete")),
+                                    localization_.text(QStringLiteral("common.action.cancel")),
+                                    [this, objectType, property]()
+                                    {
+                                        auto &drafts = editedProperties_[objectType.id];
+
+                                        const auto draftIterator = std::find_if(
+                                            drafts.begin(),
+                                            drafts.end(),
+                                            [&property](const PropertyDefinitionEditorDraft &draft)
+                                            {
+                                                return draft.definition.id == property.id;
+                                            }
+                                        );
+
+                                        if (property.id <= 0)
+                                        {
+                                            // Новое свойство ещё не существует в БД.
+                                            // Удаляем только его черновик.
+                                            if (draftIterator != drafts.end())
+                                                drafts.erase(draftIterator);
+                                        }
+                                        else
+                                        {
+                                            // Существующее свойство только помечается на удаление.
+                                            // Фактическое удаление будет выполнено при сохранении.
+                                            auto &deletedIds = deletedPropertyIds_[objectType.id];
+
+                                            if (std::find(deletedIds.begin(), deletedIds.end(), property.id) == deletedIds.end())
+                                                deletedIds.push_back(property.id);
+
+                                            if (draftIterator != drafts.end())
+                                                drafts.erase(draftIterator);
+                                        }
+
+                                        reload();
+                                    }
+                                );
+                            }
+                        );
+
                         detailsLayout->addWidget(propertyWidget);
                     }
                 }

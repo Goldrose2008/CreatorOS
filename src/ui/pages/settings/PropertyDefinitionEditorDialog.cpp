@@ -31,7 +31,8 @@ PropertyDefinitionEditorDialog::PropertyDefinitionEditorDialog(
     std::optional<PropertyDefinition> definition,
     PropertyDefinitionScope scope,
     std::optional<std::int64_t> objectTypeId,
-    SaveMode saveMode
+    SaveMode saveMode,
+    std::optional<PropertyDefinitionEditorDraft> initialDraft
 )
     : EditorDialog(
         definition.has_value() ? Mode::Edit : Mode::Create,
@@ -137,6 +138,9 @@ PropertyDefinitionEditorDialog::PropertyDefinitionEditorDialog(
         showOnCardCheck_->setChecked(false);
         updateValueTypeFields();
     }
+
+    if (initialDraft.has_value())
+        loadDraft(initialDraft.value());
 }
 
 void PropertyDefinitionEditorDialog::loadDefinition()
@@ -195,6 +199,71 @@ void PropertyDefinitionEditorDialog::loadDefinition()
     // Пока не реализованы правила преобразования сохранённых значений,
     // тип уже существующего свойства менять нельзя.
     valueTypeCombo_->setEnabled(false);
+
+    updateValueTypeFields();
+}
+
+void PropertyDefinitionEditorDialog::loadDraft(const PropertyDefinitionEditorDraft &draft)
+{
+    const PropertyDefinition &definition = draft.definition;
+    propertyId_ = definition.id;
+    scope_ = definition.scope;
+    objectTypeId_ = definition.objectTypeId;
+    nameEdit_->setText(QString::fromStdString(definition.name));
+
+    if (definition.description.has_value())
+        descriptionEdit_->setPlainText(QString::fromStdString(definition.description.value()));
+    else
+        descriptionEdit_->clear();
+
+    const int typeIndex = valueTypeCombo_->findData(static_cast<int>(definition.valueType));
+
+    if (typeIndex >= 0)
+        valueTypeCombo_->setCurrentIndex(typeIndex);
+
+    multipleCheck_->setChecked(definition.isMultiple);
+    requiredCheck_->setChecked(definition.isRequired);
+    enabledCheck_->setChecked(definition.isEnabled);
+    showOnCardCheck_->setChecked(definition.showOnCard);
+
+    if (definition.defaultValue.has_value())
+        defaultValueEdit_->setPlainText(QString::fromStdString(definition.defaultValue.value()));
+    else
+        defaultValueEdit_->clear();
+
+    if (draft.textSettings.has_value())
+    {
+        if (draft.textSettings->minLength.has_value())
+            minLengthEdit_->setText(QString::number(draft.textSettings->minLength.value()));
+        else
+            minLengthEdit_->clear();
+
+        if (draft.textSettings->maxLength.has_value())
+            maxLengthEdit_->setText(QString::number(draft.textSettings->maxLength.value()));
+        else
+            maxLengthEdit_->clear();
+    }
+    else
+    {
+        minLengthEdit_->clear();
+        maxLengthEdit_->clear();
+    }
+
+    if (draft.entityReferenceSettings.has_value())
+        targetEntityTypeEdit_->setText(QString::fromStdString(draft.entityReferenceSettings->targetEntityType));
+    else
+        targetEntityTypeEdit_->clear();
+
+    QStringList optionLines;
+
+    for (const PropertyOption &option : draft.options)
+        optionLines.append(QString::fromStdString(option.value));
+
+    optionsEdit_->setPlainText(optionLines.join(QStringLiteral("\n")));
+    // Тип существующего свойства менять нельзя.
+    valueTypeCombo_->setEnabled(propertyId_ <= 0);
+    // Целевой тип уже сохранённого EntityReference менять нельзя.
+    targetEntityTypeEdit_->setEnabled(propertyId_ <= 0);
 
     updateValueTypeFields();
 }

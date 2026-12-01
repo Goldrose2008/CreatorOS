@@ -132,7 +132,7 @@ property.empty.description	Добавьте свойство, чтобы оно 
 property.load.error	Не удалось загрузить общие свойства. Попробуйте ещё раз.	Could not load common properties. Please try again.
 property.save.error	Не удалось сохранить свойство. Проверьте введённые данные.	Could not save the property. Check the entered data.
 property.delete.title	Удаление свойства	Delete property
-property.delete.description	Вы действительно хотите удалить это общее свойство?\nВместе с определением будут удалены все сохранённые значения этого свойства у всех объектов. Это действие нельзя отменить.	Are you sure you want to delete this common property?\nAll saved values of this property will also be deleted from every object. This action cannot be undone.
+property.delete.description	Вы действительно хотите удалить это свойство?\nВместе с определением будут удалены все сохранённые значения этого свойства у всех объектов. Это действие нельзя отменить.	Are you sure you want to delete this property?\nAll saved values of this property will also be deleted from every object. This action cannot be undone.
 property.delete.error	Не удалось удалить свойство. Попробуйте ещё раз.	Could not delete the property. Please try again.
 property.field.value_type	Тип значения	Value type
 property.multiple	Несколько значений	Multiple values
@@ -160,7 +160,6 @@ property.meta.hidden_from_card	Не на карточке	Hidden from card
 property.validation.length	Минимальная и максимальная длина должны быть целыми числами.	Minimum and maximum length must be integers.
 property.options.change.title	Изменение вариантов	Changing options
 property.options.change.description	Изменение или удаление вариантов может повлиять на соответствие уже сохранённых значений объектов текущему списку вариантов. Продолжить?	Changing or removing options may affect whether existing object values match the current list of options. Continue?
-
 
 settings	Настройки	Settings
 settings.back	В главное меню	Back to main menu

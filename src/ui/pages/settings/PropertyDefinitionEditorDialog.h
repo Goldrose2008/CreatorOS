@@ -45,7 +45,8 @@ public:
         std::optional<PropertyDefinition> definition = std::nullopt,
         PropertyDefinitionScope scope = PropertyDefinitionScope::Common,
         std::optional<std::int64_t> objectTypeId = std::nullopt,
-        SaveMode saveMode = SaveMode::Immediate
+        SaveMode saveMode = SaveMode::Immediate,
+        std::optional<PropertyDefinitionEditorDraft> initialDraft = std::nullopt
     );
 
     const std::optional<PropertyDefinitionEditorDraft> &draft() const;
@@ -55,6 +56,7 @@ protected:
 
 private:
     void loadDefinition();
+    void loadDraft(const PropertyDefinitionEditorDraft &draft);
     void updateValueTypeFields();
     bool collectDraft(PropertyDefinitionEditorDraft &draft);
 
