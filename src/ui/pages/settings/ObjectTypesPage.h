@@ -7,7 +7,6 @@
 #include <unordered_map>
 #include <vector>
 
-#include "PropertyDefinitionEditorDialog.h"
 #include "../../../domain/models/ObjectType.h"
 #include "../../../domain/models/PropertyDefinition.h"
 
@@ -40,6 +39,4 @@ private:
     EntityList *objectTypesList_;
 
     std::unordered_map<std::int64_t, ObjectType> editedObjectTypes_;
-    std::unordered_map<std::int64_t, std::vector<PropertyDefinitionEditorDraft>> editedProperties_;
-    std::unordered_map<std::int64_t, std::vector<std::int64_t>> deletedPropertyIds_;
 };
