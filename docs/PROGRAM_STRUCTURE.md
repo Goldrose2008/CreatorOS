@@ -14,7 +14,7 @@
 
 ## 2.2. `src/app` - запуск приложения
 `AppInfo.h` - Единственный источник основных данных приложения. На текущий момент содержит название и версию приложения. 
-`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Project/Content/Task/Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
+`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Project/Content/Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
 
 ## 2.3 `src/application`
 Что приложение умеет делать с сущностью
@@ -51,9 +51,6 @@
 
 `/properties/IPropertyValueRepository.h` - Определяет доступные операции для получения, сохранения и удаления значений пользовательских свойств, установленных для конкретных объектов.
 `/properties/PropertyValueService` - Прикладные операции с сохранёнными значениями пользовательских свойств объектов: получение, проверка, нормализация, сохранение и удаление.
-
-`/tasks/ITaskRepository.h` - перечень доступных операций в БД с сущностью Task.
-`/tasks/TaskService` - Что можно делать с сущностью Task: создание, редактирование, удаление и так далее.
 
 `/content/ContentService` - Что можно делать с сущностью Content: создание, редактирование, удаление и так далее.
 `/content/IContentRepository.h` - перечень доступных операций в БД с сущностью Content.
@@ -96,7 +93,7 @@ Service реализует прикладные сценарии работы с
    - update();
    - remove().
 6. Методы возвращают доменные модели, стандартные контейнеры и простые типы. Интерфейс не должен раскрывать детали SQLite или Qt SQL.
-7. Дополнительные методы допускаются, если они представляют необходимую операцию с данными. Например, hasAccounts() у IPlatformRepository или findByParent() у ITaskRepository. Не нужно искусственно ограничивать интерфейс только CRUD-операциями.
+7. Дополнительные методы допускаются, если они представляют необходимую операцию с данными. Например, hasAccounts() у IPlatformRepository. Не нужно искусственно ограничивать интерфейс только CRUD-операциями.
 8. Интерфейс не реализует бизнес-логику. Проверки прикладных инвариантов и сценарии остаются в Service.
 9. Конкретная реализация (AccountRepository, PlatformRepository и т. д.) находится в Infrastructure, наследуется от соответствующего интерфейса и реализует методы с override.
 
@@ -121,7 +118,6 @@ Service реализует прикладные сценарии работы с
 `src/domain/models/Project.h + Project.cpp` | Доменная модель проекта: идентификатор, название, описание, владелец, дата выхода, статус, прогресс и даты создания/изменения. |
 `src/domain/models/Content.h + Content.cpp` | Минимальная доменная модель Content: проект-владелец, тип контента, роль main/additional и название. |
 `src/domain/models/ContentType.h` | Минимальная доменная модель справочника ContentType: идентификатор и название типа контента. |
-`src/domain/models/Task.h + Task.cpp` | Доменная модель Task: контекст родителя, иерархия задач, название, описание, дедлайн, статус, приоритет и временные метки. 
 
 ## 2.5 `src/infrastructure`
 Реализации хранилища и технических интеграций.
@@ -141,10 +137,6 @@ Service реализует прикладные сценарии работы с
 | `src/infrastructure/database/ContentRepository.h + ContentRepository.cpp` | SQL-операции с таблицей `contents`: чтение всех записей и выборка по Project/ID, создание, изменение и удаление Content. |
 | 
 | `src/infrastructure/database/ProjectRepository.h + ProjectRepository.cpp` | SQL-операции с таблицей `projects`: чтение, создание, изменение и удаление проектов. |
-| `src/infrastructure/database/TaskRepository.h + TaskRepository.cpp` | SQL-операции с таблицей `tasks`: чтение списка, выборка по контексту родителя/иерархии, создание, изменение и удаление Task. |
-
----
-
 
 ## 2.6 `src/ui`
 UI-компоненты, страницы, навигация, shell и визуальные стили на Qt Widgets.
@@ -258,7 +250,7 @@ UI-компоненты, страницы, навигация, shell и визу
 
 | Файл | Назначение |
 |---|---|
-| `src/ui/shell/AppShell.h + AppShell.cpp` | Собирает Sidebar + Workspace, подключает LocalizationService, NavigationController и страницы Project, Content, Task, Platform и Account; связывает списки с соответствующими страницами подробностей. |
+| `src/ui/shell/AppShell.h + AppShell.cpp` | Собирает Sidebar + Workspace, подключает LocalizationService, NavigationController и страницы Project, Content, Platform и Account; связывает списки с соответствующими страницами подробностей. |
 | `src/ui/shell/Sidebar.h + Sidebar.cpp` | Sidebar, добавление секций/элементов и управление активным route. |
 | `src/ui/shell/Workspace.h + Workspace.cpp` | Контейнер отображения текущей страницы приложения. |
 | `src/ui/shell/MenuComposer.h + MenuComposer.cpp` | Собирает Sidebar из MenuSection/MenuItem и передаёт локализованные подписи, иконки и routes. |

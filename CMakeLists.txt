@@ -84,8 +84,6 @@ qt_add_executable(CreatorOS
     src/domain/models/Platform.h
     src/domain/models/Project.cpp
     src/domain/models/Project.h
-    src/domain/models/Task.cpp
-    src/domain/models/Task.h
 
     src/infrastructure/database/AccountRepository.cpp
     src/infrastructure/database/AccountRepository.h
@@ -109,8 +107,6 @@ qt_add_executable(CreatorOS
     src/infrastructure/database/PropertyDefinitionRepository.h
     src/infrastructure/database/PropertyValueRepository.cpp
     src/infrastructure/database/PropertyValueRepository.h
-    src/infrastructure/database/TaskRepository.cpp
-    src/infrastructure/database/TaskRepository.h
 
     src/ui/components/entity/EntityHeader.cpp
     src/ui/components/entity/EntityHeader.h
@@ -202,10 +198,6 @@ qt_add_executable(CreatorOS
     src/ui/pages/settings/SettingsPage.h
 
     src/application/common/StringUtils.h
-
-    src/application/tasks/ITaskRepository.h
-    src/application/tasks/TaskService.cpp
-    src/application/tasks/TaskService.h
 
     src/ui/shell/AppShell.cpp
     src/ui/shell/AppShell.h

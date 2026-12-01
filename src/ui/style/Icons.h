@@ -9,7 +9,6 @@ enum class IconId
     Accounts,
     Platforms,
     Planning,
-    Tasks,
     Library,
     Analytics,
     Settings
