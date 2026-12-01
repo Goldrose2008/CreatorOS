@@ -9,7 +9,6 @@ class AccountRepository;
 class AccountService;
 class ContentTypeRepository;
 class ContentRepository;
-class ContentService;
 class ObjectRelationRepository;
 class ObjectRelationService;
 class ObjectRepository;
@@ -19,7 +18,6 @@ class ObjectTypeService;
 class PlatformRepository;
 class PlatformService;
 class ProjectRepository;
-class ProjectService;
 class PropertyDefinitionRepository;
 class PropertyDefinitionService;
 class PropertyValueRepository;
@@ -51,12 +49,10 @@ private:
     std::unique_ptr<ProjectRepository> projectRepository_;
 
     std::unique_ptr<AccountService> accountService_;
-    std::unique_ptr<ContentService> contentService_;
     std::unique_ptr<PropertyDefinitionService> propertyDefinitionService_;
     std::unique_ptr<PropertyValueService> propertyValueService_;
     std::unique_ptr<ObjectRelationService> objectRelationService_;
     std::unique_ptr<ObjectTypeService> objectTypeService_;
     std::unique_ptr<ObjectService> objectService_;
     std::unique_ptr<PlatformService> platformService_;
-    std::unique_ptr<ProjectService> projectService_;
 };

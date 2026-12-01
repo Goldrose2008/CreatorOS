@@ -7,12 +7,10 @@
 #include "AppInfo.h"
 #include "../ui/shell/AppShell.h"
 #include "../application/accounts/AccountService.h"
-#include "../application/content/ContentService.h"
 #include "../application/object_relations/ObjectRelationService.h"
 #include "../application/objects/ObjectService.h"
 #include "../application/object_types/ObjectTypeService.h"
 #include "../application/platforms/PlatformService.h"
-#include "../application/projects/ProjectService.h"
 #include "../application/properties/PropertyDefinitionService.h"
 #include "../application/properties/PropertyValueService.h"
 #include "../infrastructure/database/AccountRepository.h"
@@ -61,14 +59,12 @@ bool MainWindow::initialize(QString *errorMessage)
     projectRepository_ = std::make_unique<ProjectRepository>(databaseManager_);
     
     accountService_ = std::make_unique<AccountService>(*accountRepository_, *platformRepository_);
-    contentService_ = std::make_unique<ContentService>(*contentRepository_, *projectRepository_, *contentTypeRepository_);
     propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
     propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     objectTypeService_ = std::make_unique<ObjectTypeService>(*objectTypeRepository_, *objectRepository_);
     objectService_ = std::make_unique<ObjectService>(*objectRepository_, *objectTypeRepository_, *propertyValueService_);
     objectRelationService_ = std::make_unique<ObjectRelationService>(*objectRelationRepository_, *objectRepository_);
     platformService_ = std::make_unique<PlatformService>(*platformRepository_);
-    projectService_ = std::make_unique<ProjectService>(*projectRepository_, *contentTypeRepository_);
 
     try
     {

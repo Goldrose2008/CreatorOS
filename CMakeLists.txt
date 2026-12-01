@@ -46,8 +46,6 @@ qt_add_executable(CreatorOS
 
     src/application/content/IContentTypeRepository.h
     src/application/content/IContentRepository.h
-    src/application/content/ContentService.cpp
-    src/application/content/ContentService.h
 
     src/application/defaults/DefaultData.h
 
@@ -63,8 +61,6 @@ qt_add_executable(CreatorOS
     src/application/properties/PropertyValueService.h
 
     src/application/projects/IProjectRepository.h
-    src/application/projects/ProjectService.cpp
-    src/application/projects/ProjectService.h
     
     src/domain/models/ObjectType.h
     src/domain/models/Object.h
