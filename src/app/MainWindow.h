@@ -24,8 +24,6 @@ class PropertyDefinitionRepository;
 class PropertyDefinitionService;
 class PropertyValueRepository;
 class PropertyValueService;
-class TaskRepository;
-class TaskService;
 
 class MainWindow final : public QMainWindow
 {
@@ -51,7 +49,6 @@ private:
     std::unique_ptr<ObjectTypeRepository> objectTypeRepository_;
     std::unique_ptr<PlatformRepository> platformRepository_;
     std::unique_ptr<ProjectRepository> projectRepository_;
-    std::unique_ptr<TaskRepository> taskRepository_;
 
     std::unique_ptr<AccountService> accountService_;
     std::unique_ptr<ContentService> contentService_;
@@ -62,5 +59,4 @@ private:
     std::unique_ptr<ObjectService> objectService_;
     std::unique_ptr<PlatformService> platformService_;
     std::unique_ptr<ProjectService> projectService_;
-    std::unique_ptr<TaskService> taskService_;
 };

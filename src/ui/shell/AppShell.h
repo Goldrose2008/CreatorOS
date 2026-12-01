@@ -15,7 +15,6 @@ class ProjectService;
 class PropertyDefinitionService;
 class PropertyValueService;
 class Sidebar;
-class TaskService;
 class Workspace;
 
 class AppShell final : public QWidget
@@ -32,7 +31,6 @@ public:
         ProjectService &projectService, 
         PropertyDefinitionService &propertyDefinitionService,
         PropertyValueService &propertyValueService,
-        TaskService &taskService,
         QWidget *parent = nullptr
     );
 
@@ -46,5 +44,4 @@ private:
     NavigationController *navigation_;
     ProjectService *projectService_;
     ContentService *contentService_;
-    TaskService *taskService_;
 };

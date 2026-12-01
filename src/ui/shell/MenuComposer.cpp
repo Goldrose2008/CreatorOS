@@ -74,14 +74,6 @@ void MenuComposer::build(Sidebar *sidebar, const LocalizationService *localizati
     addItem(
         sidebar,
         localization,
-        QStringLiteral("tasks"),
-        IconId::Tasks,
-        QStringLiteral("tasks")
-    );
-
-    addItem(
-        sidebar,
-        localization,
         QStringLiteral("library"),
         IconId::Library,
         QStringLiteral("library")

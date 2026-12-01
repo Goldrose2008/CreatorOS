@@ -254,17 +254,6 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/pages/content/ContentDetails.h + ContentDetails.cpp` | Подробности Content: просмотр, редактирование и удаление Additional Content. |
 | `src/ui/pages/content/ContentEditorDialog.h + ContentEditorDialog.cpp` | Реализация формы Content и сохранения через `ContentService`; содержит только редактируемые пользователем поля. |
 
-
-
-## 8.4.2. Tasks
-
-| Файл | Назначение |
-|---|---|
-| `src/ui/pages/tasks/TaskCard.h + TaskCard.cpp` | Карточка Task с основными полями, метаданными и действием открытия подробностей через сигнал `openRequested`. |
-| `src/ui/pages/tasks/TasksPage.h + TasksPage.cpp` | Загружает и отображает список Task, открывает форму создания и передаёт события открытия Task в страницу подробностей. |
-| `src/ui/pages/tasks/TaskEditorDialog.h + TaskEditorDialog.cpp` | Форма создания Task с выбором Project/Content-родителя и редактирования названия, описания и дедлайна. |
-| `src/ui/pages/tasks/TaskDetailsPage.h + TaskDetailsPage.cpp` | Подробности Task, отображение родителя и метаданных, редактирование и удаление с подтверждением. |
-
 ## 8.5. Shell — `src/ui/shell`
 
 | Файл | Назначение |

@@ -23,8 +23,6 @@
 #include "../pages/projects/ProjectDetailsPage.h"
 #include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
-#include "../pages/tasks/TasksPage.h"
-#include "../pages/tasks/TaskDetailsPage.h"
 #include "../../application/accounts/AccountService.h"
 #include "../../application/content/ContentService.h"
 #include "../../application/objects/ObjectService.h"
@@ -33,7 +31,6 @@
 #include "../../application/projects/ProjectService.h"
 #include "../../application/properties/PropertyDefinitionService.h"
 #include "../../application/properties/PropertyValueService.h"
-#include "../../application/tasks/TaskService.h"
 
 namespace
 {
@@ -76,7 +73,6 @@ AppShell::AppShell(
     ProjectService &projectService,
     PropertyDefinitionService &propertyDefinitionService,
     PropertyValueService &propertyValueService,
-    TaskService &taskService,
     QWidget *parent
 )
     : QWidget(parent),
@@ -88,8 +84,7 @@ AppShell::AppShell(
       workspace_(new Workspace(this)),
       navigation_(new NavigationController(workspace_, this)),
       contentService_(&contentService),
-      projectService_(&projectService),
-      taskService_(&taskService)
+      projectService_(&projectService)
 {
     localization_->load(QStringLiteral(":/localization/localization.tsv"));
 
@@ -141,13 +136,6 @@ AppShell::AppShell(
     navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsPage});
 
     addPlaceholderPage(navigation_, workspace_, QStringLiteral("planning"), localization_->text(QStringLiteral("planning")));
-
-    auto *tasksPage = new TasksPage(*taskService_, *projectService_, *contentService_, *localization_, workspace_);
-    auto *taskDetailsPage = new TaskDetailsPage(*taskService_, *projectService_, *contentService_, *localization_, workspace_);
-
-    navigation_->addPage(CurrentPage{QStringLiteral("tasks"), tasksPage});
-    navigation_->addPage(CurrentPage{QStringLiteral("task-details"), taskDetailsPage});
-
     addPlaceholderPage(navigation_, workspace_, QStringLiteral("library"), localization_->text(QStringLiteral("library")));
     addPlaceholderPage(navigation_, workspace_, QStringLiteral("analytics"), localization_->text(QStringLiteral("analytics")));
   
@@ -233,16 +221,6 @@ AppShell::AppShell(
         });    
 
     connect(
-        navigation_,
-        &NavigationController::currentPageChanged,
-        this,
-        [tasksPage](const QString &route)
-        {
-            if (route == QStringLiteral("tasks"))
-                tasksPage->reload();
-        });
-
-    connect(
         projectsPage,
         &ProjectsPage::projectOpenRequested,
         this,
@@ -279,25 +257,6 @@ AppShell::AppShell(
         {
             projectDetailsPage->showProject(projectId);
             navigation_->navigateTo(QStringLiteral("project-details"));
-        });
-
-    connect(
-        tasksPage,
-        &TasksPage::taskOpenRequested,
-        this,
-        [this, taskDetailsPage](std::int64_t taskId)
-        {
-            taskDetailsPage->showTask(taskId);
-            navigation_->navigateTo(QStringLiteral("task-details"));
-        });
-
-    connect(
-        taskDetailsPage,
-        &TaskDetailsPage::backRequested,
-        this,
-        [this]()
-        {
-            navigation_->navigateTo(QStringLiteral("tasks"));
         });
 
     connect(
