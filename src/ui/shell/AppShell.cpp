@@ -16,19 +16,14 @@
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
 #include "../pages/accounts/AccountsPage.h"
-#include "../pages/content/ContentDetails.h"
 #include "../pages/objects/ObjectsPage.h"
 #include "../pages/platforms/PlatformsPage.h"
-#include "../pages/projects/ProjectsPage.h"
-#include "../pages/projects/ProjectDetailsPage.h"
 #include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
 #include "../../application/accounts/AccountService.h"
-#include "../../application/content/ContentService.h"
 #include "../../application/objects/ObjectService.h"
 #include "../../application/object_types/ObjectTypeService.h"
 #include "../../application/platforms/PlatformService.h"
-#include "../../application/projects/ProjectService.h"
 #include "../../application/properties/PropertyDefinitionService.h"
 #include "../../application/properties/PropertyValueService.h"
 
@@ -66,11 +61,9 @@ namespace
 
 AppShell::AppShell(
     AccountService &accountService,
-    ContentService &contentService,
     ObjectService &objectService,
     ObjectTypeService &objectTypeService,
     PlatformService &platformService,
-    ProjectService &projectService,
     PropertyDefinitionService &propertyDefinitionService,
     PropertyValueService &propertyValueService,
     QWidget *parent
@@ -82,9 +75,7 @@ AppShell::AppShell(
       settingsSidebar_(new Sidebar(settingsSidebarContainer_)),
       settingsSidebarAnimation_(new QPropertyAnimation(settingsSidebarContainer_, "maximumWidth", this)),
       workspace_(new Workspace(this)),
-      navigation_(new NavigationController(workspace_, this)),
-      contentService_(&contentService),
-      projectService_(&projectService)
+      navigation_(new NavigationController(workspace_, this))
 {
     localization_->load(QStringLiteral(":/localization/localization.tsv"));
 
@@ -117,17 +108,8 @@ AppShell::AppShell(
         localization_->text(QStringLiteral("home"))
     );
 
-    auto *projectsPage = new ProjectsPage(*projectService_, *contentService_, *localization_, workspace_);
-    auto *projectDetailsPage = new ProjectDetailsPage(*projectService_, *contentService_, *localization_, workspace_);
-
-    navigation_->addPage(CurrentPage{QStringLiteral("projects"), projectsPage});
-    navigation_->addPage(CurrentPage{QStringLiteral("project-details"), projectDetailsPage});
-
     auto *objectsPage = new ObjectsPage(objectService, objectTypeService, propertyDefinitionService, propertyValueService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
-
-    auto *contentDetails = new ContentDetails(*contentService_, *projectService_, *localization_, workspace_);
-    navigation_->addPage(CurrentPage{QStringLiteral("content-details"), contentDetails});
 
     auto *accountsPage = new AccountsPage(accountService, platformService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("accounts"), accountsPage});
@@ -204,60 +186,11 @@ AppShell::AppShell(
         navigation_,
         &NavigationController::currentPageChanged,
         this,
-        [projectsPage](const QString &route)
-        {
-            if (route == QStringLiteral("projects"))
-                projectsPage->reload();
-        });
-
-    connect(
-        navigation_,
-        &NavigationController::currentPageChanged,
-        this,
         [objectsPage](const QString &route)
         {
             if (route == QStringLiteral("objects"))
                 objectsPage->reload();
         });    
-
-    connect(
-        projectsPage,
-        &ProjectsPage::projectOpenRequested,
-        this,
-        [this, projectDetailsPage](std::int64_t projectId)
-        {
-            projectDetailsPage->showProject(projectId);
-            navigation_->navigateTo(QStringLiteral("project-details"));
-        });
-
-    connect(
-        projectDetailsPage,
-        &ProjectDetailsPage::contentOpenRequested,
-        this,
-        [this, contentDetails](std::int64_t contentId)
-        {
-            contentDetails->showContent(contentId);
-            navigation_->navigateTo(QStringLiteral("content-details"));
-        });
-
-    connect(
-        projectDetailsPage,
-        &ProjectDetailsPage::backRequested,
-        this,
-        [this]()
-        {
-            navigation_->navigateTo(QStringLiteral("projects"));
-        });
-        
-    connect(
-        contentDetails,
-        &ContentDetails::backRequested,
-        this,
-        [this, projectDetailsPage](std::int64_t projectId)
-        {
-            projectDetailsPage->showProject(projectId);
-            navigation_->navigateTo(QStringLiteral("project-details"));
-        });
 
     connect(
         navigation_,

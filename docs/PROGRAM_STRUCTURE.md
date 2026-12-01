@@ -14,7 +14,7 @@
 
 ## 2.2. `src/app` - запуск приложения
 `AppInfo.h` - Единственный источник основных данных приложения. На текущий момент содержит название и версию приложения. 
-`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Project/Content/Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
+`MainWindow` - Создаёт главное окно, инициализирует БД, собирает Project/Platform/Account application-слои, создаёт **AppShell** и устанавливает его как центральный виджет. 
 
 ## 2.3 `src/application`
 Что приложение умеет делать с сущностью
@@ -225,26 +225,6 @@ UI-компоненты, страницы, навигация, shell и визу
 |---|---|
 | `src/ui/pages/accounts/AccountEditorDialog.h` | Форма создания и редактирования Account с выбором существующей Platform и полями профиля; сохранение выполняется через `AccountService`. |
 | `src/ui/pages/accounts/AccountsPage.h` | Страница списка Account: отображение платформы и сведений аккаунта, создание, редактирование, удаление с подтверждением и состояния загрузки/пустого списка/ошибки. |
-
-### Projects
-
-| Файл | Назначение |
-|---|---|
-| `src/ui/pages/projects/ProjectsPage.h + ProjectsPage.cpp` | Загружает Project через `ProjectService`, отображает loading/empty/error состояния и создаёт `ProjectCard`. |
-| `src/ui/pages/projects/ProjectCard.h + ProjectCard.cpp` | `ProjectCard`: настройка общих UI-механизмов `EntityCard`, отображение данных Project и обработка специфических пользовательских действий. |
-| `src/ui/pages/projects/ProjectDetailsPage.h + ProjectDetailsPage.cpp` | Подробности Project: загрузка данных и действия пользователя через `ProjectService`. |
-| `src/ui/pages/projects/ProjectEditorDialog.h + ProjectEditorDialog.cpp` | Форма создания и редактирования Project; сохраняет данные через `ProjectService`. |
-
----
-
-
-## 8.4.1. Content
-
-| Файл | Назначение |
-|---|---|
-| `src/ui/pages/content/ContentCard.h + ContentCard.cpp` | Карточка Content с основными полями и событием открытия подробностей. |
-| `src/ui/pages/content/ContentDetails.h + ContentDetails.cpp` | Подробности Content: просмотр, редактирование и удаление Additional Content. |
-| `src/ui/pages/content/ContentEditorDialog.h + ContentEditorDialog.cpp` | Реализация формы Content и сохранения через `ContentService`; содержит только редактируемые пользователем поля. |
 
 ## 8.5. Shell — `src/ui/shell`
 

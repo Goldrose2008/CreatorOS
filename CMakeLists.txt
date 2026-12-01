@@ -162,13 +162,6 @@ qt_add_executable(CreatorOS
     src/ui/pages/accounts/AccountEditorDialog.cpp
     src/ui/pages/accounts/AccountEditorDialog.h
 
-    src/ui/pages/content/ContentCard.cpp
-    src/ui/pages/content/ContentCard.h
-    src/ui/pages/content/ContentDetails.cpp
-    src/ui/pages/content/ContentDetails.h
-    src/ui/pages/content/ContentEditorDialog.cpp
-    src/ui/pages/content/ContentEditorDialog.h
-
     src/ui/pages/objects/ObjectsPage.cpp
     src/ui/pages/objects/ObjectsPage.h
     src/ui/pages/objects/ObjectEditorDialog.cpp
@@ -178,15 +171,6 @@ qt_add_executable(CreatorOS
     src/ui/pages/platforms/PlatformsPage.h
     src/ui/pages/platforms/PlatformEditorDialog.cpp
     src/ui/pages/platforms/PlatformEditorDialog.h
-
-    src/ui/pages/projects/ProjectCard.cpp
-    src/ui/pages/projects/ProjectCard.h
-    src/ui/pages/projects/ProjectsPage.cpp
-    src/ui/pages/projects/ProjectsPage.h
-    src/ui/pages/projects/ProjectDetailsPage.cpp
-    src/ui/pages/projects/ProjectDetailsPage.h
-    src/ui/pages/projects/ProjectEditorDialog.cpp
-    src/ui/pages/projects/ProjectEditorDialog.h
 
     src/ui/pages/settings/ObjectTypeEditorDialog.cpp
     src/ui/pages/settings/ObjectTypeEditorDialog.h
