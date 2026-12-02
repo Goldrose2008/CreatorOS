@@ -348,7 +348,7 @@ if (platform.name.empty())
 ##### ServiceUtils.h - завершён
 ##### StringUtils.h - завершён
 ##### AccountRepository.cpp - завершён
-##### DatabaseManager.cpp
+##### DatabaseManager.cpp - в работе
 ##### ObjectRelationRepository.cpp
 ##### ObjectRepository.cpp
 ##### ObjectTypeRepository.cpp

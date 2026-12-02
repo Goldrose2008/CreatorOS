@@ -29,12 +29,7 @@ std::vector<PropertyValue> PropertyValueRepository::findByObjectId(std::int64_t 
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral(
-        "SELECT object_id, property_id, value "
-        "FROM property_values "
-        "WHERE object_id = :object_id "
-        "ORDER BY property_id ASC"
-    ));
+    query.prepare(QStringLiteral("SELECT * FROM property_values WHERE object_id = :object_id ORDER BY property_id ASC"));
     query.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(objectId));
 
     if (!query.exec())
@@ -53,12 +48,7 @@ PropertyValueRepository::findByObjectAndProperty(std::int64_t objectId, std::int
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral(
-        "SELECT object_id, property_id, value "
-        "FROM property_values "
-        "WHERE object_id = :object_id "
-        "AND property_id = :property_id"
-    ));
+    query.prepare(QStringLiteral("SELECT * FROM property_values WHERE object_id = :object_id AND property_id = :property_id"));
     query.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(objectId));
     query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
 

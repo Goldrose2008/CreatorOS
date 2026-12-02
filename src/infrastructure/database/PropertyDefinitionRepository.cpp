@@ -300,7 +300,7 @@ std::optional<PropertyTextSettings> PropertyDefinitionRepository::findTextSettin
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT property_id, min_length, max_length FROM property_text_settings WHERE property_id = :property_id"));
+    query.prepare(QStringLiteral("SELECT * FROM property_text_settings WHERE property_id = :property_id"));
     query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
 
     if (!query.exec())
@@ -327,7 +327,7 @@ PropertyDefinitionRepository::findEntityReferenceSettings(std::int64_t propertyI
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT property_id, target_entity_type FROM property_entity_reference_settings WHERE property_id = :property_id"));
+    query.prepare(QStringLiteral("SELECT * FROM property_entity_reference_settings WHERE property_id = :property_id"));
     query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
 
     if (!query.exec())
@@ -348,12 +348,7 @@ std::vector<PropertyOption> PropertyDefinitionRepository::findOptions(std::int64
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral(
-        "SELECT id, property_id, value, normalized_value "
-        "FROM property_options "
-        "WHERE property_id = :property_id ORDER BY id ASC"
-    ));
-
+    query.prepare(QStringLiteral("SELECT * FROM property_options WHERE property_id = :property_id ORDER BY id ASC"));
     query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
 
     if (!query.exec())
