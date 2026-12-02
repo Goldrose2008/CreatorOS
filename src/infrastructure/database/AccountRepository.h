@@ -5,6 +5,7 @@
 #include "../../application/accounts/IAccountRepository.h"
 
 class DatabaseManager;
+class QSqlQuery;
 
 class AccountRepository final : public IAccountRepository
 {
@@ -19,5 +20,7 @@ public:
     bool remove(std::int64_t id) override;
 
 private:
+    static Account readAccount(const QSqlQuery &query);
+
     QSqlDatabase database_;
 };

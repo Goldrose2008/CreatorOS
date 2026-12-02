@@ -9,21 +9,6 @@
 
 namespace
 {
-    Account readAccount(const QSqlQuery &query)
-    {
-        Account account;
-        account.id = query.value("id").toLongLong();
-        account.platformId = query.value("platform_id").toLongLong();
-        account.name = query.value("name").toString().toStdString();
-        account.username = query.value("username").toString().toStdString();
-        account.profileUrl = query.value("profile_url").toString().toStdString();
-        account.externalId = query.value("external_id").toString().toStdString();
-        account.createdAt = query.value("created_at").toString().toStdString();
-        account.updatedAt = query.value("updated_at").toString().toStdString();
-
-        return account;
-    }
-
     QString selectColumns()
     {
         return QStringLiteral(
@@ -134,4 +119,19 @@ bool AccountRepository::remove(std::int64_t id)
         throw std::runtime_error(query.lastError().text().toStdString());
 
     return query.numRowsAffected() > 0;
+}
+
+Account AccountRepository::readAccount(const QSqlQuery &query)
+{
+    Account account;
+    account.id = query.value("id").toLongLong();
+    account.platformId = query.value("platform_id").toLongLong();
+    account.name = query.value("name").toString().toStdString();
+    account.username = query.value("username").toString().toStdString();
+    account.profileUrl = query.value("profile_url").toString().toStdString();
+    account.externalId = query.value("external_id").toString().toStdString();
+    account.createdAt = query.value("created_at").toString().toStdString();
+    account.updatedAt = query.value("updated_at").toString().toStdString();
+
+    return account;
 }

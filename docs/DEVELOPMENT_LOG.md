@@ -347,9 +347,7 @@ if (platform.name.empty())
 ##### AppInfo.h - завершён
 ##### ServiceUtils.h - завершён
 ##### StringUtils.h - завершён
-##### DefaultData.h - в работе
-Зачем здесь нужен `namespace DefaultObjectTypes`? разве не достаточно, что информация содержится в отдельном файле?
-##### AccountRepository.cpp
+##### AccountRepository.cpp - в работе
 ##### DatabaseManager.cpp
 ##### ObjectRelationRepository.cpp
 ##### ObjectRepository.cpp
