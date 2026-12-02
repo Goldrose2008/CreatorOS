@@ -8,7 +8,6 @@
 #include <QVariant>
 #include <stdexcept>
 
-
 PropertyDefinitionRepository::PropertyDefinitionRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
