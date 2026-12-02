@@ -1,7 +1,4 @@
 #pragma once
 
-namespace AppInfo
-{
-    inline constexpr char Name[] = "CreatorOS";
-    inline constexpr char Version[] = "0.1.0";
-}
+inline constexpr char AppName[] = "CreatorOS";
+inline constexpr char AppVersion[] = "0.1.0";

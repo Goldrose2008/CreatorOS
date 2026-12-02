@@ -23,7 +23,7 @@
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
-    setWindowTitle(QString::fromLatin1(AppInfo::Name));
+    setWindowTitle(QString::fromLatin1(AppName));
     resize(1280, 800);
 }
 

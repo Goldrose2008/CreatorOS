@@ -11,15 +11,15 @@ int main(int argc, char *argv[])
 
     application.setStyle(new CreatorStyle());
 
-    QApplication::setApplicationName(AppInfo::Name);
-    QApplication::setApplicationVersion(AppInfo::Version);
+    QApplication::setApplicationName(AppName);
+    QApplication::setApplicationVersion(AppVersion);
 
     MainWindow window;
     QString initializationError;
 
     if (!window.initialize(&initializationError))
     {
-        QMessageBox::critical(nullptr, QString::fromLatin1(AppInfo::Name), initializationError);
+        QMessageBox::critical(nullptr, QString::fromLatin1(AppName), initializationError);
         return 1;
     }
 
