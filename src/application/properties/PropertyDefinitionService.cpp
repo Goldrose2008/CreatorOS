@@ -15,8 +15,7 @@
 #include <utility>
 
 #include "IPropertyDefinitionRepository.h"
-#include "../common/ServiceUtils.h"
-#include "../common/StringUtils.h"
+#include "../common/ApplicationUtils.h"
 #include "../object_types/IObjectTypeRepository.h"
 
 PropertyDefinitionService::PropertyDefinitionService(IPropertyDefinitionRepository &repository, IObjectTypeRepository &objectTypeRepository)
@@ -31,7 +30,7 @@ std::vector<PropertyDefinition> PropertyDefinitionService::getCommonProperties()
 
 std::vector<PropertyDefinition> PropertyDefinitionService::getPropertiesByObjectTypeID(std::int64_t objectTypeId) const
 {
-    if (!CreatorServiceUtils::findEntityByID(objectTypeRepository_, objectTypeId).has_value())
+    if (!ServiceUtils::findEntityByID(objectTypeRepository_, objectTypeId).has_value())
         return {};
 
     return repository_.findByObjectTypeId(objectTypeId);
@@ -39,7 +38,7 @@ std::vector<PropertyDefinition> PropertyDefinitionService::getPropertiesByObject
 
 std::optional<PropertyDefinition> PropertyDefinitionService::getPropertyDefinitionByID(std::int64_t id) const
 {
-    return CreatorServiceUtils::findEntityByID(repository_, id);
+    return ServiceUtils::findEntityByID(repository_, id);
 }
 
 std::optional<PropertyTextSettings> PropertyDefinitionService::getTextSettings(std::int64_t propertyId) const
@@ -73,7 +72,7 @@ bool PropertyDefinitionService::isPropertyNameValid(
     const std::optional<std::int64_t> &excludeId
 ) const
 {
-    const std::string normalizedName = CreatorStringUtils::trim(name);
+    const std::string normalizedName = StringUtils::trim(name);
 
     if (normalizedName.empty())
         return false;
@@ -92,7 +91,7 @@ bool PropertyDefinitionService::isPropertyNameValid(
         if (!objectTypeId.has_value() || objectTypeId.value() <= 0)
             return false;
 
-        if (!CreatorServiceUtils::findEntityByID(objectTypeRepository_, objectTypeId.value()).has_value())
+        if (!ServiceUtils::findEntityByID(objectTypeRepository_, objectTypeId.value()).has_value())
             return false;
         break;
 
@@ -115,7 +114,7 @@ void PropertyDefinitionService::setPropertyDefinitionFields(PropertyDefinition &
         if (!source.objectTypeId.has_value() || source.objectTypeId.value() <= 0)
             throw std::invalid_argument("Object type is required for this property.");
 
-        if (!CreatorServiceUtils::findEntityByID(objectTypeRepository_, source.objectTypeId.value()).has_value())
+        if (!ServiceUtils::findEntityByID(objectTypeRepository_, source.objectTypeId.value()).has_value())
             throw std::invalid_argument("Object type was not found.");
     }
     else
@@ -123,7 +122,7 @@ void PropertyDefinitionService::setPropertyDefinitionFields(PropertyDefinition &
         throw std::invalid_argument("Unknown property scope.");
     }
 
-    const std::string normalizedName = CreatorStringUtils::trim(source.name);
+    const std::string normalizedName = StringUtils::trim(source.name);
 
     if (normalizedName.empty())
         throw std::invalid_argument("Property name cannot be empty.");
@@ -197,7 +196,7 @@ void PropertyDefinitionService::validateAndNormalizeDefinitionData(
         if (!entityReferenceSettings.has_value())
             throw std::invalid_argument("Entity reference target type is required.");
 
-        entityReferenceSettings->targetEntityType = CreatorStringUtils::trim(entityReferenceSettings->targetEntityType);
+        entityReferenceSettings->targetEntityType = StringUtils::trim(entityReferenceSettings->targetEntityType);
 
         if (entityReferenceSettings->targetEntityType.empty())
             throw std::invalid_argument("Entity reference target type is required.");
@@ -439,7 +438,7 @@ bool PropertyDefinitionService::updatePropertyDefinition(
     const std::vector<PropertyOption> &sourceOptions
 )
 {
-    const auto existingDefinition = CreatorServiceUtils::findEntityByID(repository_, sourceDefinition.id);
+    const auto existingDefinition = ServiceUtils::findEntityByID(repository_, sourceDefinition.id);
 
     if (!existingDefinition.has_value())
         return false;

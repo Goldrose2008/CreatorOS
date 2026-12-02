@@ -9,7 +9,7 @@
 
 #include "IObjectRelationRepository.h"
 #include "../objects/IObjectRepository.h"
-#include "../common/ServiceUtils.h"
+#include "../common/ApplicationUtils.h"
 
 ObjectRelationService::ObjectRelationService(IObjectRelationRepository &repository, IObjectRepository &objectRepository)
     : repository_(repository), objectRepository_(objectRepository)
@@ -18,15 +18,15 @@ ObjectRelationService::ObjectRelationService(IObjectRelationRepository &reposito
 
 bool ObjectRelationService::areObjectsActive(std::int64_t parentObjectId, std::int64_t childObjectId) const
 {
-    const auto parent = CreatorServiceUtils::findEntityByID(objectRepository_, parentObjectId);
-    const auto child = CreatorServiceUtils::findEntityByID(objectRepository_, childObjectId);
+    const auto parent = ServiceUtils::findEntityByID(objectRepository_, parentObjectId);
+    const auto child = ServiceUtils::findEntityByID(objectRepository_, childObjectId);
 
     return parent.has_value() && child.has_value() && !parent->deletedAt.has_value() && !child->deletedAt.has_value();
 }
 
 std::vector<ObjectRelation> ObjectRelationService::getChildRelations(std::int64_t parentObjectId) const
 {
-    if (!CreatorServiceUtils::findEntityByID(objectRepository_, parentObjectId).has_value())
+    if (!ServiceUtils::findEntityByID(objectRepository_, parentObjectId).has_value())
         return {};
 
     const auto relations = repository_.findByParentObjectId(parentObjectId);
@@ -44,7 +44,7 @@ std::vector<ObjectRelation> ObjectRelationService::getChildRelations(std::int64_
 
 std::vector<ObjectRelation> ObjectRelationService::getParentRelations(std::int64_t childObjectId) const
 {
-    if (!CreatorServiceUtils::findEntityByID(objectRepository_, childObjectId).has_value())
+    if (!ServiceUtils::findEntityByID(objectRepository_, childObjectId).has_value())
         return {};
 
     const auto relations = repository_.findByChildObjectId(childObjectId);
@@ -62,7 +62,7 @@ std::vector<ObjectRelation> ObjectRelationService::getParentRelations(std::int64
 
 std::optional<ObjectRelation> ObjectRelationService::getRelationByID(std::int64_t id) const
 {
-    const auto relation = CreatorServiceUtils::findEntityByID(repository_, id);
+    const auto relation = ServiceUtils::findEntityByID(repository_, id);
 
     if (!relation.has_value())
         return std::nullopt;
@@ -158,7 +158,7 @@ ObjectRelation ObjectRelationService::createRelation(std::int64_t parentObjectId
     relation.createdAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
     relation.updatedAt = relation.createdAt;
 
-    return CreatorServiceUtils::createAndLoadEntity(repository_, "Created object relation could not be loaded.", relation);
+    return ServiceUtils::createAndLoadEntity(repository_, "Created object relation could not be loaded.", relation);
 }
 
 bool ObjectRelationService::updateRelationRole(std::int64_t id, ObjectRelationRole role)

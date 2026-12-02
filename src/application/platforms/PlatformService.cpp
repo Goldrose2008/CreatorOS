@@ -3,8 +3,7 @@
 #include <stdexcept>
 
 #include "IPlatformRepository.h"
-#include "../common/ServiceUtils.h"
-#include "../common/StringUtils.h"
+#include "../common/ApplicationUtils.h"
 
 PlatformService::PlatformService(IPlatformRepository &repository) : repository_(repository)
 {
@@ -17,7 +16,7 @@ std::vector<Platform> PlatformService::getAllPlatforms() const
 
 std::optional<Platform> PlatformService::getPlatformByID(std::int64_t id) const
 {
-    return CreatorServiceUtils::findEntityByID(repository_, id);
+    return ServiceUtils::findEntityByID(repository_, id);
 }
 
 bool PlatformService::hasAccounts(std::int64_t id) const
@@ -30,7 +29,7 @@ bool PlatformService::hasAccounts(std::int64_t id) const
 
 bool PlatformService::isPlatformNameValid(const std::string &name) const
 {
-    return !CreatorStringUtils::isBlank(name);
+    return !StringUtils::isBlank(name);
 }
 
 void PlatformService::setPlatformFields(Platform &platform, const Platform &source) const
@@ -38,8 +37,8 @@ void PlatformService::setPlatformFields(Platform &platform, const Platform &sour
     if (!isPlatformNameValid(source.name))
         throw std::invalid_argument("Platform name cannot be empty.");
 
-    platform.name = CreatorStringUtils::trim(source.name);
-    platform.websiteUrl = CreatorStringUtils::trim(source.websiteUrl);
+    platform.name = StringUtils::trim(source.name);
+    platform.websiteUrl = StringUtils::trim(source.websiteUrl);
 }
 
 Platform PlatformService::createPlatform(const Platform &sourcePlatform)
@@ -47,7 +46,7 @@ Platform PlatformService::createPlatform(const Platform &sourcePlatform)
     Platform platform;
     setPlatformFields(platform, sourcePlatform);
 
-    return CreatorServiceUtils::createAndLoadEntity(
+    return ServiceUtils::createAndLoadEntity(
         repository_,
         "Created platform could not be loaded.",
         platform);
@@ -55,7 +54,7 @@ Platform PlatformService::createPlatform(const Platform &sourcePlatform)
 
 bool PlatformService::updatePlatform(const Platform &sourcePlatform)
 {
-    const auto existing = CreatorServiceUtils::findEntityByID(repository_, sourcePlatform.id);
+    const auto existing = ServiceUtils::findEntityByID(repository_, sourcePlatform.id);
 
     if (!existing.has_value())
         return false;

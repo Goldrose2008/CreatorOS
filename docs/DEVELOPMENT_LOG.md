@@ -52,7 +52,7 @@ profileUrlEdit_->text().trimmed().toStdString()
 externalIdEdit_->text().trimmed().toStdString()
 
 
-А в AccountService.cpp те же четыре значения снова очищаются через CreatorStringUtils::trim().
+А в AccountService.cpp те же четыре значения снова очищаются через StringUtils::trim().
 
 Это уже явное дублирование нормализации. Более того, у нас есть общий механизм нормализации именно в Application-слое.
 
@@ -84,10 +84,10 @@ AccountService.cpp	Существует ли Platform с переданным ID
 
 `trim()` остаётся отдельной функцией: если нормализованную строку нужно сохранить в сущности, Service по-прежнему вызывает `trim()`.
 
-В `AccountService::isAccountNameValid()` пока сохранить публичную проверку, но изменить её реализацию так, чтобы внутри вызывалась `CreatorStringUtils::isBlank()`. Сам метод и его вызов из UI на этом этапе не удалять. Улучшение и унификация проверок в UI запланированы на этап 6.
+В `AccountService::isAccountNameValid()` пока сохранить публичную проверку, но изменить её реализацию так, чтобы внутри вызывалась `StringUtils::isBlank()`. Сам метод и его вызов из UI на этом этапе не удалять. Улучшение и унификация проверок в UI запланированы на этап 6.
 
 Например, проверка обязательного названия может выглядеть так:
-`if (CreatorStringUtils::isBlank(name))
+`if (StringUtils::isBlank(name))
     throw std::invalid_argument("Name cannot be empty.");`
 
 #### 2.3 Унификация методов Service - завершён
@@ -113,7 +113,7 @@ AccountService.cpp	Существует ли Platform с переданным ID
 - UI-классы будут получать список типов через ContentService.
 
 ##### 2.4.4 Ревизия функции setContentFields() - завершён
-Считаю, что в функции setContentFields() не нужна проверка `if (source.contentTypeId <= 0)`, т.к. эта проверка проводится в функции findEntityByID(), которая вызывается в следующей проверке `if (!CreatorServiceUtils::findEntityByID(contentTypeRepository_, source.contentTypeId).has_value())`. Делать проверку `if (source.contentTypeId <= 0)` только ради сообщения `Content type is required.` нецелесообразно. Для этой цели можно в функции findEntityByID() добавить сообщение о некорректности ID.
+Считаю, что в функции setContentFields() не нужна проверка `if (source.contentTypeId <= 0)`, т.к. эта проверка проводится в функции findEntityByID(), которая вызывается в следующей проверке `if (!ServiceUtils::findEntityByID(contentTypeRepository_, source.contentTypeId).has_value())`. Делать проверку `if (source.contentTypeId <= 0)` только ради сообщения `Content type is required.` нецелесообразно. Для этой цели можно в функции findEntityByID() добавить сообщение о некорректности ID.
 
 #### 2.5 `src/application/platforms` - завершён
 
@@ -126,7 +126,7 @@ AccountService.cpp	Существует ли Platform с переданным ID
 ```
 websiteUrlEdit_->text().trimmed().toStdString()
 ```
-При этом PlatformService::createPlatform() и PlatformService::updatePlatform() самостоятельно вызывают CreatorStringUtils::trim().
+При этом PlatformService::createPlatform() и PlatformService::updatePlatform() самостоятельно вызывают StringUtils::trim().
 Получается, что очистка URL выполняется дважды. Это противоречит уже принятому нами решению на этапе 2.1.2: UI должен передавать исходное содержимое поля, а нормализация должна выполняться в Application-слое.
 
 ##### 2.5.3 дублирование проверки обязательного названия - завершён
@@ -345,12 +345,9 @@ if (platform.name.empty())
 
 #### Файлы для проведения ревизии:
 ##### AppInfo.h - завершён
-Зачем здесь нужен `namespace AppInfo`? разве не достаточно, что информация содержится в отдельном файле?
-##### ServiceUtils.h - в работе
-Зачем здесь нужен `namespace CreatorServiceUtils`? разве не достаточно, что информация содержится в отдельном файле?
-##### StringUtils.h
-Зачем здесь нужен `namespace CreatorStringUtils`? разве не достаточно, что информация содержится в отдельном файле?
-##### DefaultData.h
+##### ServiceUtils.h - завершён
+##### StringUtils.h - завершён
+##### DefaultData.h - в работе
 Зачем здесь нужен `namespace DefaultObjectTypes`? разве не достаточно, что информация содержится в отдельном файле?
 ##### AccountRepository.cpp
 ##### DatabaseManager.cpp
@@ -399,7 +396,7 @@ query.prepare(QStringLiteral(
 
 Обрати внимание: created_at и updated_at в запросе отсутствуют. Поэтому SQLite использует значения по умолчанию CURRENT_TIMESTAMP для обоих полей.
 
-Далее CreatorServiceUtils::createAndLoadEntity() получает созданную запись из базы. При чтении PlatformRepository::readPlatform() заполняет поля:
+Далее ServiceUtils::createAndLoadEntity() получает созданную запись из базы. При чтении PlatformRepository::readPlatform() заполняет поля:
 platform.createdAt = query.value("created_at").toString().toStdString();
 platform.updatedAt = query.value("updated_at").toString().toStdString();
 
@@ -422,8 +419,8 @@ void PlatformService::setPlatformFields(Platform &platform, const Platform &sour
     if (!isPlatformNameValid(source.name))
         throw std::invalid_argument("Platform name cannot be empty.");
 
-    platform.name = CreatorStringUtils::trim(source.name);
-    platform.websiteUrl = CreatorStringUtils::trim(source.websiteUrl);
+    platform.name = StringUtils::trim(source.name);
+    platform.websiteUrl = StringUtils::trim(source.websiteUrl);
 }
 
 

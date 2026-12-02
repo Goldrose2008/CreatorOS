@@ -32,6 +32,8 @@ qt_add_executable(CreatorOS
     src/application/accounts/AccountService.cpp
     src/application/accounts/AccountService.h
 
+    src/application/common/ApplicationUtils.h
+
     src/application/object_relations/IObjectRelationRepository.h
     src/application/object_relations/ObjectRelationService.cpp
     src/application/object_relations/ObjectRelationService.h
@@ -161,7 +163,7 @@ qt_add_executable(CreatorOS
     src/ui/pages/settings/SettingsPage.cpp
     src/ui/pages/settings/SettingsPage.h
 
-    src/application/common/StringUtils.h
+    
 
     src/ui/shell/AppShell.cpp
     src/ui/shell/AppShell.h

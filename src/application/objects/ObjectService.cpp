@@ -7,8 +7,7 @@
 #include <stdexcept>
 
 #include "IObjectRepository.h"
-#include "../common/ServiceUtils.h"
-#include "../common/StringUtils.h"
+#include "../common/ApplicationUtils.h"
 #include "../object_types/IObjectTypeRepository.h"
 #include "../properties/PropertyValueService.h"
 
@@ -24,7 +23,7 @@ std::vector<Object> ObjectService::getAllActiveObjects() const
 
 std::optional<Object> ObjectService::getObjectByID(std::int64_t id) const
 {
-    const auto object = CreatorServiceUtils::findEntityByID(repository_, id);
+    const auto object = ServiceUtils::findEntityByID(repository_, id);
 
     if (!object.has_value() || object->deletedAt.has_value())
         return std::nullopt;
@@ -34,7 +33,7 @@ std::optional<Object> ObjectService::getObjectByID(std::int64_t id) const
 
 bool ObjectService::isObjectNameValid(const std::string &name, const std::optional<std::int64_t> &excludeId) const
 {
-    const std::string normalizedName = CreatorStringUtils::trim(name);
+    const std::string normalizedName = StringUtils::trim(name);
 
     return !normalizedName.empty() && !repository_.existsActiveByName(normalizedName, excludeId);
 }
@@ -44,10 +43,10 @@ void ObjectService::setObjectFields(Object &object, const Object &source) const
     if (!source.objectTypeId.has_value())
         throw std::invalid_argument("Object type is required.");
 
-    if (!CreatorServiceUtils::findEntityByID(objectTypeRepository_, source.objectTypeId.value()).has_value())
+    if (!ServiceUtils::findEntityByID(objectTypeRepository_, source.objectTypeId.value()).has_value())
         throw std::invalid_argument("Object type was not found.");
 
-    const std::string normalizedName = CreatorStringUtils::trim(source.name);
+    const std::string normalizedName = StringUtils::trim(source.name);
 
     if (normalizedName.empty())
         throw std::invalid_argument("Object name cannot be empty.");
@@ -96,12 +95,12 @@ Object ObjectService::createObject(const Object &sourceObject, const std::vector
     object.createdAt = object.updatedAt;
     const std::vector<PropertyValue> propertyValues = propertyValueService_.preparePropertyValues(object, sourcePropertyValues);
 
-    return CreatorServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object, propertyValues);
+    return ServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object, propertyValues);
 }
 
 bool ObjectService::updateObject(const Object &sourceObject, const std::vector<PropertyValue> &sourcePropertyValues)
 {
-    const auto existingObject = CreatorServiceUtils::findEntityByID(repository_, sourceObject.id);
+    const auto existingObject = ServiceUtils::findEntityByID(repository_, sourceObject.id);
 
     if (!existingObject.has_value() || existingObject->deletedAt.has_value())
         return false;

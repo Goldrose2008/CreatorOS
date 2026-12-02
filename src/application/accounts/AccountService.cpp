@@ -3,8 +3,7 @@
 #include <stdexcept>
 
 #include "IAccountRepository.h"
-#include "../common/ServiceUtils.h"
-#include "../common/StringUtils.h"
+#include "../common/ApplicationUtils.h"
 #include "../platforms/IPlatformRepository.h"
 
 AccountService::AccountService(IAccountRepository &repository, IPlatformRepository &platformRepository)
@@ -19,12 +18,12 @@ std::vector<Account> AccountService::getAllAccounts() const
 
 std::optional<Account> AccountService::getAccountByID(std::int64_t id) const
 {
-    return CreatorServiceUtils::findEntityByID(repository_, id);
+    return ServiceUtils::findEntityByID(repository_, id);
 }
 
 bool AccountService::isAccountNameValid(const std::string &name) const
 {
-    return !CreatorStringUtils::isBlank(name);
+    return !StringUtils::isBlank(name);
 }
 
 void AccountService::setAccountFields(Account &account, const Account &source) const
@@ -32,14 +31,14 @@ void AccountService::setAccountFields(Account &account, const Account &source) c
     if (!isAccountNameValid(source.name))
         throw std::invalid_argument("Account name cannot be empty.");
 
-    if (!CreatorServiceUtils::findEntityByID(platformRepository_, source.platformId).has_value())
+    if (!ServiceUtils::findEntityByID(platformRepository_, source.platformId).has_value())
         throw std::invalid_argument("Account platform was not found.");
 
     account.platformId = source.platformId;
-    account.name = CreatorStringUtils::trim(source.name);
-    account.username = CreatorStringUtils::trim(source.username);
-    account.profileUrl = CreatorStringUtils::trim(source.profileUrl);
-    account.externalId = CreatorStringUtils::trim(source.externalId);
+    account.name = StringUtils::trim(source.name);
+    account.username = StringUtils::trim(source.username);
+    account.profileUrl = StringUtils::trim(source.profileUrl);
+    account.externalId = StringUtils::trim(source.externalId);
 }
 
 Account AccountService::createAccount(const Account &sourceAccount)
@@ -47,7 +46,7 @@ Account AccountService::createAccount(const Account &sourceAccount)
     Account account;
     setAccountFields(account, sourceAccount);
 
-    return CreatorServiceUtils::createAndLoadEntity(
+    return ServiceUtils::createAndLoadEntity(
         repository_,
         "Created account could not be loaded.",
         account);
@@ -55,7 +54,7 @@ Account AccountService::createAccount(const Account &sourceAccount)
 
 bool AccountService::updateAccount(const Account &sourceAccount)
 {
-    const auto existingAccount = CreatorServiceUtils::findEntityByID(repository_, sourceAccount.id);
+    const auto existingAccount = ServiceUtils::findEntityByID(repository_, sourceAccount.id);
 
     if (!existingAccount.has_value())
         return false;

@@ -6,8 +6,7 @@
 #include <stdexcept>
 
 #include "IObjectTypeRepository.h"
-#include "../common/ServiceUtils.h"
-#include "../common/StringUtils.h"
+#include "../common/ApplicationUtils.h"
 #include "../defaults/DefaultData.h"
 #include "../objects/IObjectRepository.h"
 
@@ -23,19 +22,19 @@ std::vector<ObjectType> ObjectTypeService::getAllObjectTypes() const
 
 std::optional<ObjectType> ObjectTypeService::getObjectTypeByID(std::int64_t id) const
 {
-    return CreatorServiceUtils::findEntityByID(repository_, id);
+    return ServiceUtils::findEntityByID(repository_, id);
 }
 
 bool ObjectTypeService::isObjectTypeNameValid(const std::string &name, const std::optional<std::int64_t> &excludeId) const
 {
-    const std::string normalizedName = CreatorStringUtils::trim(name);
+    const std::string normalizedName = StringUtils::trim(name);
 
     return !normalizedName.empty() && !repository_.existsByName(normalizedName, excludeId);
 }
 
 void ObjectTypeService::setObjectTypeFields(ObjectType &objectType, const ObjectType &source) const
 {
-    const std::string normalizedName = CreatorStringUtils::trim(source.name);
+    const std::string normalizedName = StringUtils::trim(source.name);
 
     if (normalizedName.empty())
         throw std::invalid_argument("Object type name cannot be empty.");
@@ -49,7 +48,7 @@ void ObjectTypeService::setObjectTypeFields(ObjectType &objectType, const Object
 
     if (source.description.has_value())
     {
-        const std::string description = CreatorStringUtils::trim(*source.description);
+        const std::string description = StringUtils::trim(*source.description);
         objectType.description = description.empty() ? std::nullopt : std::optional<std::string>(description);
     }
     else
@@ -69,12 +68,12 @@ ObjectType ObjectTypeService::createObjectType(const ObjectType &sourceObjectTyp
     objectType.createdAt = now;
     objectType.updatedAt = now;
 
-    return CreatorServiceUtils::createAndLoadEntity(repository_, "Created object type could not be loaded.", objectType);
+    return ServiceUtils::createAndLoadEntity(repository_, "Created object type could not be loaded.", objectType);
 }
 
 bool ObjectTypeService::updateObjectType(const ObjectType &sourceObjectType)
 {
-    const auto existingObjectType = CreatorServiceUtils::findEntityByID(repository_, sourceObjectType.id);
+    const auto existingObjectType = ServiceUtils::findEntityByID(repository_, sourceObjectType.id);
 
     if (!existingObjectType.has_value())
         return false;
