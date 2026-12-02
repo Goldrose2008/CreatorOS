@@ -1,4 +1,3 @@
-
 #include "ObjectRepository.h"
 
 #include "DatabaseManager.h"
@@ -49,25 +48,6 @@ namespace
 
         return object;
     }
-
-    QString selectColumns()
-    {
-        return QStringLiteral(
-            "id, "
-            "uuid, "
-            "object_type_id, "
-            "name, "
-            "description, "
-            "deadline_at, "
-            "progress, "
-            "created_at, "
-            "updated_at, "
-            "deleted_at, "
-            "former_object_type_uuid, "
-            "former_object_type_name, "
-            "deleted_timezone "
-        );
-    }
 }
 
 ObjectRepository::ObjectRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
@@ -78,7 +58,7 @@ std::vector<Object> ObjectRepository::findAllActive() const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM objects WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE ASC, id ASC"));
+    query.prepare("SELECT * FROM objects WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -95,7 +75,7 @@ std::vector<Object> ObjectRepository::findAllInTrash() const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM objects WHERE deleted_at IS NOT NULL ORDER BY name COLLATE NOCASE ASC, id ASC"));
+    query.prepare("SELECT * FROM objects WHERE deleted_at IS NOT NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -112,7 +92,7 @@ std::optional<Object> ObjectRepository::findById(std::int64_t id) const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM objects WHERE id = :id"));
+    query.prepare("SELECT * FROM objects WHERE id = :id");
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
 
     if (!query.exec())
@@ -128,13 +108,7 @@ std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t obje
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral(
-            "FROM objects "
-            "WHERE object_type_id = :object_type_id "
-            "AND deleted_at IS NULL "
-            "ORDER BY name COLLATE NOCASE ASC, id ASC"
-        )
-    );
+    query.prepare("SELECT * FROM objects WHERE object_type_id = :object_type_id AND deleted_at IS NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
     query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(objectTypeId));
 
     if (!query.exec())

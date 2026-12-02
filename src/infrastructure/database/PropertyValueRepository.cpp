@@ -130,8 +130,7 @@ bool PropertyValueRepository::remove(std::int64_t objectId, std::int64_t propert
     {
         QSqlQuery query(database);
 
-        query.prepare(QStringLiteral("DELETE FROM property_values "
-            "WHERE object_id = :object_id AND property_id = :property_id"));
+        query.prepare(QStringLiteral("DELETE FROM property_values WHERE object_id = :object_id AND property_id = :property_id"));
         query.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(objectId));
         query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
 

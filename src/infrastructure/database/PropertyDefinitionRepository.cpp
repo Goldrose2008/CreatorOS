@@ -16,7 +16,7 @@ std::vector<PropertyDefinition> PropertyDefinitionRepository::findCommon() const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM property_definitions WHERE scope = 'common' ORDER BY name COLLATE NOCASE ASC, id ASC"));
+    query.prepare("SELECT * FROM property_definitions WHERE scope = 'common' ORDER BY name COLLATE NOCASE ASC, id ASC");
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -33,14 +33,7 @@ std::vector<PropertyDefinition> PropertyDefinitionRepository::findByObjectTypeId
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral(
-            "FROM property_definitions "
-            "WHERE scope = 'object_type' "
-            "AND object_type_id = :object_type_id "
-            "ORDER BY name COLLATE NOCASE ASC, id ASC"
-        )
-    );
-
+    query.prepare("SELECT * FROM property_definitions WHERE scope = 'object_type' AND object_type_id = :object_type_id ORDER BY name COLLATE NOCASE ASC, id ASC");
     query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(objectTypeId));
 
     if (!query.exec())
@@ -58,7 +51,7 @@ std::optional<PropertyDefinition> PropertyDefinitionRepository::findById(std::in
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM property_definitions WHERE id = :id"));
+    query.prepare("SELECT * FROM property_definitions WHERE id = :id");
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
 
     if (!query.exec())
@@ -384,152 +377,81 @@ std::vector<PropertyOption> PropertyDefinitionRepository::findOptions(std::int64
 }
 
 PropertyDefinition PropertyDefinitionRepository::readPropertyDefinition(const QSqlQuery &query)
-    {
-        PropertyDefinition definition;
+{
+    PropertyDefinition definition;
+    definition.id = query.value("id").toLongLong();
+    definition.uuid = query.value("uuid").toString().toStdString();
 
-        definition.id = query.value("id").toLongLong();
-        definition.uuid = query.value("uuid").toString().toStdString();
+    const std::string scopeValue = query.value("scope").toString().toStdString();
+    const auto scope = propertyDefinitionScopeFromDatabaseValue(scopeValue);
 
-        const std::string scopeValue = query.value("scope").toString().toStdString();
-        const auto scope = propertyDefinitionScopeFromDatabaseValue(scopeValue);
+    if (!scope.has_value())
+        throw std::runtime_error("Unknown PropertyDefinition scope in database.");
 
-        if (!scope.has_value())
-            throw std::runtime_error("Unknown PropertyDefinition scope in database.");
+    definition.scope = scope.value();
 
-        definition.scope = scope.value();
+    if (!query.value("object_type_id").isNull())
+        definition.objectTypeId = query.value("object_type_id").toLongLong();
 
-        if (!query.value("object_type_id").isNull())
-            definition.objectTypeId = query.value("object_type_id").toLongLong();
+    definition.name = query.value("name").toString().toStdString();
 
-        definition.name = query.value("name").toString().toStdString();
+    if (!query.value("description").isNull())
+        definition.description = query.value("description").toString().toStdString();
 
-        if (!query.value("description").isNull())
-            definition.description = query.value("description").toString().toStdString();
+    const std::string valueTypeValue = query.value("value_type").toString().toStdString();
+    const auto valueType = propertyValueTypeFromDatabaseValue(valueTypeValue);
 
-        const std::string valueTypeValue = query.value("value_type").toString().toStdString();
-        const auto valueType = propertyValueTypeFromDatabaseValue(valueTypeValue);
+    if (!valueType.has_value())
+        throw std::runtime_error("Unknown PropertyValueType in database.");
 
-        if (!valueType.has_value())
-            throw std::runtime_error("Unknown PropertyValueType in database.");
+    definition.valueType = valueType.value();
+    definition.isMultiple = query.value("is_multiple").toBool();
+    definition.isRequired = query.value("is_required").toBool();
 
-        definition.valueType = valueType.value();
+    if (!query.value("default_value").isNull())
+        definition.defaultValue = query.value("default_value").toString().toStdString();
 
-        definition.isMultiple = query.value("is_multiple").toBool();
-        definition.isRequired = query.value("is_required").toBool();
+    definition.isEnabled = query.value("is_enabled").toBool();
+    definition.showOnCard = query.value("show_on_card").toBool();
+    definition.createdAt = query.value("created_at").toString().toStdString();
+    definition.updatedAt = query.value("updated_at").toString().toStdString();
 
-        if (!query.value("default_value").isNull())
-            definition.defaultValue = query.value("default_value").toString().toStdString();
+    return definition;
+}
 
-        definition.isEnabled = query.value("is_enabled").toBool();
-        definition.showOnCard = query.value("show_on_card").toBool();
+void PropertyDefinitionRepository::bindDefinitionFields(QSqlQuery &query, const PropertyDefinition &definition)
+{
+    const std::string scopeValue = propertyDefinitionScopeToDatabaseValue(definition.scope);
+    const std::string valueTypeValue = propertyValueTypeToDatabaseValue(definition.valueType);
 
-        definition.createdAt = query.value("created_at").toString().toStdString();
-        definition.updatedAt = query.value("updated_at").toString().toStdString();
+    query.bindValue(QStringLiteral(":scope"), QString::fromUtf8(scopeValue.c_str()));
 
-        return definition;
-    }
+    if (definition.objectTypeId.has_value())
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(definition.objectTypeId.value()));
+    else
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant());
 
-    QString PropertyDefinitionRepository::selectColumns()
-    {
-        return QStringLiteral(
-            "id, "
-            "uuid, "
-            "scope, "
-            "object_type_id, "
-            "name, "
-            "description, "
-            "value_type, "
-            "is_multiple, "
-            "is_required, "
-            "default_value, "
-            "is_enabled, "
-            "show_on_card, "
-            "created_at, "
-            "updated_at "
-        );
-    }
+    query.bindValue(QStringLiteral(":name"), QString::fromUtf8(definition.name.c_str()));
 
-    void PropertyDefinitionRepository::bindDefinitionFields(QSqlQuery &query, const PropertyDefinition &definition)
-    {
-        const std::string scopeValue =
-            propertyDefinitionScopeToDatabaseValue(definition.scope);
+    if (definition.description.has_value())
+        query.bindValue(QStringLiteral(":description"), QString::fromUtf8(definition.description->c_str()));
+    else
+        query.bindValue(QStringLiteral(":description"), QVariant());
 
-        const std::string valueTypeValue =
-            propertyValueTypeToDatabaseValue(definition.valueType);
+    query.bindValue(QStringLiteral(":value_type"), QString::fromUtf8(valueTypeValue.c_str()));
+    query.bindValue(QStringLiteral(":is_multiple"), definition.isMultiple);
+    query.bindValue(QStringLiteral(":is_required"), definition.isRequired);
 
-        query.bindValue(
-            QStringLiteral(":scope"),
-            QString::fromUtf8(scopeValue.c_str())
-        );
+    if (definition.defaultValue.has_value())
+        query.bindValue(QStringLiteral(":default_value"), QString::fromUtf8(definition.defaultValue->c_str()));
+    else
+        query.bindValue(QStringLiteral(":default_value"), QVariant());
 
-        if (definition.objectTypeId.has_value())
-        {
-            query.bindValue(
-                QStringLiteral(":object_type_id"),
-                QVariant::fromValue(definition.objectTypeId.value())
-            );
-        }
-        else
-        {
-            query.bindValue(QStringLiteral(":object_type_id"), QVariant());
-        }
+    query.bindValue(QStringLiteral(":is_enabled"), definition.isEnabled);
+    query.bindValue(QStringLiteral(":show_on_card"), definition.showOnCard);
+}
 
-        query.bindValue(
-            QStringLiteral(":name"),
-            QString::fromUtf8(definition.name.c_str())
-        );
-
-        if (definition.description.has_value())
-        {
-            query.bindValue(
-                QStringLiteral(":description"),
-                QString::fromUtf8(definition.description->c_str())
-            );
-        }
-        else
-        {
-            query.bindValue(QStringLiteral(":description"), QVariant());
-        }
-
-        query.bindValue(
-            QStringLiteral(":value_type"),
-            QString::fromUtf8(valueTypeValue.c_str())
-        );
-
-        query.bindValue(
-            QStringLiteral(":is_multiple"),
-            definition.isMultiple
-        );
-
-        query.bindValue(
-            QStringLiteral(":is_required"),
-            definition.isRequired
-        );
-
-        if (definition.defaultValue.has_value())
-        {
-            query.bindValue(
-                QStringLiteral(":default_value"),
-                QString::fromUtf8(definition.defaultValue->c_str())
-            );
-        }
-        else
-        {
-            query.bindValue(QStringLiteral(":default_value"), QVariant());
-        }
-
-        query.bindValue(
-            QStringLiteral(":is_enabled"),
-            definition.isEnabled
-        );
-
-        query.bindValue(
-            QStringLiteral(":show_on_card"),
-            definition.showOnCard
-        );
-    }
-
-    void PropertyDefinitionRepository::saveTextSettings(QSqlDatabase &database, std::int64_t propertyId, const std::optional<PropertyTextSettings> &settings)
+void PropertyDefinitionRepository::saveTextSettings(QSqlDatabase &database, std::int64_t propertyId, const std::optional<PropertyTextSettings> &settings)
 {
     QSqlQuery query(database);
 
@@ -557,54 +479,51 @@ PropertyDefinition PropertyDefinitionRepository::readPropertyDefinition(const QS
         throw std::runtime_error(query.lastError().text().toStdString());
 }
 
-    void PropertyDefinitionRepository::saveEntityReferenceSettings(QSqlDatabase &database, std::int64_t propertyId, const std::optional<PropertyEntityReferenceSettings> &settings)
+void PropertyDefinitionRepository::saveEntityReferenceSettings(QSqlDatabase &database, std::int64_t propertyId, const std::optional<PropertyEntityReferenceSettings> &settings)
+{
+    QSqlQuery query(database);
+
+    if (!settings.has_value())
     {
-        QSqlQuery query(database);
+        query.prepare(QStringLiteral("DELETE FROM property_entity_reference_settings WHERE property_id = :property_id"));
+        query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
+    }
+    else
+    {
+        query.prepare(QStringLiteral(
+            "INSERT INTO property_entity_reference_settings (property_id, target_entity_type) "
+            "VALUES (:property_id, :target_entity_type) "
+            "ON CONFLICT(property_id) DO UPDATE SET "
+            "target_entity_type = excluded.target_entity_type"
+        ));
 
-        if (!settings.has_value())
-        {
-            query.prepare(QStringLiteral("DELETE FROM property_entity_reference_settings WHERE property_id = :property_id"));
-            query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
-        }
-        else
-        {
-            query.prepare(QStringLiteral(
-                "INSERT INTO property_entity_reference_settings (property_id, target_entity_type) "
-                "VALUES (:property_id, :target_entity_type) "
-                "ON CONFLICT(property_id) DO UPDATE SET "
-                "target_entity_type = excluded.target_entity_type"
-            ));
-
-            query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
-            query.bindValue(QStringLiteral(":target_entity_type"), QString::fromUtf8(settings->targetEntityType.c_str()));
-        }
-
-        if (!query.exec())
-            throw std::runtime_error(query.lastError().text().toStdString());
+        query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
+        query.bindValue(QStringLiteral(":target_entity_type"), QString::fromUtf8(settings->targetEntityType.c_str()));
     }
 
-    void PropertyDefinitionRepository::saveOptions(QSqlDatabase &database, std::int64_t propertyId, const std::vector<PropertyOption> &options)
+    if (!query.exec())
+        throw std::runtime_error(query.lastError().text().toStdString());
+}
+
+void PropertyDefinitionRepository::saveOptions(QSqlDatabase &database, std::int64_t propertyId, const std::vector<PropertyOption> &options)
+{
+    QSqlQuery deleteQuery(database);
+    deleteQuery.prepare(QStringLiteral("DELETE FROM property_options WHERE property_id = :property_id"));
+    deleteQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
+
+    if (!deleteQuery.exec())
+        throw std::runtime_error(deleteQuery.lastError().text().toStdString());
+
+    for (const PropertyOption &option : options)
     {
-        QSqlQuery deleteQuery(database);
+        QSqlQuery insertQuery(database);
 
-        deleteQuery.prepare(QStringLiteral("DELETE FROM property_options WHERE property_id = :property_id"));
-        deleteQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
+        insertQuery.prepare(QStringLiteral("INSERT INTO property_options (property_id, value, normalized_value) VALUES (:property_id, :value, :normalized_value)"));
+        insertQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
+        insertQuery.bindValue(QStringLiteral(":value"), QString::fromUtf8(option.value.c_str()));
+        insertQuery.bindValue(QStringLiteral(":normalized_value"), QString::fromUtf8(option.normalizedValue.c_str()));
 
-        if (!deleteQuery.exec())
-            throw std::runtime_error(deleteQuery.lastError().text().toStdString());
-
-        for (const PropertyOption &option : options)
-        {
-            QSqlQuery insertQuery(database);
-
-            insertQuery.prepare(QStringLiteral("INSERT INTO property_options (property_id, value, normalized_value) "
-                "VALUES (:property_id, :value, :normalized_value)"));
-
-            insertQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
-            insertQuery.bindValue(QStringLiteral(":value"), QString::fromUtf8(option.value.c_str()));
-            insertQuery.bindValue(QStringLiteral(":normalized_value"), QString::fromUtf8(option.normalizedValue.c_str()));
-
-            if (!insertQuery.exec())
-                throw std::runtime_error(insertQuery.lastError().text().toStdString());
-        }
+        if (!insertQuery.exec())
+            throw std::runtime_error(insertQuery.lastError().text().toStdString());
     }
+}

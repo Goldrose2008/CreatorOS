@@ -20,17 +20,6 @@ namespace
 
         return platform;
     }
-
-    QString selectColumns()
-    {
-        return QStringLiteral(
-            "id, "
-            "name, "
-            "website_url, "
-            "created_at, "
-            "updated_at "
-        );
-    }
 }
 
 PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
@@ -40,7 +29,7 @@ PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) :
 std::vector<Platform> PlatformRepository::findAll() const
 {
     QSqlQuery query(database_);
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM platforms ORDER BY name COLLATE NOCASE ASC, id ASC"));
+    query.prepare("SELECT * FROM platforms ORDER BY name COLLATE NOCASE ASC, id ASC");
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -57,7 +46,7 @@ std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM platforms WHERE id = :id"));
+    query.prepare("SELECT * FROM platforms WHERE id = :id");
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
 
     if (!query.exec())

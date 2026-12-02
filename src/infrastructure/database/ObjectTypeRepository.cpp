@@ -26,18 +26,6 @@ namespace
 
         return objectType;
     }
-
-    QString selectColumns()
-    {
-        return QStringLiteral(
-            "id, "
-            "uuid, "
-            "name, "
-            "description, "
-            "created_at, "
-            "updated_at "
-        );
-    }
 }
 
 ObjectTypeRepository::ObjectTypeRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
@@ -48,7 +36,7 @@ std::vector<ObjectType> ObjectTypeRepository::findAll() const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM object_types ORDER BY name COLLATE NOCASE ASC, id ASC"));
+    query.prepare("SELECT * FROM object_types ORDER BY name COLLATE NOCASE ASC, id ASC");
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -65,7 +53,7 @@ std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM object_types WHERE id = :id"));
+    query.prepare("SELECT * FROM object_types WHERE id = :id");
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
 
     if (!query.exec())

@@ -33,19 +33,6 @@ namespace
 
         return relation;
     }
-
-    QString selectColumns()
-    {
-        return QStringLiteral(
-            "id, "
-            "uuid, "
-            "parent_object_id, "
-            "child_object_id, "
-            "role, "
-            "created_at, "
-            "updated_at "
-        );
-    }
 }
 
 ObjectRelationRepository::ObjectRelationRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
@@ -56,7 +43,7 @@ std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral("FROM object_relations WHERE id = :id"));
+    query.prepare("SELECT * FROM object_relations WHERE id = :id");
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
 
     if (!query.exec())
@@ -72,13 +59,7 @@ std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral(
-            "FROM object_relations "
-            "WHERE parent_object_id = :parent_object_id "
-            "ORDER BY id ASC"
-        )
-    );
-
+    query.prepare("SELECT * FROM object_relations WHERE parent_object_id = :parent_object_id ORDER BY id ASC");
     query.bindValue(QStringLiteral(":parent_object_id"), QVariant::fromValue(parentObjectId));
 
     if (!query.exec())
@@ -96,13 +77,7 @@ std::vector<ObjectRelation> ObjectRelationRepository::findByChildObjectId(std::i
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("SELECT ") + selectColumns() + QStringLiteral(
-            "FROM object_relations "
-            "WHERE child_object_id = :child_object_id "
-            "ORDER BY id ASC"
-        )
-    );
-
+    query.prepare("SELECT * FROM object_relations WHERE child_object_id = :child_object_id ORDER BY id ASC");
     query.bindValue(QStringLiteral(":child_object_id"), QVariant::fromValue(childObjectId));
 
     if (!query.exec())
