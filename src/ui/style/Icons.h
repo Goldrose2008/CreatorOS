@@ -6,6 +6,7 @@ enum class IconId
 {
     Home,
     Accounts,
+    Objects,
     Platforms,
     Planning,
     Library,

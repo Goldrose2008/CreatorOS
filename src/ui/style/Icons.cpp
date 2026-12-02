@@ -11,6 +11,7 @@ namespace
         {
         case IconId::Home: return QStyle::SP_DirHomeIcon;
         case IconId::Accounts: return QStyle::SP_DirHomeIcon;
+        case IconId::Objects: return QStyle::SP_DirIcon;
         case IconId::Platforms: return QStyle::SP_ComputerIcon;
         case IconId::Planning: return QStyle::SP_FileDialogContentsView;
         case IconId::Library: return QStyle::SP_DirOpenIcon;

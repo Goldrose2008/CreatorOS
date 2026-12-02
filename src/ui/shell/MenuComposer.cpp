@@ -43,7 +43,7 @@ void MenuComposer::build(Sidebar *sidebar, const LocalizationService *localizati
         sidebar,
         localization,
         QStringLiteral("objects"),
-        IconId::Projects,
+        IconId::Objects,
         QStringLiteral("objects")
     );
 
@@ -110,7 +110,7 @@ void MenuComposer::buildSettings(Sidebar *sidebar, const LocalizationService *lo
         sidebar,
         localization,
         QStringLiteral("object"),
-        IconId::Projects,
+        IconId::Objects,
         QStringLiteral("settings")
     );
 
