@@ -7,21 +7,6 @@
 
 #include "DatabaseManager.h"
 
-namespace
-{
-    Platform readPlatform(const QSqlQuery &query)
-    {
-        Platform platform;
-        platform.id = query.value("id").toLongLong();
-        platform.name = query.value("name").toString().toStdString();
-        platform.websiteUrl = query.value("website_url").toString().toStdString();
-        platform.createdAt = query.value("created_at").toString().toStdString();
-        platform.updatedAt = query.value("updated_at").toString().toStdString();
-
-        return platform;
-    }
-}
-
 PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
@@ -110,4 +95,16 @@ bool PlatformRepository::remove(std::int64_t id)
         throw std::runtime_error(query.lastError().text().toStdString());
 
     return query.numRowsAffected() > 0;
+}
+
+Platform PlatformRepository::readPlatform(const QSqlQuery &query)
+{
+    Platform platform;
+    platform.id = query.value("id").toLongLong();
+    platform.name = query.value("name").toString().toStdString();
+    platform.websiteUrl = query.value("website_url").toString().toStdString();
+    platform.createdAt = query.value("created_at").toString().toStdString();
+    platform.updatedAt = query.value("updated_at").toString().toStdString();
+
+    return platform;
 }

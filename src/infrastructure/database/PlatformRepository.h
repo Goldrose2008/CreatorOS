@@ -5,6 +5,7 @@
 #include "../../application/platforms/IPlatformRepository.h"
 
 class DatabaseManager;
+class QSqlQuery;
 
 class PlatformRepository final : public IPlatformRepository
 {
@@ -20,5 +21,7 @@ public:
     bool remove(std::int64_t id) override;
 
 private:
+    static Platform readPlatform(const QSqlQuery &query);
+    
     QSqlDatabase database_;
 };
