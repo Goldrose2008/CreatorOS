@@ -172,8 +172,8 @@ qt_add_executable(CreatorOS
 
     src/ui/style/CreatorStyle.cpp
     src/ui/style/CreatorStyle.h
-    src/ui/style/Icons.cpp
-    src/ui/style/Icons.h
+    src/ui/style/StyleResources.cpp
+    src/ui/style/StyleResources.h
 
     resources/localization.qrc
     resources/database.qrc

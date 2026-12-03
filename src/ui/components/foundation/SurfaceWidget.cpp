@@ -3,8 +3,7 @@
 #include <QPainter>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 SurfaceWidget::SurfaceWidget(QWidget *parent) : QWidget(parent), layout_(new QVBoxLayout(this))
 {

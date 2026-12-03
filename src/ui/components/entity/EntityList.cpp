@@ -11,7 +11,7 @@
 #include "../states/ErrorState.h"
 #include "../states/LoadingState.h"
 #include "../../localization/LocalizationService.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 EntityList::EntityList(LocalizationService &localization, QWidget *parent)
     : QWidget(parent),

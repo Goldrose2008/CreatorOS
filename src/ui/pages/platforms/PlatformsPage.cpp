@@ -13,8 +13,7 @@
 #include "../../components/entity/EntityList.h"
 #include "../../components/layout/PageHeader.h"
 #include "../../localization/LocalizationService.h"
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 #include "../../../application/platforms/PlatformService.h"
 #include "../../../domain/models/Platform.h"
 

@@ -20,7 +20,7 @@
 #include "../../components/entity/EntityList.h"
 #include "../../components/layout/PageHeader.h"
 #include "../../localization/LocalizationService.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 #include "../../../application/objects/ObjectService.h"
 #include "../../../application/object_types/ObjectTypeService.h"
 #include "../../../application/properties/PropertyDefinitionService.h"

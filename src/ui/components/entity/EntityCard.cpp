@@ -17,8 +17,7 @@
 
 #include <utility>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 #include "../../localization/LocalizationService.h"
 
 EntityCard::EntityCard(LocalizationService &localization, QWidget *parent)

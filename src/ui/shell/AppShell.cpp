@@ -12,9 +12,6 @@
 #include "../components/navigation/MenuItem.h"
 #include "../components/navigation/MenuSection.h"
 #include "../localization/LocalizationService.h"
-#include "../style/Colors.h"
-#include "../style/Icons.h"
-#include "../style/Metrics.h"
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
 #include "../pages/accounts/AccountsPage.h"
@@ -22,6 +19,7 @@
 #include "../pages/platforms/PlatformsPage.h"
 #include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
+#include "../style/StyleResources.h"
 #include "../../application/accounts/AccountService.h"
 #include "../../application/objects/ObjectService.h"
 #include "../../application/object_types/ObjectTypeService.h"
@@ -171,7 +169,7 @@ AppShell::AppShell(
     navigation_->navigateTo(QStringLiteral("home"));
 }
 
-void AppShell::addMenuItem(Sidebar *sidebar, const QString &textId, IconId icon, const QString &route)
+void AppShell::addMenuItem(Sidebar *sidebar, const QString &textId, Icons::IconId icon, const QString &route)
 {
     auto *item = new MenuItem(sidebar);
     item->setIcon(Icons::get(icon));
@@ -188,43 +186,43 @@ void AppShell::buildMainMenu()
 
     addMenuItem(sidebar_,
         QStringLiteral("home"),
-        IconId::Home,
+        Icons::IconId::Home,
         QStringLiteral("home")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("objects"),
-        IconId::Objects,
+        Icons::IconId::Objects,
         QStringLiteral("objects")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("accounts"),
-        IconId::Accounts,
+        Icons::IconId::Accounts,
         QStringLiteral("accounts")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("platforms"),
-        IconId::Platforms,
+        Icons::IconId::Platforms,
         QStringLiteral("platforms")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("planning"),
-        IconId::Planning,
+        Icons::IconId::Planning,
         QStringLiteral("planning")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("library"),
-        IconId::Library,
+        Icons::IconId::Library,
         QStringLiteral("library")
     );
 
     addMenuItem(sidebar_,
         QStringLiteral("analytics"),
-        IconId::Analytics,
+        Icons::IconId::Analytics,
         QStringLiteral("analytics")
     );
 
@@ -234,7 +232,7 @@ void AppShell::buildMainMenu()
 
     addMenuItem(sidebar_,
         QStringLiteral("settings"),
-        IconId::Settings,
+        Icons::IconId::Settings,
         QStringLiteral("settings")
     );
 }
@@ -247,19 +245,19 @@ void AppShell::buildSettingsMenu()
 
     addMenuItem(settingsSidebar_,
         QStringLiteral("object"),
-        IconId::Objects,
+        Icons::IconId::Objects,
         QStringLiteral("settings")
     );
 
     addMenuItem(settingsSidebar_,
         QStringLiteral("object_types"),
-        IconId::Settings,
+        Icons::IconId::Settings,
         QStringLiteral("settings/object-types")
     );
 
     addMenuItem(settingsSidebar_,
         QStringLiteral("settings.back"),
-        IconId::Home,
+        Icons::IconId::Home,
         QStringLiteral("home")
     );
 }

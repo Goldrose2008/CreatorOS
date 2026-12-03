@@ -2,8 +2,7 @@
 
 #include <QPainter>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 MenuItem::MenuItem(QWidget *parent) : QAbstractButton(parent)
 {

@@ -4,8 +4,7 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 Section::Section(QWidget *parent) : QWidget(parent), titleLabel_(new QLabel(this)), layout_(new QVBoxLayout(this))
 {

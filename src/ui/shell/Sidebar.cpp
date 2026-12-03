@@ -6,8 +6,7 @@
 
 #include "../components/navigation/MenuItem.h"
 #include "../components/navigation/MenuSection.h"
-#include "../style/Colors.h"
-#include "../style/Metrics.h"
+#include "../style/StyleResources.h"
 
 Sidebar::Sidebar(QWidget *parent) : QWidget(parent), layout_(new QVBoxLayout(this)), buttonGroup_(new QButtonGroup(this))
 {

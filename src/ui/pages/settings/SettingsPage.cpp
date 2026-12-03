@@ -14,7 +14,7 @@
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/PageHeader.h"
 #include "../../localization/LocalizationService.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 #include "../../../application/properties/PropertyDefinitionService.h"
 #include "../../../domain/models/PropertyDefinition.h"
 

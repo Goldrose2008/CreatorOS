@@ -5,7 +5,7 @@
 #include <QGridLayout>
 #include <QLabel>
 
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 EntityDetails::EntityDetails(QWidget *parent)
     : QScrollArea(parent),

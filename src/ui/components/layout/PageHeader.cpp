@@ -5,8 +5,7 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 PageHeader::PageHeader(QWidget *parent)
     : QWidget(parent),

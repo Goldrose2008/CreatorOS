@@ -1,6 +1,6 @@
 #include "Panel.h"
 
-#include "../../style/Colors.h"
+#include "../../style/StyleResources.h"
 
 Panel::Panel(QWidget *parent) : SurfaceWidget(parent)
 {

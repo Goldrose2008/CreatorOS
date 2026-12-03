@@ -3,7 +3,7 @@
 #include <QPalette>
 #include <QStyleFactory>
 
-#include "Colors.h"
+#include "StyleResources.h"
 
 CreatorStyle::CreatorStyle() : QProxyStyle(QStyleFactory::create("Fusion"))
 {

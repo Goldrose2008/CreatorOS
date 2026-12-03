@@ -5,8 +5,7 @@
 #include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 StateWidget::StateWidget(QWidget *parent)
     : QWidget(parent),

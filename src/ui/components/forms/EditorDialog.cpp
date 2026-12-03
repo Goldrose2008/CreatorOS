@@ -4,7 +4,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 EditorDialog::EditorDialog(
     Mode mode,

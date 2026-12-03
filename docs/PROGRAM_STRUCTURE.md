@@ -218,20 +218,14 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/shell/AppShell.h + AppShell.cpp` | Собирает Sidebar + Workspace, подключает LocalizationService, NavigationController и страницы Platform и Account; связывает списки с соответствующими страницами подробностей. |
 | `src/ui/shell/Sidebar.h + Sidebar.cpp` | Sidebar, добавление секций/элементов и управление активным route. |
 | `src/ui/shell/Workspace.h + Workspace.cpp` | Контейнер отображения текущей страницы приложения. |
-| `src/ui/shell/MenuComposer.h + MenuComposer.cpp` | Собирает Sidebar из MenuSection/MenuItem и передаёт локализованные подписи, иконки и routes. |
-
----
 
 ## 8.6. Style — `src/ui/style`
 
 | Файл | Назначение |
 |---|---|
-| `src/ui/style/Colors.h` | Центральные цветовые токены интерфейса. |
-| `src/ui/style/Metrics.h` | Центральные размеры, spacing, высоты контролов и радиусы. |
-| `src/ui/style/CreatorStyle.h + CreatorStyle.cpp` | Настройка базовой Qt палитры под визуальную систему CreatorOS. |
-| `src/ui/style/Icons.h + Icons.cpp` | Единый доступ к иконкам интерфейса. |
+| `src/ui/style/StyleResources.h` | Общие ресурсы визуальной системы: цветовые токены (`CreatorColors`), размеры и отступы (`CreatorMetrics`), идентификаторы и получение иконок (`Icons`). |
 
----
+| `src/ui/style/CreatorStyle.h + CreatorStyle.cpp` | Настройка базовой Qt палитры под визуальную систему CreatorOS. |
 
 ## 8.7. Localization Dashboard developer tool — `tools/localization`
 

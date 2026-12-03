@@ -5,7 +5,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 ConfirmModal::ConfirmModal(const QString &title, const QString &description, const QString &confirmText, const QString &cancelText, QWidget *parent) : QDialog(parent)
 {

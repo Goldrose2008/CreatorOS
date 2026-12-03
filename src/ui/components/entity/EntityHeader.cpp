@@ -6,8 +6,7 @@
 #include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 EntityHeader::EntityHeader(QWidget *parent)
     : QWidget(parent),

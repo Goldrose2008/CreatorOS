@@ -15,7 +15,10 @@ class PropertyValueService;
 class Sidebar;
 class Workspace;
 
-enum class IconId;
+namespace Icons
+{
+    enum class IconId;
+}
 
 class AppShell final : public QWidget
 {
@@ -35,7 +38,7 @@ public:
 private:
     void buildMainMenu();
     void buildSettingsMenu();
-    void addMenuItem(Sidebar *sidebar, const QString &textId, IconId icon, const QString &route);
+    void addMenuItem(Sidebar *sidebar, const QString &textId, Icons::IconId icon, const QString &route);
 
     void addDebugPlaceholderPage(const QString &route);
     

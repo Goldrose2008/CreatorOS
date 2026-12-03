@@ -5,8 +5,7 @@
 #include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/Colors.h"
-#include "../../style/Metrics.h"
+#include "../../style/StyleResources.h"
 
 FormField::FormField(QWidget *parent)
     : QWidget(parent),
