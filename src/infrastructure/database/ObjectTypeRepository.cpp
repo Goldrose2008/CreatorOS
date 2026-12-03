@@ -8,26 +8,6 @@
 
 #include <stdexcept>
 
-namespace
-{
-    ObjectType readObjectType(const QSqlQuery &query)
-    {
-        ObjectType objectType;
-
-        objectType.id = query.value("id").toLongLong();
-        objectType.uuid = query.value("uuid").toString().toStdString();
-        objectType.name = query.value("name").toString().toStdString();
-
-        if (!query.value("description").isNull())
-            objectType.description = query.value("description").toString().toStdString();
-
-        objectType.createdAt = query.value("created_at").toString().toStdString();
-        objectType.updatedAt = query.value("updated_at").toString().toStdString();
-
-        return objectType;
-    }
-}
-
 ObjectTypeRepository::ObjectTypeRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
@@ -209,4 +189,20 @@ bool ObjectTypeRepository::remove(std::int64_t id)
         throw std::runtime_error(database.lastError().text().toStdString());
 
     return deleteQuery.numRowsAffected() > 0;
+}
+
+ObjectType ObjectTypeRepository::readObjectType(const QSqlQuery &query)
+{
+    ObjectType objectType;
+    objectType.id = query.value("id").toLongLong();
+    objectType.uuid = query.value("uuid").toString().toStdString();
+    objectType.name = query.value("name").toString().toStdString();
+
+    if (!query.value("description").isNull())
+        objectType.description = query.value("description").toString().toStdString();
+
+    objectType.createdAt = query.value("created_at").toString().toStdString();
+    objectType.updatedAt = query.value("updated_at").toString().toStdString();
+
+    return objectType;
 }

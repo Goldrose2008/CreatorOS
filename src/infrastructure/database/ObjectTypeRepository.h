@@ -5,6 +5,7 @@
 #include "../../application/object_types/IObjectTypeRepository.h"
 
 class DatabaseManager;
+class QSqlQuery;
 
 class ObjectTypeRepository final : public IObjectTypeRepository
 {
@@ -21,5 +22,7 @@ public:
     bool remove(std::int64_t id) override;
 
 private:
+    static ObjectType readObjectType(const QSqlQuery &query);
+    
     QSqlDatabase database_;
 };

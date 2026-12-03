@@ -351,8 +351,8 @@ if (platform.name.empty())
 ##### DatabaseManager.cpp - завершён
 ##### ObjectRelationRepository.cpp - завершён
 ##### ObjectRepository.cpp - завершён
-##### ObjectTypeRepository.cpp - в работе
-##### PlatformRepository.cpp
+##### ObjectTypeRepository.cpp - завершён
+##### PlatformRepository.cpp - в работе
 ##### PropertyValueRepository.cpp
 ##### EntityDetails.cpp
 ##### AccountEditorDialog.cpp
