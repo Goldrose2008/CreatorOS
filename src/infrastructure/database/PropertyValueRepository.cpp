@@ -7,20 +7,6 @@
 #include <QVariant>
 #include <stdexcept>
 
-namespace
-{
-    PropertyValue readPropertyValue(const QSqlQuery &query)
-    {
-        PropertyValue value;
-
-        value.objectId = query.value("object_id").toLongLong();
-        value.propertyId = query.value("property_id").toLongLong();
-        value.value = query.value("value").toString().toStdString();
-
-        return value;
-    }
-}
-
 PropertyValueRepository::PropertyValueRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
@@ -119,7 +105,6 @@ bool PropertyValueRepository::remove(std::int64_t objectId, std::int64_t propert
     try
     {
         QSqlQuery query(database);
-
         query.prepare(QStringLiteral("DELETE FROM property_values WHERE object_id = :object_id AND property_id = :property_id"));
         query.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(objectId));
         query.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyId));
@@ -162,4 +147,14 @@ bool PropertyValueRepository::remove(std::int64_t objectId, std::int64_t propert
         database.rollback();
         throw;
     }
+}
+
+PropertyValue PropertyValueRepository::readPropertyValue(const QSqlQuery &query)
+{
+    PropertyValue value;
+    value.objectId = query.value("object_id").toLongLong();
+    value.propertyId = query.value("property_id").toLongLong();
+    value.value = query.value("value").toString().toStdString();
+
+    return value;
 }

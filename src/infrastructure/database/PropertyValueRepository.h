@@ -5,6 +5,7 @@
 #include "../../application/properties/IPropertyValueRepository.h"
 
 class DatabaseManager;
+class QSqlQuery;
 
 class PropertyValueRepository final : public IPropertyValueRepository
 {
@@ -18,5 +19,7 @@ public:
     bool remove(std::int64_t objectId, std::int64_t propertyId, const std::string &updatedAt) override;
 
 private:
+    static PropertyValue readPropertyValue(const QSqlQuery &query);
+
     QSqlDatabase database_;
 };
