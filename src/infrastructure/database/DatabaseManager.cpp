@@ -8,129 +8,6 @@
 #include <QStandardPaths>
 #include <QStringList>
 
-namespace
-{
-    QStringList splitSqlStatements(const QString &sql)
-    {
-        QStringList statements;
-        QString currentStatement;
-
-        bool insideSingleQuotes = false;
-        bool insideDoubleQuotes = false;
-
-        for (int i = 0; i < sql.size(); ++i)
-        {
-            const QChar character = sql.at(i);
-
-            if (character == '\'' && !insideDoubleQuotes)
-            {
-                currentStatement += character;
-
-                if (insideSingleQuotes && i + 1 < sql.size() && sql.at(i + 1) == '\'')
-                    currentStatement += sql.at(++i);
-                else
-                    insideSingleQuotes = !insideSingleQuotes;
-
-                continue;
-            }
-
-            if (character == '"' && !insideSingleQuotes)
-            {
-                currentStatement += character;
-
-                if (insideDoubleQuotes && i + 1 < sql.size() && sql.at(i + 1) == '"')
-                    currentStatement += sql.at(++i);
-                else
-                    insideDoubleQuotes = !insideDoubleQuotes;
-
-                continue;
-            }
-
-            if (character == ';' && !insideSingleQuotes && !insideDoubleQuotes)
-            {
-                const QString statement = currentStatement.trimmed();
-
-                if (!statement.isEmpty())
-                    statements.append(statement);
-
-                currentStatement.clear();
-                continue;
-            }
-
-            currentStatement += character;
-        }
-
-        const QString lastStatement = currentStatement.trimmed();
-
-        if (!lastStatement.isEmpty())
-            statements.append(lastStatement);
-
-        return statements;
-    }
-
-    bool applyInitialSchema(QSqlDatabase &database, const QString &resourcePath, QString *errorMessage)
-    {
-        QFile migrationFile(resourcePath);
-
-        if (!migrationFile.open(QIODevice::ReadOnly))
-        {
-            if (errorMessage != nullptr)
-                *errorMessage = QStringLiteral("Database migration was not found: ") + resourcePath;
-
-            return false;
-        }
-
-        const QString sql = QString::fromUtf8(migrationFile.readAll());
-
-        if (!database.transaction())
-        {
-            if (errorMessage != nullptr)
-                *errorMessage = database.lastError().text();
-
-            return false;
-        }
-
-        const QStringList statements = splitSqlStatements(sql);
-
-        for (const QString &statement : statements)
-        {
-            QSqlQuery schemaQuery(database);
-
-            if (!schemaQuery.exec(statement))
-            {
-                database.rollback();
-
-                if (errorMessage != nullptr)
-                    *errorMessage = schemaQuery.lastError().text();
-
-                return false;
-            }
-        }
-
-        QSqlQuery versionUpdate(database);
-
-        if (!versionUpdate.exec(QStringLiteral("PRAGMA user_version = 1")))
-        {
-            database.rollback();
-
-            if (errorMessage != nullptr)
-                *errorMessage = versionUpdate.lastError().text();
-
-            return false;
-        }
-
-        if (!database.commit())
-        {
-            if (errorMessage != nullptr)
-                *errorMessage = database.lastError().text();
-
-            return false;
-        }
-
-        return true;
-    }
-}
-
 DatabaseManager::DatabaseManager() : connectionName_(QStringLiteral("CreatorOS.Main"))
 {
 }
@@ -255,4 +132,123 @@ bool DatabaseManager::applySchema(QString *errorMessage)
     }
 
     return applyInitialSchema(database_, QStringLiteral(":/database/migrations/001_initial_schema.sql"), errorMessage);
+}
+
+QStringList DatabaseManager::splitSqlStatements(const QString &sql)
+{
+    QStringList statements;
+    QString currentStatement;
+    bool insideSingleQuotes = false;
+    bool insideDoubleQuotes = false;
+
+    for (int i = 0; i < sql.size(); ++i)
+    {
+        const QChar character = sql.at(i);
+
+        if (character == '\'' && !insideDoubleQuotes)
+        {
+            currentStatement += character;
+
+            if (insideSingleQuotes && i + 1 < sql.size() && sql.at(i + 1) == '\'')
+                currentStatement += sql.at(++i);
+            else
+                insideSingleQuotes = !insideSingleQuotes;
+
+            continue;
+        }
+
+        if (character == '"' && !insideSingleQuotes)
+        {
+            currentStatement += character;
+
+            if (insideDoubleQuotes && i + 1 < sql.size() && sql.at(i + 1) == '"')
+                currentStatement += sql.at(++i);
+            else
+                insideDoubleQuotes = !insideDoubleQuotes;
+
+            continue;
+        }
+
+        if (character == ';' && !insideSingleQuotes && !insideDoubleQuotes)
+        {
+            const QString statement = currentStatement.trimmed();
+
+            if (!statement.isEmpty())
+                statements.append(statement);
+
+            currentStatement.clear();
+            continue;
+        }
+
+        currentStatement += character;
+    }
+
+    const QString lastStatement = currentStatement.trimmed();
+
+    if (!lastStatement.isEmpty())
+        statements.append(lastStatement);
+
+    return statements;
+}
+
+bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &resourcePath, QString *errorMessage)
+{
+    QFile migrationFile(resourcePath);
+
+    if (!migrationFile.open(QIODevice::ReadOnly))
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = QStringLiteral("Database migration was not found: ") + resourcePath;
+
+        return false;
+    }
+
+    const QString sql = QString::fromUtf8(migrationFile.readAll());
+
+    if (!database.transaction())
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = database.lastError().text();
+
+        return false;
+    }
+
+    const QStringList statements = splitSqlStatements(sql);
+
+    for (const QString &statement : statements)
+    {
+        QSqlQuery schemaQuery(database);
+
+        if (!schemaQuery.exec(statement))
+        {
+            database.rollback();
+
+            if (errorMessage != nullptr)
+                *errorMessage = schemaQuery.lastError().text();
+
+            return false;
+        }
+    }
+
+    QSqlQuery versionUpdate(database);
+
+    if (!versionUpdate.exec(QStringLiteral("PRAGMA user_version = 1")))
+    {
+        database.rollback();
+
+        if (errorMessage != nullptr)
+            *errorMessage = versionUpdate.lastError().text();
+
+        return false;
+    }
+
+    if (!database.commit())
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = database.lastError().text();
+
+        return false;
+    }
+
+    return true;
 }

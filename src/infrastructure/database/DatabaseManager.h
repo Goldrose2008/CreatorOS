@@ -2,6 +2,7 @@
 
 #include <QSqlDatabase>
 #include <QString>
+#include <QStringList>
 
 class DatabaseManager
 {
@@ -16,6 +17,8 @@ public:
 
 private:
     bool applySchema(QString *errorMessage);
+    static QStringList splitSqlStatements(const QString &sql);
+    static bool applyInitialSchema(QSqlDatabase &database, const QString &resourcePath, QString *errorMessage);
 
     QSqlDatabase database_;
     QString connectionName_;
