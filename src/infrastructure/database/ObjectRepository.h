@@ -6,6 +6,7 @@
 #include "../../application/objects/IObjectRepository.h"
 
 class DatabaseManager;
+class QSqlQuery;
 
 class ObjectRepository final : public IObjectRepository
 {
@@ -24,5 +25,7 @@ public:
     bool removePermanently(std::int64_t id) override;
 
 private:
+    static Object readObject(const QSqlQuery &query); 
+
     QSqlDatabase database_;
 };

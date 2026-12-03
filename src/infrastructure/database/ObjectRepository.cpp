@@ -8,48 +8,6 @@
 
 #include <stdexcept>
 
-namespace
-{
-    Object readObject(const QSqlQuery &query)
-    {
-        Object object;
-
-        object.id = query.value("id").toLongLong();
-        object.uuid = query.value("uuid").toString().toStdString();
-
-        if (!query.value("object_type_id").isNull())
-            object.objectTypeId = query.value("object_type_id").toLongLong();
-
-        object.name = query.value("name").toString().toStdString();
-
-        if (!query.value("description").isNull())
-            object.description = query.value("description").toString().toStdString();
-
-        if (!query.value("deadline_at").isNull())
-            object.deadlineAt = query.value("deadline_at").toString().toStdString();
-
-        if (!query.value("progress").isNull())
-            object.progress = query.value("progress").toDouble();
-
-        object.createdAt = query.value("created_at").toString().toStdString();
-        object.updatedAt = query.value("updated_at").toString().toStdString();
-
-        if (!query.value("deleted_at").isNull())
-            object.deletedAt = query.value("deleted_at").toString().toStdString();
-
-        if (!query.value("former_object_type_uuid").isNull())
-            object.formerObjectTypeUuid = query.value("former_object_type_uuid").toString().toStdString();
-
-        if (!query.value("former_object_type_name").isNull())
-            object.formerObjectTypeName = query.value("former_object_type_name").toString().toStdString();
-
-        if (!query.value("deleted_timezone").isNull())
-            object.deletedTimezone = query.value("deleted_timezone").toString().toStdString();
-
-        return object;
-    }
-}
-
 ObjectRepository::ObjectRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
@@ -399,4 +357,42 @@ bool ObjectRepository::removePermanently(std::int64_t id)
         throw std::runtime_error(query.lastError().text().toStdString());
 
     return query.numRowsAffected() > 0;
+}
+
+Object ObjectRepository::readObject(const QSqlQuery &query)
+{
+    Object object;
+    object.id = query.value("id").toLongLong();
+    object.uuid = query.value("uuid").toString().toStdString();
+
+    if (!query.value("object_type_id").isNull())
+        object.objectTypeId = query.value("object_type_id").toLongLong();
+
+    object.name = query.value("name").toString().toStdString();
+
+    if (!query.value("description").isNull())
+        object.description = query.value("description").toString().toStdString();
+
+    if (!query.value("deadline_at").isNull())
+        object.deadlineAt = query.value("deadline_at").toString().toStdString();
+
+    if (!query.value("progress").isNull())
+        object.progress = query.value("progress").toDouble();
+
+    object.createdAt = query.value("created_at").toString().toStdString();
+    object.updatedAt = query.value("updated_at").toString().toStdString();
+
+    if (!query.value("deleted_at").isNull())
+        object.deletedAt = query.value("deleted_at").toString().toStdString();
+
+    if (!query.value("former_object_type_uuid").isNull())
+        object.formerObjectTypeUuid = query.value("former_object_type_uuid").toString().toStdString();
+
+    if (!query.value("former_object_type_name").isNull())
+        object.formerObjectTypeName = query.value("former_object_type_name").toString().toStdString();
+
+    if (!query.value("deleted_timezone").isNull())
+        object.deletedTimezone = query.value("deleted_timezone").toString().toStdString();
+
+    return object;
 }

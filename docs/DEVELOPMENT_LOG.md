@@ -350,8 +350,8 @@ if (platform.name.empty())
 ##### AccountRepository.cpp - завершён
 ##### DatabaseManager.cpp - завершён
 ##### ObjectRelationRepository.cpp - завершён
-##### ObjectRepository.cpp - в работе
-##### ObjectTypeRepository.cpp
+##### ObjectRepository.cpp - завершён
+##### ObjectTypeRepository.cpp - в работе
 ##### PlatformRepository.cpp
 ##### PropertyValueRepository.cpp
 ##### EntityDetails.cpp
