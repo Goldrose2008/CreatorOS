@@ -8,33 +8,6 @@
 #include <QVariant>
 #include <stdexcept>
 
-namespace
-{
-    ObjectRelation readObjectRelation(const QSqlQuery &query)
-    {
-        ObjectRelation relation;
-
-        relation.id = query.value("id").toLongLong();
-        relation.uuid = query.value("uuid").toString().toStdString();
-
-        relation.parentObjectId = query.value("parent_object_id").toLongLong();
-        relation.childObjectId = query.value("child_object_id").toLongLong();
-
-        const std::string roleValue = query.value("role").toString().toStdString();
-        const auto role = objectRelationRoleFromDatabaseValue(roleValue);
-
-        if (!role.has_value())
-            throw std::runtime_error("Unknown ObjectRelation role in database.");
-
-        relation.role = role.value();
-
-        relation.createdAt = query.value("created_at").toString().toStdString();
-        relation.updatedAt = query.value("updated_at").toString().toStdString();
-
-        return relation;
-    }
-}
-
 ObjectRelationRepository::ObjectRelationRepository(const DatabaseManager &databaseManager) : database_(databaseManager.database())
 {
 }
@@ -163,4 +136,24 @@ bool ObjectRelationRepository::remove(std::int64_t id)
         throw std::runtime_error(query.lastError().text().toStdString());
 
     return query.numRowsAffected() > 0;
+}
+
+ObjectRelation ObjectRelationRepository::readObjectRelation(const QSqlQuery &query)
+{
+    ObjectRelation relation;
+    relation.id = query.value("id").toLongLong();
+    relation.uuid = query.value("uuid").toString().toStdString();
+    relation.parentObjectId = query.value("parent_object_id").toLongLong();
+    relation.childObjectId = query.value("child_object_id").toLongLong();
+    const std::string roleValue = query.value("role").toString().toStdString();
+    const auto role = objectRelationRoleFromDatabaseValue(roleValue);
+
+    if (!role.has_value())
+        throw std::runtime_error("Unknown ObjectRelation role in database.");
+
+    relation.role = role.value();
+    relation.createdAt = query.value("created_at").toString().toStdString();
+    relation.updatedAt = query.value("updated_at").toString().toStdString();
+
+    return relation;
 }
