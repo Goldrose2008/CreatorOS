@@ -3,7 +3,7 @@
 #include <QWidget>
 
 class QPropertyAnimation;
-
+class QString;
 class AccountService;
 class LocalizationService;
 class NavigationController;
@@ -31,6 +31,8 @@ public:
     );
 
 private:
+    void addDebugPlaceholderPage(const QString &route);
+    
     LocalizationService *localization_;
     Sidebar *sidebar_;
     QWidget *settingsSidebarContainer_;

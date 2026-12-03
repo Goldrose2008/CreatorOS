@@ -27,38 +27,6 @@
 #include "../../application/properties/PropertyDefinitionService.h"
 #include "../../application/properties/PropertyValueService.h"
 
-namespace
-{
-    void addPlaceholderPage(NavigationController *navigation, Workspace *workspace, const QString &route, const QString &title)
-    {
-        auto *page = new QWidget(workspace);
-        auto *titleLabel = new QLabel(page);
-        auto *layout = new QVBoxLayout(page);
-
-        layout->setContentsMargins(
-            CreatorMetrics::SpacingXLarge,
-            CreatorMetrics::SpacingXLarge,
-            CreatorMetrics::SpacingXLarge,
-            CreatorMetrics::SpacingXLarge
-        );
-
-        titleLabel->setAlignment(Qt::AlignCenter);
-
-        QPalette palette = titleLabel->palette();
-        palette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-        titleLabel->setPalette(palette);
-
-        QFont titleFont = titleLabel->font();
-        titleFont.setPointSize(24);
-        titleFont.setBold(true);
-        titleLabel->setFont(titleFont);
-        titleLabel->setText(title);
-        layout->addWidget(titleLabel);
-
-        navigation->addPage(CurrentPage{route, page});
-    }
-}
-
 AppShell::AppShell(
     AccountService &accountService,
     ObjectService &objectService,
@@ -101,12 +69,7 @@ AppShell::AppShell(
     layout->addWidget(settingsSidebarContainer_);
     layout->addWidget(workspace_, 1);
 
-    addPlaceholderPage(
-        navigation_,
-        workspace_,
-        QStringLiteral("home"),
-        localization_->text(QStringLiteral("home"))
-    );
+    addDebugPlaceholderPage(QStringLiteral("home"));
 
     auto *objectsPage = new ObjectsPage(objectService, objectTypeService, propertyDefinitionService, propertyValueService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
@@ -117,10 +80,10 @@ AppShell::AppShell(
     auto *platformsPage = new PlatformsPage(platformService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsPage});
 
-    addPlaceholderPage(navigation_, workspace_, QStringLiteral("planning"), localization_->text(QStringLiteral("planning")));
-    addPlaceholderPage(navigation_, workspace_, QStringLiteral("library"), localization_->text(QStringLiteral("library")));
-    addPlaceholderPage(navigation_, workspace_, QStringLiteral("analytics"), localization_->text(QStringLiteral("analytics")));
-  
+    addDebugPlaceholderPage(QStringLiteral("planning"));
+    addDebugPlaceholderPage(QStringLiteral("library"));
+    addDebugPlaceholderPage(QStringLiteral("analytics"));
+
 // Настройки
     auto *settingsPage = new SettingsPage(propertyDefinitionService, *localization_, workspace_);
     auto *objectTypesPage = new ObjectTypesPage(objectTypeService, propertyDefinitionService,*localization_, workspace_);
@@ -204,4 +167,33 @@ AppShell::AppShell(
     );
 
     navigation_->navigateTo(QStringLiteral("home"));
+}
+
+void AppShell::addDebugPlaceholderPage(const QString &route)
+{
+    auto *page = new QWidget(workspace_);
+    auto *messageLabel = new QLabel(page);
+    auto *layout = new QVBoxLayout(page);
+
+    layout->setContentsMargins(
+        CreatorMetrics::SpacingXLarge,
+        CreatorMetrics::SpacingXLarge,
+        CreatorMetrics::SpacingXLarge,
+        CreatorMetrics::SpacingXLarge
+    );
+
+    messageLabel->setAlignment(Qt::AlignCenter);
+
+    QPalette palette = messageLabel->palette();
+    palette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
+    messageLabel->setPalette(palette);
+
+    QFont messageFont = messageLabel->font();
+    messageFont.setPointSize(24);
+    messageFont.setBold(true);
+    messageLabel->setFont(messageFont);
+    messageLabel->setText(localization_->text(QStringLiteral("debug.page_under_development")));
+
+    layout->addWidget(messageLabel);
+    navigation_->addPage(CurrentPage{route, page});
 }

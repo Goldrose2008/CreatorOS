@@ -53,6 +53,8 @@ common.status.in_progress	В работе	In progress
 common.status.ready	Готов	Ready
 common.validation.name_required	Введите название.	Enter a name.
 
+debug.page_under_development	Страница находится в разработке	This page is under development
+
 home	Главная	Home
 
 library	Библиотека	Library

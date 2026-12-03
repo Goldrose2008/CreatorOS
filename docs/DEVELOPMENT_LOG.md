@@ -356,8 +356,8 @@ if (platform.name.empty())
 ##### PropertyValueRepository.cpp - завершён
 ##### EntityDetails.cpp - завершён
 ##### AccountEditorDialog.cpp - завершён
-##### AppShell.cpp - в работе
-##### MenuComposer.cpp
+##### AppShell.cpp - завершён
+##### MenuComposer.cpp - в работе
 ##### MenuComposer.h
 Зачем здесь нужен `namespace MenuComposer`? разве не достаточно, что информация содержится в отдельном файле?
 ##### Colors.h
