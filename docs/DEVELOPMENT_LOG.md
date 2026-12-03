@@ -357,8 +357,8 @@ if (platform.name.empty())
 ##### EntityDetails.cpp - завершён
 ##### AccountEditorDialog.cpp - завершён
 ##### AppShell.cpp - завершён
-##### MenuComposer.cpp и MenuComposer.h - в работе
-##### Colors.h
+##### MenuComposer.cpp и MenuComposer.h - завершён
+##### Colors.h - в работе
 Зачем здесь нужен `namespace CreatorColors`? разве не достаточно, что информация содержится в отдельном файле?
 ##### Icons.cpp и Icons.h
 ##### Metrics.h

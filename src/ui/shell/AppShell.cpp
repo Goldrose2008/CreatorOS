@@ -6,12 +6,14 @@
 #include <QPropertyAnimation>
 #include <QSizePolicy>
 
-#include "MenuComposer.h"
 #include "Sidebar.h"
 #include "Workspace.h"
 
+#include "../components/navigation/MenuItem.h"
+#include "../components/navigation/MenuSection.h"
 #include "../localization/LocalizationService.h"
 #include "../style/Colors.h"
+#include "../style/Icons.h"
 #include "../style/Metrics.h"
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
@@ -62,8 +64,8 @@ AppShell::AppShell(
     settingsSidebarContainer_->hide();
     settingsSidebarAnimation_->setDuration(180);
 
-    MenuComposer::build(sidebar_, localization_);
-    MenuComposer::buildSettings(settingsSidebar_, localization_);
+    buildMainMenu();
+    buildSettingsMenu();
 
     layout->addWidget(sidebar_);
     layout->addWidget(settingsSidebarContainer_);
@@ -167,6 +169,99 @@ AppShell::AppShell(
     );
 
     navigation_->navigateTo(QStringLiteral("home"));
+}
+
+void AppShell::addMenuItem(Sidebar *sidebar, const QString &textId, IconId icon, const QString &route)
+{
+    auto *item = new MenuItem(sidebar);
+    item->setIcon(Icons::get(icon));
+    item->setText(localization_->text(textId));
+    item->setRoute(route);
+    sidebar->addItem(item);
+}
+
+void AppShell::buildMainMenu()
+{
+    auto *workspace = new MenuSection(sidebar_);
+    workspace->setText(localization_->text(QStringLiteral("common.entity.workspace")));
+    sidebar_->addSection(workspace);
+
+    addMenuItem(sidebar_,
+        QStringLiteral("home"),
+        IconId::Home,
+        QStringLiteral("home")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("objects"),
+        IconId::Objects,
+        QStringLiteral("objects")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("accounts"),
+        IconId::Accounts,
+        QStringLiteral("accounts")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("platforms"),
+        IconId::Platforms,
+        QStringLiteral("platforms")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("planning"),
+        IconId::Planning,
+        QStringLiteral("planning")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("library"),
+        IconId::Library,
+        QStringLiteral("library")
+    );
+
+    addMenuItem(sidebar_,
+        QStringLiteral("analytics"),
+        IconId::Analytics,
+        QStringLiteral("analytics")
+    );
+
+    auto *system = new MenuSection(sidebar_);
+    system->setText(localization_->text(QStringLiteral("system")));
+    sidebar_->addSection(system);
+
+    addMenuItem(sidebar_,
+        QStringLiteral("settings"),
+        IconId::Settings,
+        QStringLiteral("settings")
+    );
+}
+
+void AppShell::buildSettingsMenu()
+{
+    auto *settings = new MenuSection(settingsSidebar_);
+    settings->setText(localization_->text(QStringLiteral("settings")));
+    settingsSidebar_->addSection(settings);
+
+    addMenuItem(settingsSidebar_,
+        QStringLiteral("object"),
+        IconId::Objects,
+        QStringLiteral("settings")
+    );
+
+    addMenuItem(settingsSidebar_,
+        QStringLiteral("object_types"),
+        IconId::Settings,
+        QStringLiteral("settings/object-types")
+    );
+
+    addMenuItem(settingsSidebar_,
+        QStringLiteral("settings.back"),
+        IconId::Home,
+        QStringLiteral("home")
+    );
 }
 
 void AppShell::addDebugPlaceholderPage(const QString &route)

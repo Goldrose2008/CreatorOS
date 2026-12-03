@@ -15,6 +15,8 @@ class PropertyValueService;
 class Sidebar;
 class Workspace;
 
+enum class IconId;
+
 class AppShell final : public QWidget
 {
     Q_OBJECT
@@ -31,6 +33,10 @@ public:
     );
 
 private:
+    void buildMainMenu();
+    void buildSettingsMenu();
+    void addMenuItem(Sidebar *sidebar, const QString &textId, IconId icon, const QString &route);
+
     void addDebugPlaceholderPage(const QString &route);
     
     LocalizationService *localization_;

@@ -161,9 +161,7 @@ qt_add_executable(CreatorOS
     src/ui/pages/settings/ObjectTypesPage.cpp
     src/ui/pages/settings/ObjectTypesPage.h
     src/ui/pages/settings/SettingsPage.cpp
-    src/ui/pages/settings/SettingsPage.h
-
-    
+    src/ui/pages/settings/SettingsPage.h  
 
     src/ui/shell/AppShell.cpp
     src/ui/shell/AppShell.h
@@ -171,8 +169,6 @@ qt_add_executable(CreatorOS
     src/ui/shell/Sidebar.h
     src/ui/shell/Workspace.cpp
     src/ui/shell/Workspace.h
-    src/ui/shell/MenuComposer.cpp
-    src/ui/shell/MenuComposer.h
 
     src/ui/style/CreatorStyle.cpp
     src/ui/style/CreatorStyle.h
