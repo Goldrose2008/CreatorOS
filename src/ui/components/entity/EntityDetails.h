@@ -38,6 +38,8 @@ public:
     QVBoxLayout *contentLayout() const;
 
 private:
+    static void replaceWidget(QVBoxLayout *layout, QWidget *&currentWidget, QWidget *newWidget, QWidget *owner);
+
     QWidget *contentWidget_;
 
     QVBoxLayout *layout_;

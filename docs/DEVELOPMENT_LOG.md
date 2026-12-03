@@ -354,8 +354,8 @@ if (platform.name.empty())
 ##### ObjectTypeRepository.cpp - завершён
 ##### PlatformRepository.cpp - завершён
 ##### PropertyValueRepository.cpp - завершён
-##### EntityDetails.cpp - в работе
-##### AccountEditorDialog.cpp
+##### EntityDetails.cpp - завершён
+##### AccountEditorDialog.cpp - в работе
 ##### AppShell.cpp
 ##### MenuComposer.cpp
 ##### MenuComposer.h

@@ -7,29 +7,6 @@
 
 #include "../../style/Metrics.h"
 
-namespace
-{
-    void replaceWidget(QVBoxLayout *layout, QWidget *&currentWidget, QWidget *newWidget, QWidget *owner)
-    {
-        if (currentWidget == newWidget)
-            return;
-
-        if (currentWidget != nullptr)
-        {
-            layout->removeWidget(currentWidget);
-            currentWidget->deleteLater();
-            currentWidget = nullptr;
-        }
-
-        if (newWidget == nullptr)
-            return;
-
-        newWidget->setParent(owner);
-        layout->addWidget(newWidget);
-        currentWidget = newWidget;
-    }
-}
-
 EntityDetails::EntityDetails(QWidget *parent)
     : QScrollArea(parent),
       contentWidget_(new QWidget(this)),
@@ -155,4 +132,24 @@ void EntityDetails::addContentWidget(QWidget *widget)
 QVBoxLayout *EntityDetails::contentLayout() const
 {
     return contentLayout_;
+}
+
+void EntityDetails::replaceWidget(QVBoxLayout *layout, QWidget *&currentWidget, QWidget *newWidget, QWidget *owner)
+{
+    if (currentWidget == newWidget)
+        return;
+
+    if (currentWidget != nullptr)
+    {
+        layout->removeWidget(currentWidget);
+        currentWidget->deleteLater();
+        currentWidget = nullptr;
+    }
+
+    if (newWidget == nullptr)
+        return;
+
+    newWidget->setParent(owner);
+    layout->addWidget(newWidget);
+    currentWidget = newWidget;
 }
