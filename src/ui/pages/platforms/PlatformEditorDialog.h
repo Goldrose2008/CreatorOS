@@ -1,7 +1,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <optional>
+#include <string>
 
 #include "../../components/forms/EditorDialog.h"
 #include "../../../domain/models/Platform.h"

@@ -88,16 +88,29 @@ object_types.validation.name_exists	Тип объекта с таким назв
 planning	Планирование	Planning
 
 platform.create.title	Новая платформа	New platform
-platform.delete.error	Не удалось удалить платформу. Возможно, к ней привязаны аккаунты.	Could not delete the platform. It may have linked accounts.
-platform.delete.has_accounts	Эту платформу нельзя удалить, пока к ней привязаны аккаунты. Сначала измените или удалите связанные аккаунты.	This platform cannot be deleted while accounts are linked to it. Change or delete the linked accounts first.
+platform.delete.error	Не удалось удалить платформу. Попробуйте ещё раз.	Could not delete the platform. Please try again.
 platform.field.name.placeholder	Например, YouTube	For example, YouTube
-platform.field.url	Сайт платформы	Platform website
-platform.field.url.placeholder	https://example.com	https://example.com
+platform.field.external_id	Внешний ID	External ID
+platform.field.external_id.placeholder	Идентификатор аккаунта или канала	Account or channel identifier
+platform.field.profile_url	Ссылка на профиль	Profile URL
+platform.field.profile_url.placeholder	https://example.com/profile	https://example.com/profile
+platform.field.service	Сервис	Service
+platform.field.service_name	Название сервиса	Service name
+platform.field.service_name.placeholder	Например, YouTube	For example, YouTube
+platform.field.service_website	Сайт сервиса	Service website
+platform.field.service_website.placeholder	https://example.com	https://example.com
+platform.field.username	Имя пользователя	Username
+platform.field.username.placeholder	Например, @creator	For example, @creator
 platform.save.error	Не удалось сохранить платформу. Проверьте введённые данные и попробуйте ещё раз.	Could not save the platform. Check the data and try again.
+platform.service.add_new	Добавить новый сервис	Add a new service
+platform.service.edit	Изменить сервис	Edit service
+platform.service.edit.title	Редактирование сервиса	Edit service
+platform.service.load.error	Не удалось загрузить данные сервиса. Попробуйте ещё раз.	Could not load service data. Please try again.
+platform.service.save.error	Не удалось сохранить сервис. Проверьте введённые данные и попробуйте ещё раз.	Could not save the service. Check the entered data and try again.
 platforms	Платформы	Platforms
 platforms.create	Добавить платформу	Add platform
-platforms.description	Платформы, с которыми связаны аккаунты CreatorOS.	Platforms associated with CreatorOS accounts.
-platforms.empty.description	Пока не добавлено ни одной платформы. Создай платформу, чтобы затем привязать к ней аккаунты.	No platforms have been added yet. Create a platform to link accounts to it.
+platforms.description	Подключённые аккаунты и каналы на внешних сервисах.	Connected accounts and channels on external services.
+platforms.empty.description	Пока нет подключённых аккаунтов или каналов. Добавьте первую запись Platform.	There are no connected accounts or channels yet. Add your first Platform.
 
 property.create	Добавить свойство	Add property
 property.create.title	Новое свойство	New property
