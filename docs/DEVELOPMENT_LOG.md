@@ -376,7 +376,7 @@ if (platform.name.empty())
 
 Согласно TECHNICAL_SPEC.md, строки 1528–1546, во время разработки используется единый файл начальной схемы, а при изменении схемы локальная база пересоздаётся вручную. Отдельную систему последовательных миграций сейчас не вводим.
 
-#### 5.2. Переработать доменную модель Platform - в работе
+#### 5.2. Переработать доменную модель Platform - завершён
 Файл: src/domain/models/Platform.h.
 
 Удалить websiteUrl как собственное поле Platform. Вместо него добавить serviceId и данные конкретного аккаунта.
@@ -385,7 +385,7 @@ if (platform.name.empty())
 
 После добавления нового .h обновить docs/PROGRAM_STRUCTURE.md.
 
-#### 5.3. Реализовать работу со справочником и Platform в Application - не начат
+#### 5.3. Реализовать работу со справочником и Platform в Application - в работе
 Файлы:
 - src/application/platforms/PlatformService.h;
 - src/application/platforms/PlatformService.cpp;
