@@ -56,7 +56,7 @@ Platform PlatformService::createPlatform(const Platform &sourcePlatform, const s
 
     if (newService.has_value())
     {
-        if (sourcePlatform.serviceId > 0)
+        if (sourcePlatform.serviceId != 0)
             throw std::invalid_argument("A new service cannot be combined with an existing service ID.");
 
         PlatformServiceInfo service;
