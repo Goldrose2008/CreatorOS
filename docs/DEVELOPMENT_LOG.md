@@ -385,7 +385,7 @@ if (platform.name.empty())
 
 После добавления нового .h обновить docs/PROGRAM_STRUCTURE.md.
 
-#### 5.3. Реализовать работу со справочником и Platform в Application - в работе
+#### 5.3. Реализовать работу со справочником и Platform в Application - завершён
 Файлы:
 - src/application/platforms/PlatformService.h;
 - src/application/platforms/PlatformService.cpp;
@@ -405,7 +405,7 @@ if (platform.name.empty())
 - завершающий / у корневого адреса не влияет на совпадение.
 Важное правило: создание нового сервиса и создание связанной Platform должны выполняться атомарно — в одной транзакции. Если создание Platform завершилось ошибкой, новая запись сервиса также не должна оставаться в базе.
 
-#### 5.4. Переработать PlatformRepository - не начат
+#### 5.4. Переработать PlatformRepository - в работе
 Файлы:
 - src/infrastructure/database/PlatformRepository.h;
 - src/infrastructure/database/PlatformRepository.cpp.
