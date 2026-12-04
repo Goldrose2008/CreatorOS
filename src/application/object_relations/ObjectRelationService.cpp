@@ -118,42 +118,54 @@ bool ObjectRelationService::wouldCreateCycle(std::int64_t parentObjectId, std::i
     return false;
 }
 
-ObjectRelation ObjectRelationService::createRelation(std::int64_t parentObjectId, std::int64_t childObjectId, ObjectRelationRole role)
+void ObjectRelationService::setObjectRelationFields(ObjectRelation &relation, const ObjectRelation &source) const
 {
-    if (parentObjectId <= 0 || childObjectId <= 0)
+    if (source.parentObjectId <= 0 || source.childObjectId <= 0)
         throw std::invalid_argument("Invalid object ID.");
 
-    if (parentObjectId == childObjectId)
+    if (source.parentObjectId == source.childObjectId)
         throw std::invalid_argument("An object cannot be related to itself.");
 
-    if (!areObjectsActive(parentObjectId, childObjectId))
+    if (!areObjectsActive(source.parentObjectId, source.childObjectId))
         throw std::invalid_argument("Both objects must exist and be active.");
 
-    if (!isRoleValid(role))
+    if (!isRoleValid(source.role))
         throw std::invalid_argument("Invalid object relation role.");
 
-    const auto existingRelations = repository_.findByParentObjectId(parentObjectId);
+    const auto existingRelations = repository_.findByParentObjectId(source.parentObjectId);
 
     const auto duplicate = std::find_if(
         existingRelations.begin(),
         existingRelations.end(),
-        [childObjectId](const ObjectRelation &relation)
+        [&relation, &source](const ObjectRelation &existingRelation)
         {
-            return relation.childObjectId == childObjectId;
+            return existingRelation.childObjectId == source.childObjectId && existingRelation.id != relation.id;
         }
     );
 
     if (duplicate != existingRelations.end())
         throw std::invalid_argument("The relation already exists.");
 
-    if (wouldCreateCycle(parentObjectId, childObjectId))
+    if (wouldCreateCycle(source.parentObjectId, source.childObjectId))
         throw std::invalid_argument("The relation would create a cycle.");
+
+    relation.parentObjectId = source.parentObjectId;
+    relation.childObjectId = source.childObjectId;
+    relation.role = source.role;
+}
+
+ObjectRelation ObjectRelationService::createRelation(std::int64_t parentObjectId, std::int64_t childObjectId, ObjectRelationRole role)
+{
+    ObjectRelation source;
+
+    source.parentObjectId = parentObjectId;
+    source.childObjectId = childObjectId;
+    source.role = role;
 
     ObjectRelation relation;
 
-    relation.parentObjectId = parentObjectId;
-    relation.childObjectId = childObjectId;
-    relation.role = role;
+    setObjectRelationFields(relation, source);
+
     relation.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
     relation.createdAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
     relation.updatedAt = relation.createdAt;
@@ -172,8 +184,10 @@ bool ObjectRelationService::updateRelationRole(std::int64_t id, ObjectRelationRo
         return false;
 
     ObjectRelation relation = existingRelation.value();
+    ObjectRelation source = relation;
 
-    relation.role = role;
+    source.role = role;
+    setObjectRelationFields(relation, source);
     relation.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
 
     return repository_.update(relation);

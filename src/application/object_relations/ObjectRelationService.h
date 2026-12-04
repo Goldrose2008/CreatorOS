@@ -26,7 +26,8 @@ private:
     bool areObjectsActive(std::int64_t parentObjectId, std::int64_t childObjectId) const;
     bool wouldCreateCycle(std::int64_t parentObjectId, std::int64_t childObjectId) const;
     bool isRoleValid(ObjectRelationRole role) const;
-
+    void setObjectRelationFields(ObjectRelation &relation, const ObjectRelation &source) const;
+    
     IObjectRelationRepository &repository_;
     IObjectRepository &objectRepository_;
 };

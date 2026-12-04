@@ -15,7 +15,7 @@ class PropertyValueService;
 class ObjectService
 {
 public:
-    ObjectService(IObjectRepository &repository, IObjectTypeRepository &objectTypeRepositor, PropertyValueService &propertyValueService);
+    ObjectService(IObjectRepository &repository, IObjectTypeRepository &objectTypeRepository, PropertyValueService &propertyValueService);
 
     std::vector<Object> getAllActiveObjects() const;
     std::optional<Object> getObjectByID(std::int64_t id) const;
