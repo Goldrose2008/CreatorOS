@@ -405,7 +405,7 @@ if (platform.name.empty())
 - завершающий / у корневого адреса не влияет на совпадение.
 Важное правило: создание нового сервиса и создание связанной Platform должны выполняться атомарно — в одной транзакции. Если создание Platform завершилось ошибкой, новая запись сервиса также не должна оставаться в базе.
 
-#### 5.4. Переработать PlatformRepository - в работе
+#### 5.4. Переработать PlatformRepository - завершён
 Файлы:
 - src/infrastructure/database/PlatformRepository.h;
 - src/infrastructure/database/PlatformRepository.cpp.
@@ -422,7 +422,7 @@ if (platform.name.empty())
 
 При изменении сайта сервиса пересчитывать normalized_website_url. Конфликт с другим сервисом должен приводить к понятной ошибке, а не к появлению дубликата.
 
-#### 5.5. Переработать интерфейс Platform - не начат
+#### 5.5. Переработать интерфейс Platform - в работе
 Файлы:
 - src/ui/pages/platforms/PlatformEditorDialog.h/.cpp;
 - src/ui/pages/platforms/PlatformsPage.h/.cpp.

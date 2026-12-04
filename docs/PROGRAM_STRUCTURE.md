@@ -82,7 +82,7 @@ Service реализует прикладные сценарии работы с
    - update();
    - remove().
 6. Методы возвращают доменные модели, стандартные контейнеры и простые типы. Интерфейс не должен раскрывать детали SQLite или Qt SQL.
-7. Дополнительные методы допускаются, если они представляют необходимую операцию с данными. Например, hasAccounts() у IPlatformRepository. Не нужно искусственно ограничивать интерфейс только CRUD-операциями.
+7. Дополнительные методы допускаются, если они представляют необходимую операцию с данными. Не нужно искусственно ограничивать интерфейс только CRUD-операциями.
 8. Интерфейс не реализует бизнес-логику. Проверки прикладных инвариантов и сценарии остаются в Service.
 9. Конкретная реализация (AccountRepository, PlatformRepository и т. д.) находится в Infrastructure, наследуется от соответствующего интерфейса и реализует методы с override.
 
@@ -115,7 +115,7 @@ Service реализует прикладные сценарии работы с
 
 
 | `src/infrastructure/database/AccountRepository.h + AccountRepository.cpp` | SQL-операции с таблицей `accounts`: список, получение по ID, создание, изменение и удаление. |
-| `src/infrastructure/database/PlatformRepository.h + PlatformRepository.cpp` | SQL-операции с таблицей `platforms`: список, получение по ID, CRUD и проверка связанных Accounts. |
+| `src/infrastructure/database/PlatformRepository.h + PlatformRepository.cpp` | SQL-операции с таблицей `platforms`: список, получение по ID, CRUD. |
 
 ## 2.6 `src/ui`
 UI-компоненты, страницы, навигация, shell и визуальные стили на Qt Widgets.
