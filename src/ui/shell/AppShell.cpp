@@ -17,6 +17,7 @@
 #include "../pages/accounts/AccountsPage.h"
 #include "../pages/objects/ObjectsPage.h"
 #include "../pages/platforms/PlatformsPage.h"
+#include "../pages/settings/PlatformSettingsPage.h"
 #include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
 #include "../style/StyleResources.h"
@@ -87,9 +88,12 @@ AppShell::AppShell(
 // Настройки
     auto *settingsPage = new SettingsPage(propertyDefinitionService, *localization_, workspace_);
     auto *objectTypesPage = new ObjectTypesPage(objectTypeService, propertyDefinitionService,*localization_, workspace_);
+    auto *platformSettingsPage = new PlatformSettingsPage(platformService, *localization_, workspace_);
+
     navigation_->addPage(CurrentPage{QStringLiteral("settings"), settingsPage});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesPage});
-
+    navigation_->addPage(CurrentPage{QStringLiteral("settings/platform"), platformSettingsPage});
+    
     connect(
         sidebar_,
         &Sidebar::routeTriggered,
@@ -163,6 +167,17 @@ AppShell::AppShell(
         {
             if (route == QStringLiteral("settings/object-types"))
                 objectTypesPage->reload();
+        }
+    );
+
+    connect(
+        navigation_,
+        &NavigationController::currentPageChanged,
+        this,
+        [platformSettingsPage](const QString &route)
+        {
+            if (route == QStringLiteral("settings/platform"))
+                platformSettingsPage->reload();
         }
     );
 
@@ -253,6 +268,12 @@ void AppShell::buildSettingsMenu()
         QStringLiteral("object_types"),
         Icons::IconId::Settings,
         QStringLiteral("settings/object-types")
+    );
+
+    addMenuItem(settingsSidebar_,
+        QStringLiteral("platforms"),
+        Icons::IconId::Platforms,
+        QStringLiteral("settings/platform")
     );
 
     addMenuItem(settingsSidebar_,

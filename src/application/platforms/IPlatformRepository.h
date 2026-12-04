@@ -21,5 +21,6 @@ public:
     virtual bool update(const Platform &platform) = 0;
     virtual bool updateService(const PlatformServiceInfo &service) = 0;
     virtual bool remove(std::int64_t id) = 0;
+    virtual bool removeService(std::int64_t id) = 0;
 
 };

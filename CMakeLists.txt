@@ -63,15 +63,14 @@ qt_add_executable(CreatorOS
     src/domain/models/Object.h
     src/domain/models/ObjectRelation.cpp
     src/domain/models/ObjectRelation.h
+    src/domain/models/Platform.h
+    src/domain/models/PlatformServiceInfo.h
     src/domain/models/PropertyDefinition.cpp
     src/domain/models/PropertyDefinition.h
     src/domain/models/PropertyEntityReferenceSettings.h
     src/domain/models/PropertyOption.h
     src/domain/models/PropertyTextSettings.h
     src/domain/models/PropertyValue.h
-
-    src/domain/models/Account.h
-    src/domain/models/Platform.h
 
     src/infrastructure/database/AccountRepository.cpp
     src/infrastructure/database/AccountRepository.h
@@ -160,6 +159,8 @@ qt_add_executable(CreatorOS
     src/ui/pages/settings/PropertyDefinitionEditorDialog.h
     src/ui/pages/settings/ObjectTypesPage.cpp
     src/ui/pages/settings/ObjectTypesPage.h
+    src/ui/pages/settings/PlatformSettingsPage.cpp
+    src/ui/pages/settings/PlatformSettingsPage.h
     src/ui/pages/settings/SettingsPage.cpp
     src/ui/pages/settings/SettingsPage.h  
 

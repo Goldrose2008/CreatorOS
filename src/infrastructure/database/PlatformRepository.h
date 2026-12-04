@@ -21,6 +21,7 @@ public:
     bool update(const Platform &platform) override;
     bool updateService(const PlatformServiceInfo &service) override;
     bool remove(std::int64_t id) override;
+    bool removeService(std::int64_t id) override;
 
 private:
     static Platform readPlatform(const QSqlQuery &query);

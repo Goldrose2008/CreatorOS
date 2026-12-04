@@ -101,6 +101,14 @@ bool PlatformService::deletePlatform(std::int64_t id) const
     return repository_.remove(id);
 }
 
+bool PlatformService::deletePlatformService(std::int64_t id) const
+{
+    if (id <= 0)
+        return false;
+
+    return repository_.removeService(id);
+}
+
 void PlatformService::setPlatformFields(Platform &platform, const Platform &source) const
 {
     if (!isPlatformNameValid(source.name))

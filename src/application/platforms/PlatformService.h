@@ -26,6 +26,7 @@ public:
     bool updatePlatform(const Platform &sourcePlatform);
     bool updatePlatformService(const PlatformServiceInfo &sourceService);
     bool deletePlatform(std::int64_t id) const;
+    bool deletePlatformService(std::int64_t id) const;
 
 private:
     void setPlatformFields(Platform &platform, const Platform &source) const;

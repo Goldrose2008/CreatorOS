@@ -266,6 +266,28 @@ bool PlatformRepository::remove(std::int64_t id)
     return query.numRowsAffected() > 0;
 }
 
+bool PlatformRepository::removeService(std::int64_t id)
+{
+    if (id <= 0)
+        return false;
+
+    QSqlQuery query(database_);
+
+    query.prepare(QStringLiteral(
+        "DELETE FROM platform_services WHERE id = :id "
+        "AND NOT EXISTS ("
+        "    SELECT 1 FROM platforms "
+        "    WHERE platforms.service_id = platform_services.id)"
+    ));
+
+    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
+
+    if (!query.exec())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
+    return query.numRowsAffected() > 0;
+}
+
 Platform PlatformRepository::readPlatform(const QSqlQuery &query)
 {
     Platform platform;

@@ -107,6 +107,13 @@ platform.service.edit	Изменить сервис	Edit service
 platform.service.edit.title	Редактирование сервиса	Edit service
 platform.service.load.error	Не удалось загрузить данные сервиса. Попробуйте ещё раз.	Could not load service data. Please try again.
 platform.service.save.error	Не удалось сохранить сервис. Проверьте введённые данные и попробуйте ещё раз.	Could not save the service. Check the entered data and try again.
+platform.services	Сервисы платформ	Platform services
+platform.services.description	Справочник внешних сервисов, к которым подключены ваши аккаунты и каналы.	Directory of external services connected to your accounts and channels.
+platform.services.empty.title	Список сервисов пуст	No services yet
+platform.services.empty.description	Сервисы появятся здесь после добавления первой платформы.	Services will appear here after you add your first platform.
+platform.service.delete.title	Удаление сервиса	Delete service
+platform.service.delete.description	Сервис будет удалён из справочника, если он не используется ни одной платформой. Это действие нельзя отменить.	The service will be deleted from the directory only if no platform uses it. This action cannot be undone.
+platform.service.delete.error	Не удалось удалить сервис. Возможно, он используется одной или несколькими платформами.	Could not delete the service. It may be used by one or more platforms.
 platforms	Платформы	Platforms
 platforms.create	Добавить платформу	Add platform
 platforms.description	Подключённые аккаунты и каналы на внешних сервисах.	Connected accounts and channels on external services.
