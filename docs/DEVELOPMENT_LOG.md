@@ -438,7 +438,7 @@ if (platform.name.empty())
 
 На странице Platform карточка должна показывать название конкретной Platform и сведения о сервисе и аккаунте.
 
-#### 5.6. Реализовать управление справочником сервисов в настройках - в работе
+#### 5.6. Реализовать управление справочником сервисов в настройках - завершён
 Добавить в раздел «Настройки» страницу управления Платформами, в которой пока будет только возможность управления сервисами.
 
 Она должна обеспечивать:
@@ -451,38 +451,8 @@ if (platform.name.empty())
 
 Для этой страницы потребуется подключение в AppShell, новый маршрут и пункт меню настроек.
 
-#### 5.7. Подключить Platform непосредственно к ObjectType и Object - не начат
-Это необходимо учитывать, поскольку TECHNICAL_SPEC.md уже предусматривает прямые связи ObjectType и Object с Platform (строки 467 и 1034).
-
-Сейчас соответствующих полей нет ни в ObjectType, ни в Object, а ObjectEditorDialog не позволяет выбирать Platform.
-
-Предлагаю реализовать связи через две таблицы:
-- object_type_platforms — список Platform, заданный для ObjectType по умолчанию;
-- object_platforms — фактический список Platform конкретного Object.
-Это связи «многие ко многим»: один ObjectType или Object может быть связан с несколькими Platform, и одна Platform может использоваться множеством ObjectType и Object.
-
-При создании Object начальный список Platform копируется из его ObjectType. В дальнейшем список конкретного Object редактируется независимо.
-
-В этот подэтап войдут:
-- изменения моделей ObjectType и Object;
-- изменения соответствующих Repository и Service;
-- сохранение связей в транзакциях;
-- выбор Platform в редакторе ObjectType;
-- выбор Platform в редакторе Object.
-Publication здесь не реализуем. Спецификация уже предусматривает непосредственную связь Publication с Platform через platform_id, но сама сущность Publication относится к отдельной реализации.
-
-#### 5.8. Полностью удалить Account и проверить проект - не начат
-Удалить старые компоненты:
-- src/domain/models/Account.h;
-- src/application/accounts/AccountService.h/.cpp;
-- src/application/accounts/IAccountRepository.h;
-- src/infrastructure/database/AccountRepository.h/.cpp;
-- src/ui/pages/accounts/AccountEditorDialog.h/.cpp;
-- src/ui/pages/accounts/AccountsPage.h/.cpp.
-Удалить все зависимости от Account в:
-- src/app/MainWindow.h/.cpp;
-- src/ui/shell/AppShell.h/.cpp;
-- CMakeLists.txt.
+#### 5.7. Полностью удалить Account и проверить проект - в работе
+Удалить старые компоненты и все зависимости от Account.
 Удалить старый пункт «Аккаунты» из навигации и ненужные строки локализации.
 
 Обновить docs/PROGRAM_STRUCTURE.md: удалить описания Account и добавить новые файлы справочника и связей.
