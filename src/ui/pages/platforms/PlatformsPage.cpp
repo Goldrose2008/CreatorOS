@@ -1,6 +1,7 @@
 #include "PlatformsPage.h"
 
 #include <exception>
+#include <stdexcept>
 
 #include <QDialog>
 #include <QLabel>
@@ -44,9 +45,8 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
         [this]()
         {
             PlatformEditorDialog dialog(platformService_, localization_, this);
-
-            if (dialog.exec() == QDialog::Accepted)
-                reload();
+            dialog.exec();
+            reload();
         }
     );
 
@@ -120,9 +120,8 @@ void PlatformsPage::reload()
                     [this, platform]()
                     {
                         PlatformEditorDialog dialog(platformService_, localization_, this, platform);
-
-                        if (dialog.exec() == QDialog::Accepted)
-                            reload();
+                        dialog.exec();
+                        reload();
                     }
                 );
 
