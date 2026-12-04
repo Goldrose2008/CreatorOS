@@ -30,8 +30,8 @@ PlatformSettingsPage::PlatformSettingsPage(PlatformService &platformService, Loc
     layout->setSpacing(CreatorMetrics::SpacingXLarge);
 
     auto *header = new PageHeader(this);
-    header->setTitle(localization_.text(QStringLiteral("platform.services")));
-    header->setDescription(localization_.text(QStringLiteral("platform.services.description")));
+    header->setTitle(localization_.text(QStringLiteral("platform.settings")));
+    header->setDescription(localization_.text(QStringLiteral("platform.settings.description")));
     servicesList_->setEmptyState(localization_.text(QStringLiteral("platform.services.empty.title")), localization_.text(QStringLiteral("platform.services.empty.description")));
     servicesList_->setErrorState(
         localization_.text(QStringLiteral("common.state.error.title")),

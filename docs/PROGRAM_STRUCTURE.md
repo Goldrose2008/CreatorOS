@@ -195,10 +195,9 @@ UI-компоненты, страницы, навигация, shell и визу
 `objects/ObjectEditorDialog` - Общая форма создания и редактирования Object.
 
 `settings/ObjectTypeEditorDialog` - Общая форма создания и редактирования ObjectType.
-`settings/PropertyDefinitionEditorDialog` — Общая форма создания и редактирования определения пользовательского свойства, включая настройки типа значения, значение по умолчанию и допустимые варианты.
 `settings/ObjectTypesPage` - Страница списка ObjectType: отображение названий и описаний, создание, редактирование и удаление типов объектов.
 `settings/PlatformSettingsPage` - Страница настроек Платформ: управление сервисами и другие настройки Платформ.
-`settings/PropertyDefinitionEditorDialog` - 
+`settings/PropertyDefinitionEditorDialog` - Общая форма создания и редактирования определения пользовательского свойства, включая настройки типа значения, значение по умолчанию и допустимые варианты.
 `settings/SettingsPage` - Страница настроек приложения.
 
 
