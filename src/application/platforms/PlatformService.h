@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../../domain/models/Platform.h"
+#include "../../domain/models/PlatformServiceInfo.h"
 
 class IPlatformRepository;
 
@@ -16,16 +17,22 @@ public:
 
     std::vector<Platform> getAllPlatforms() const;
     std::optional<Platform> getPlatformByID(std::int64_t id) const;
+    std::vector<PlatformServiceInfo> getAllPlatformServices() const;
+    std::optional<PlatformServiceInfo> getPlatformServiceByID(std::int64_t id) const;
 
     bool hasAccounts(std::int64_t id) const;
     bool isPlatformNameValid(const std::string &name) const;
     
-    Platform createPlatform(const Platform &sourcePlatform);
+    Platform createPlatform(const Platform &sourcePlatform, const std::optional<PlatformServiceInfo> &newService = std::nullopt);
     bool updatePlatform(const Platform &sourcePlatform);
     bool deletePlatform(std::int64_t id) const;
+    bool updatePlatformService(const PlatformServiceInfo &sourceService);
 
 private:
     void setPlatformFields(Platform &platform, const Platform &source) const;
+    void setPlatformServiceFields(PlatformServiceInfo &service, const PlatformServiceInfo &source) const;
+
+    static std::string normalizeWebsiteUrl(const std::string &websiteUrl);
 
     IPlatformRepository &repository_;
 };
