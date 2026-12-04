@@ -31,10 +31,14 @@ protected:
 private:
     void updateServiceFieldsVisibility();
     void editSelectedService();
+    void loadServices(std::optional<std::int64_t> selectedServiceId = std::nullopt);
+    std::optional<std::int64_t> selectedServiceId() const;
+    std::optional<std::string> optionalFieldValue(const QLineEdit *edit) const;
 
     PlatformService &platformService_;
     LocalizationService &localization_;
     std::int64_t platformId_ = 0;
+    std::int64_t serviceId_ = 0;
 
     QLineEdit *nameEdit_;
 
