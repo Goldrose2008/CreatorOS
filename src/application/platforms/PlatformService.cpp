@@ -203,8 +203,10 @@ std::string PlatformService::normalizeWebsiteUrl(const std::string &websiteUrl)
 
     result.replace(hostStart, hostEnd - hostStart, host);
 
-    if (!result.empty() && result.back() == '/')
-        result.pop_back();
+    const std::size_t pathStart = result.find_first_of("/?#");
+
+    if (pathStart != std::string::npos)
+        result.erase(pathStart);
 
     return result;
 }
