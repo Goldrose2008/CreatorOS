@@ -20,13 +20,12 @@ public:
     std::vector<PlatformServiceInfo> getAllPlatformServices() const;
     std::optional<PlatformServiceInfo> getPlatformServiceByID(std::int64_t id) const;
 
-    bool hasAccounts(std::int64_t id) const;
     bool isPlatformNameValid(const std::string &name) const;
     
     Platform createPlatform(const Platform &sourcePlatform, const std::optional<PlatformServiceInfo> &newService = std::nullopt);
     bool updatePlatform(const Platform &sourcePlatform);
-    bool deletePlatform(std::int64_t id) const;
     bool updatePlatformService(const PlatformServiceInfo &sourceService);
+    bool deletePlatform(std::int64_t id) const;
 
 private:
     void setPlatformFields(Platform &platform, const Platform &source) const;

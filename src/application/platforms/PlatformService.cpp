@@ -34,14 +34,6 @@ std::optional<PlatformServiceInfo> PlatformService::getPlatformServiceByID(std::
     return repository_.findServiceById(id);
 }
 
-bool PlatformService::hasAccounts(std::int64_t id) const
-{
-    if (id <= 0)
-        return false;
-
-    return repository_.hasAccounts(id);
-}
-
 bool PlatformService::isPlatformNameValid(const std::string &name) const
 {
     return !StringUtils::isBlank(name);
@@ -88,14 +80,6 @@ bool PlatformService::updatePlatform(const Platform &sourcePlatform)
     return repository_.update(platform);
 }
 
-bool PlatformService::deletePlatform(std::int64_t id) const
-{
-    if (id <= 0 || repository_.hasAccounts(id))
-        return false;
-
-    return repository_.remove(id);
-}
-
 bool PlatformService::updatePlatformService(const PlatformServiceInfo &sourceService)
 {
     const auto existingService = repository_.findServiceById(sourceService.id);
@@ -107,6 +91,14 @@ bool PlatformService::updatePlatformService(const PlatformServiceInfo &sourceSer
     setPlatformServiceFields(service, sourceService);
 
     return repository_.updateService(service);
+}
+
+bool PlatformService::deletePlatform(std::int64_t id) const
+{
+    if (id <= 0)
+        return false;
+        
+    return repository_.remove(id);
 }
 
 void PlatformService::setPlatformFields(Platform &platform, const Platform &source) const
