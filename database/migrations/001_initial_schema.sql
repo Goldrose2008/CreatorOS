@@ -182,3 +182,32 @@ CREATE TABLE property_values (
 
 CREATE INDEX ix_property_values_property_id
     ON property_values(property_id);
+
+CREATE TABLE platform_services (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    website_url TEXT NOT NULL,
+    normalized_website_url TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX ux_platform_services_normalized_website_url
+    ON platform_services(normalized_website_url);
+
+CREATE TABLE platforms (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    service_id INTEGER NOT NULL,
+    username TEXT,
+    profile_url TEXT,
+    external_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+
+    FOREIGN KEY (service_id)
+        REFERENCES platform_services(id)
+);
+
+CREATE INDEX ix_platforms_service_id
+    ON platforms(service_id);    
