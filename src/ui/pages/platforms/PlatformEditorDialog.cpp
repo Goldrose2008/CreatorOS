@@ -45,7 +45,7 @@ PlatformEditorDialog::PlatformEditorDialog(
       externalIdEdit_(new QLineEdit(this)),
       editServiceButton_(new QPushButton(localization_.text(QStringLiteral("platform.service.edit")), this))
 {
-    resize(520, 300);
+    resize(560, 520);
 
     nameEdit_->setPlaceholderText(localization_.text(QStringLiteral("platform.field.name.placeholder")));
     serviceNameEdit_->setPlaceholderText(localization_.text(QStringLiteral("platform.field.service_name.placeholder")));

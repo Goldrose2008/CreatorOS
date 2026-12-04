@@ -45,8 +45,9 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
         [this]()
         {
             PlatformEditorDialog dialog(platformService_, localization_, this);
-            dialog.exec();
-            reload();
+            
+            if (dialog.exec() == QDialog::Accepted)
+                reload();
         }
     );
 
@@ -120,8 +121,9 @@ void PlatformsPage::reload()
                     [this, platform]()
                     {
                         PlatformEditorDialog dialog(platformService_, localization_, this, platform);
-                        dialog.exec();
-                        reload();
+                        
+                        if (dialog.exec() == QDialog::Accepted)
+                            reload();
                     }
                 );
 
