@@ -8,7 +8,10 @@
 
 class LocalizationService;
 class PlatformService;
+class QComboBox;
 class QLineEdit;
+class QPushButton;
+class QWidget;
 
 class PlatformEditorDialog final : public EditorDialog
 {
@@ -26,10 +29,23 @@ protected:
     bool applyChanges() override;
 
 private:
+    void updateServiceFieldsVisibility();
+    void editSelectedService();
+
     PlatformService &platformService_;
     LocalizationService &localization_;
     std::int64_t platformId_ = 0;
 
     QLineEdit *nameEdit_;
-    QLineEdit *websiteUrlEdit_;
+
+    QComboBox *serviceCombo_;
+    QWidget *newServiceContainer_;
+    QLineEdit *serviceNameEdit_;
+    QLineEdit *serviceWebsiteUrlEdit_;
+
+    QLineEdit *usernameEdit_;
+    QLineEdit *profileUrlEdit_;
+    QLineEdit *externalIdEdit_;
+
+    QPushButton *editServiceButton_;
 };

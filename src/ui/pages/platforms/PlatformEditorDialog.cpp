@@ -1,14 +1,23 @@
 
 #include "PlatformEditorDialog.h"
 
+#include <exception>
+
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPushButton>
+#include <QVariant>
 #include <QVBoxLayout>
-#include <exception>
 
 #include "../../components/forms/FormField.h"
 #include "../../localization/LocalizationService.h"
 #include "../../../application/platforms/PlatformService.h"
+#include "../../../domain/models/PlatformServiceInfo.h"
 
 PlatformEditorDialog::PlatformEditorDialog(
     PlatformService &platformService,
@@ -26,21 +35,18 @@ PlatformEditorDialog::PlatformEditorDialog(
       platformService_(platformService),
       localization_(localization),
       platformId_(platform.has_value() ? platform->id : 0),
-      nameEdit_(new QLineEdit(this)),
-      websiteUrlEdit_(new QLineEdit(this))
+      nameEdit_(new QLineEdit(this))
 {
     resize(520, 300);
 
     nameEdit_->setPlaceholderText(localization_.text(QStringLiteral("platform.field.name.placeholder")));
-    websiteUrlEdit_->setPlaceholderText(localization_.text(QStringLiteral("platform.field.url.placeholder")));
-
+    
     auto *nameField = new FormField(this);
     nameField->setLabel(localization_.text(QStringLiteral("common.label.name")));
     nameField->setField(nameEdit_);
 
     auto *urlField = new FormField(this);
     urlField->setLabel(localization_.text(QStringLiteral("platform.field.url")));
-    urlField->setField(websiteUrlEdit_);
 
     contentLayout()->addWidget(nameField);
     contentLayout()->addWidget(urlField);
@@ -48,7 +54,6 @@ PlatformEditorDialog::PlatformEditorDialog(
     if (platform.has_value())
     {
         nameEdit_->setText(QString::fromUtf8(platform->name.c_str()));
-        websiteUrlEdit_->setText(QString::fromUtf8(platform->websiteUrl.c_str()));
     }
 }
 
@@ -66,7 +71,6 @@ bool PlatformEditorDialog::applyChanges()
         Platform sourcePlatform;
         sourcePlatform.id = platformId_;
         sourcePlatform.name = nameEdit_->text().toStdString();
-        sourcePlatform.websiteUrl = websiteUrlEdit_->text().toStdString();
 
         if (isEditMode())
         {
