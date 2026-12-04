@@ -47,12 +47,29 @@ bool PlatformService::isPlatformNameValid(const std::string &name) const
     return !StringUtils::isBlank(name);
 }
 
-Platform PlatformService::createPlatform(const Platform &sourcePlatform, const std::optional<PlatformServiceInfo> &newService = std::nullopt)
+Platform PlatformService::createPlatform(const Platform &sourcePlatform, const std::optional<PlatformServiceInfo> &newService)
 {
     Platform platform;
     setPlatformFields(platform, sourcePlatform);
 
-    return ServiceUtils::createAndLoadEntity(repository_, "Created platform could not be loaded.", platform, newService);
+    std::optional<PlatformServiceInfo> preparedService;
+
+    if (newService.has_value())
+    {
+        if (sourcePlatform.serviceId > 0)
+            throw std::invalid_argument("A new service cannot be combined with an existing service ID.");
+
+        PlatformServiceInfo service;
+        setPlatformServiceFields(service, newService.value());
+        preparedService = service;
+    }
+    else
+    {
+        if (sourcePlatform.serviceId <= 0 || !repository_.findServiceById(sourcePlatform.serviceId).has_value())
+            throw std::invalid_argument("Selected platform service does not exist.");
+    }
+
+    return ServiceUtils::createAndLoadEntity(repository_, "Created platform could not be loaded.", platform, preparedService);
 }
 
 bool PlatformService::updatePlatform(const Platform &sourcePlatform)
@@ -65,6 +82,9 @@ bool PlatformService::updatePlatform(const Platform &sourcePlatform)
     Platform platform = existing.value();
     setPlatformFields(platform, sourcePlatform);
 
+    if (platform.serviceId <= 0 || !repository_.findServiceById(platform.serviceId).has_value())
+        throw std::invalid_argument("Selected platform service does not exist.");
+
     return repository_.update(platform);
 }
 
@@ -74,6 +94,19 @@ bool PlatformService::deletePlatform(std::int64_t id) const
         return false;
 
     return repository_.remove(id);
+}
+
+bool PlatformService::updatePlatformService(const PlatformServiceInfo &sourceService)
+{
+    const auto existingService = repository_.findServiceById(sourceService.id);
+
+    if (!existingService.has_value())
+        return false;
+
+    PlatformServiceInfo service = existingService.value();
+    setPlatformServiceFields(service, sourceService);
+
+    return repository_.updateService(service);
 }
 
 void PlatformService::setPlatformFields(Platform &platform, const Platform &source) const
