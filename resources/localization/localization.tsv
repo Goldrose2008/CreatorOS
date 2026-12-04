@@ -112,7 +112,7 @@ platform.service.delete.description	Сервис будет удалён из с
 platform.service.delete.error	Не удалось удалить сервис. Возможно, он используется одной или несколькими платформами.	Could not delete the service. It may be used by one or more platforms.
 platform.services.empty.title	Список сервисов пуст	No services yet
 platform.services.empty.description	Сервисы появятся здесь после добавления первой платформы.	Services will appear here after you add your first platform.
-platform.settings	Настройки Платформ	Platform settings
+platform.services.load.error	Не удалось загрузить список сервисов. Попробуйте ещё раз.	Could not load the services list. Please try again.
 platform.settings.description	Настройки платформ и управление подключёнными сервисами.	Platform settings and connected service management.
 platforms	Платформы	Platforms
 platforms.create	Добавить платформу	Add platform
