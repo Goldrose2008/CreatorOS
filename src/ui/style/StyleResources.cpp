@@ -15,10 +15,6 @@ namespace Icons
             pixmap = QStyle::SP_DirHomeIcon;
             break;
 
-        case IconId::Accounts:
-            pixmap = QStyle::SP_DirHomeIcon;
-            break;
-
         case IconId::Objects:
             pixmap = QStyle::SP_DirIcon;
             break;

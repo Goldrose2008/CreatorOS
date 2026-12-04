@@ -6,14 +6,12 @@
 
 #include "AppInfo.h"
 #include "../ui/shell/AppShell.h"
-#include "../application/accounts/AccountService.h"
 #include "../application/object_relations/ObjectRelationService.h"
 #include "../application/objects/ObjectService.h"
 #include "../application/object_types/ObjectTypeService.h"
 #include "../application/platforms/PlatformService.h"
 #include "../application/properties/PropertyDefinitionService.h"
 #include "../application/properties/PropertyValueService.h"
-#include "../infrastructure/database/AccountRepository.h"
 #include "../infrastructure/database/ObjectRelationRepository.h"
 #include "../infrastructure/database/ObjectRepository.h"
 #include "../infrastructure/database/ObjectTypeRepository.h"
@@ -44,7 +42,6 @@ bool MainWindow::initialize(QString *errorMessage)
         return false;
     }
 
-    accountRepository_ = std::make_unique<AccountRepository>(databaseManager_);
     propertyDefinitionRepository_ = std::make_unique<PropertyDefinitionRepository>(databaseManager_);
     propertyValueRepository_ = std::make_unique<PropertyValueRepository>(databaseManager_);
     objectTypeRepository_ = std::make_unique<ObjectTypeRepository>(databaseManager_);
@@ -52,7 +49,6 @@ bool MainWindow::initialize(QString *errorMessage)
     objectRelationRepository_ = std::make_unique<ObjectRelationRepository>(databaseManager_);
     platformRepository_ = std::make_unique<PlatformRepository>(databaseManager_);
         
-    accountService_ = std::make_unique<AccountService>(*accountRepository_, *platformRepository_);
     propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
     propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     objectTypeService_ = std::make_unique<ObjectTypeService>(*objectTypeRepository_, *objectRepository_);
@@ -91,7 +87,6 @@ bool MainWindow::initialize(QString *errorMessage)
     }
 
     auto *shell = new AppShell(
-        *accountService_,
         *objectService_,
         *objectTypeService_,
         *platformService_,

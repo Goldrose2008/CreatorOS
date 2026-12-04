@@ -5,8 +5,6 @@
 
 #include "../infrastructure/database/DatabaseManager.h"
 
-class AccountRepository;
-class AccountService;
 class ObjectRelationRepository;
 class ObjectRelationService;
 class ObjectRepository;
@@ -34,7 +32,6 @@ public:
 private:
     DatabaseManager databaseManager_;
     
-    std::unique_ptr<AccountRepository> accountRepository_;
     std::unique_ptr<PropertyDefinitionRepository> propertyDefinitionRepository_;
     std::unique_ptr<PropertyValueRepository> propertyValueRepository_;
     std::unique_ptr<ObjectRelationRepository> objectRelationRepository_;
@@ -42,7 +39,6 @@ private:
     std::unique_ptr<ObjectTypeRepository> objectTypeRepository_;
     std::unique_ptr<PlatformRepository> platformRepository_;
 
-    std::unique_ptr<AccountService> accountService_;
     std::unique_ptr<PropertyDefinitionService> propertyDefinitionService_;
     std::unique_ptr<PropertyValueService> propertyValueService_;
     std::unique_ptr<ObjectRelationService> objectRelationService_;

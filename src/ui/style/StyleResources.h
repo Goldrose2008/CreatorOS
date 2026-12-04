@@ -42,7 +42,6 @@ namespace Icons
     enum class IconId
     {
         Home,
-        Accounts,
         Objects,
         Platforms,
         Planning,

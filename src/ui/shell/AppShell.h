@@ -4,7 +4,6 @@
 
 class QPropertyAnimation;
 class QString;
-class AccountService;
 class LocalizationService;
 class NavigationController;
 class ObjectService;
@@ -26,7 +25,6 @@ class AppShell final : public QWidget
 
 public:
     explicit AppShell(
-        AccountService &accountService,
         ObjectService &objectService,
         ObjectTypeService &objectTypeService,
         PlatformService &platformService,

@@ -14,14 +14,12 @@
 #include "../localization/LocalizationService.h"
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
-#include "../pages/accounts/AccountsPage.h"
 #include "../pages/objects/ObjectsPage.h"
 #include "../pages/platforms/PlatformsPage.h"
 #include "../pages/settings/PlatformSettingsPage.h"
 #include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
 #include "../style/StyleResources.h"
-#include "../../application/accounts/AccountService.h"
 #include "../../application/objects/ObjectService.h"
 #include "../../application/object_types/ObjectTypeService.h"
 #include "../../application/platforms/PlatformService.h"
@@ -29,7 +27,6 @@
 #include "../../application/properties/PropertyValueService.h"
 
 AppShell::AppShell(
-    AccountService &accountService,
     ObjectService &objectService,
     ObjectTypeService &objectTypeService,
     PlatformService &platformService,
@@ -74,9 +71,6 @@ AppShell::AppShell(
 
     auto *objectsPage = new ObjectsPage(objectService, objectTypeService, propertyDefinitionService, propertyValueService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
-
-    auto *accountsPage = new AccountsPage(accountService, platformService, *localization_, workspace_);
-    navigation_->addPage(CurrentPage{QStringLiteral("accounts"), accountsPage});
 
     auto *platformsPage = new PlatformsPage(platformService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsPage});
@@ -209,12 +203,6 @@ void AppShell::buildMainMenu()
         QStringLiteral("objects"),
         Icons::IconId::Objects,
         QStringLiteral("objects")
-    );
-
-    addMenuItem(sidebar_,
-        QStringLiteral("accounts"),
-        Icons::IconId::Accounts,
-        QStringLiteral("accounts")
     );
 
     addMenuItem(sidebar_,

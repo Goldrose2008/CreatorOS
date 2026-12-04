@@ -28,10 +28,6 @@ qt_add_executable(CreatorOS
     src/app/MainWindow.cpp
     src/app/MainWindow.h
 
-    src/application/accounts/IAccountRepository.h
-    src/application/accounts/AccountService.cpp
-    src/application/accounts/AccountService.h
-
     src/application/common/ApplicationUtils.h
 
     src/application/object_relations/IObjectRelationRepository.h
@@ -72,8 +68,6 @@ qt_add_executable(CreatorOS
     src/domain/models/PropertyTextSettings.h
     src/domain/models/PropertyValue.h
 
-    src/infrastructure/database/AccountRepository.cpp
-    src/infrastructure/database/AccountRepository.h
     src/infrastructure/database/DatabaseManager.cpp
     src/infrastructure/database/DatabaseManager.h
     src/infrastructure/database/ObjectRelationRepository.cpp
@@ -137,11 +131,6 @@ qt_add_executable(CreatorOS
     src/ui/navigation/CurrentPage.h
     src/ui/navigation/NavigationController.cpp
     src/ui/navigation/NavigationController.h
-
-    src/ui/pages/accounts/AccountsPage.cpp
-    src/ui/pages/accounts/AccountsPage.h
-    src/ui/pages/accounts/AccountEditorDialog.cpp
-    src/ui/pages/accounts/AccountEditorDialog.h
 
     src/ui/pages/objects/ObjectsPage.cpp
     src/ui/pages/objects/ObjectsPage.h
