@@ -104,14 +104,14 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
             if (!findServiceQuery.exec())
                 throw std::runtime_error(findServiceQuery.lastError().text().toStdString());
 
-            if (findServiceQuery.next())
-            {
-                // Сервис с таким сайтом уже существует.
-                // Используем его ID и не меняем сохранённое название.
+            const bool serviceExists = findServiceQuery.next();
+
+            if (serviceExists)
                 serviceId = findServiceQuery.value("id").toLongLong();
-                findServiceQuery.finish();
-            }
-            else
+
+            findServiceQuery.finish();
+
+            if (!serviceExists)
             {
                 QSqlQuery createServiceQuery(database);
 
@@ -230,10 +230,12 @@ bool PlatformRepository::updateService(const PlatformServiceInfo &service)
     if (!findConflictQuery.exec())
         throw std::runtime_error(findConflictQuery.lastError().text().toStdString());
 
-    if (findConflictQuery.next())
-        throw std::runtime_error("Another platform service already uses this website URL.");
+    const bool hasConflict = findConflictQuery.next();
 
     findConflictQuery.finish();
+
+    if (hasConflict)
+        throw std::runtime_error("Another platform service already uses this website URL.");
     
     QSqlQuery query(database_);
     query.prepare(QStringLiteral("UPDATE platform_services SET name = :name, website_url = :website_url, normalized_website_url = :normalized_website_url, updated_at = CURRENT_TIMESTAMP "
