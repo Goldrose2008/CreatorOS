@@ -103,7 +103,7 @@ bool ObjectRepository::existsActiveByName(const std::string &name, const std::op
     return query.next();
 }
 
-std::int64_t ObjectRepository::create(const Object &object, const std::vector<PropertyValue> &propertyValues)
+std::int64_t ObjectRepository::create(const Object &object)
 {
     QSqlDatabase database = database_;
 
@@ -195,25 +195,7 @@ std::int64_t ObjectRepository::create(const Object &object, const std::vector<Pr
             throw std::runtime_error(query.lastError().text().toStdString());
 
         const std::int64_t objectId = query.lastInsertId().toLongLong();
-
         query.finish();
-
-        // Сохраняем значения свойств созданного Object.
-        for (const PropertyValue &propertyValue : propertyValues)
-        {
-            QSqlQuery propertyQuery(database);
-
-            propertyQuery.prepare(QStringLiteral("INSERT INTO property_values (object_id, property_id, value) VALUES (:object_id, :property_id, :value)"));
-            propertyQuery.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(objectId));
-            propertyQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyValue.propertyId));
-            propertyQuery.bindValue(QStringLiteral(":value"), QString::fromUtf8(propertyValue.value.c_str()));
-
-            if (!propertyQuery.exec())
-                throw std::runtime_error(propertyQuery.lastError().text().toStdString());
-        }
-
-        if (!database.commit())
-            throw std::runtime_error(database.lastError().text().toStdString());
 
         return objectId;
     }
@@ -224,7 +206,7 @@ std::int64_t ObjectRepository::create(const Object &object, const std::vector<Pr
     }
 }
 
-bool ObjectRepository::update(const Object &object, const std::vector<PropertyValue> &propertyValues)
+bool ObjectRepository::update(const Object &object)
 {
     QSqlDatabase database = database_;
 
@@ -306,35 +288,7 @@ bool ObjectRepository::update(const Object &object, const std::vector<PropertyVa
         }
 
         query.finish();
-
-        // Полностью заменяем набор значений свойств Object.
-        QSqlQuery deleteValuesQuery(database);
-
-        deleteValuesQuery.prepare(QStringLiteral("DELETE FROM property_values WHERE object_id = :object_id"));
-        deleteValuesQuery.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(object.id));
-
-        if (!deleteValuesQuery.exec())
-            throw std::runtime_error(deleteValuesQuery.lastError().text().toStdString());
-
-        deleteValuesQuery.finish();
-
-        // Записываем новый подготовленный набор значений.
-        for (const PropertyValue &propertyValue : propertyValues)
-        {
-            QSqlQuery propertyQuery(database);
-
-            propertyQuery.prepare(QStringLiteral("INSERT INTO property_values (object_id, property_id, value) VALUES (:object_id, :property_id, :value)"));
-            propertyQuery.bindValue(QStringLiteral(":object_id"), QVariant::fromValue(object.id));
-            propertyQuery.bindValue(QStringLiteral(":property_id"), QVariant::fromValue(propertyValue.propertyId));
-            propertyQuery.bindValue(QStringLiteral(":value"), QString::fromUtf8(propertyValue.value.c_str()));
-
-            if (!propertyQuery.exec())
-                throw std::runtime_error(propertyQuery.lastError().text().toStdString());
-        }
-
-        if (!database.commit())
-            throw std::runtime_error(database.lastError().text().toStdString());
-
+        
         return true;
     }
     catch (...)

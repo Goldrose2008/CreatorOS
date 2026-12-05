@@ -52,7 +52,7 @@ bool MainWindow::initialize(QString *errorMessage)
     propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
     propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     objectTypeService_ = std::make_unique<ObjectTypeService>(*objectTypeRepository_, *objectRepository_);
-    objectService_ = std::make_unique<ObjectService>(*objectRepository_, *objectTypeRepository_, *propertyValueService_);
+    objectService_ = std::make_unique<ObjectService>(*objectRepository_, *objectTypeRepository_);
     objectRelationService_ = std::make_unique<ObjectRelationService>(*objectRelationRepository_, *objectRepository_);
     platformService_ = std::make_unique<PlatformService>(*platformRepository_);
 

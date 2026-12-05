@@ -216,12 +216,7 @@ bool ObjectEditorDialog::applyChanges()
 {
     if (nameEdit_->text().trimmed().isEmpty())
     {
-        QMessageBox::warning(
-            this,
-            localization_.text(QStringLiteral("common.state.error.title")),
-            localization_.text(QStringLiteral("common.validation.name_required"))
-        );
-
+        QMessageBox::warning(this, localization_.text(QStringLiteral("common.state.error.title")), localization_.text(QStringLiteral("common.validation.name_required")));
         nameEdit_->setFocus();
         return false;
     }
@@ -243,28 +238,21 @@ bool ObjectEditorDialog::applyChanges()
 
     try
     {
-        collectPropertyValues();
-
         if (isEditMode())
         {
-            if (!objectService_.updateObject(sourceObject, propertyValues_))
+            if (!objectService_.updateObject(sourceObject))
                 return false;
         }
         else
         {
-            objectService_.createObject(sourceObject, propertyValues_);
+            objectService_.createObject(sourceObject);
         }
 
         return true;
     }
     catch (const std::exception &)
     {
-        QMessageBox::warning(
-            this,
-            localization_.text(QStringLiteral("common.state.error.title")),
-            localization_.text(QStringLiteral("objects.save.error"))
-        );
-
+        QMessageBox::warning(this, localization_.text(QStringLiteral("common.state.error.title")), localization_.text(QStringLiteral("objects.save.error")));
         return false;
     }
 }
