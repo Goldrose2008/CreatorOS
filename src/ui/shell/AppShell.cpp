@@ -229,14 +229,14 @@ void AppShell::buildMainMenu()
     addMenuItem(sidebar_,
         QStringLiteral("settings"),
         Icons::IconId::Settings,
-        QStringLiteral("settings")
+        QStringLiteral("settings/object-types")
     );
 }
 
 void AppShell::buildSettingsMenu()
 {
     auto *settings = new MenuSection(settingsSidebar_);
-    settings->setText(localization_->text(QStringLiteral("settings/object-types")));
+    settings->setText(localization_->text(QStringLiteral("settings")));
     settingsSidebar_->addSection(settings);
 
     addMenuItem(settingsSidebar_,
