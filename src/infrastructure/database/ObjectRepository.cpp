@@ -197,6 +197,9 @@ std::int64_t ObjectRepository::create(const Object &object)
         const std::int64_t objectId = query.lastInsertId().toLongLong();
         query.finish();
 
+        if (!database.commit())
+            throw std::runtime_error(database.lastError().text().toStdString());
+
         return objectId;
     }
     catch (...)
@@ -288,7 +291,10 @@ bool ObjectRepository::update(const Object &object)
         }
 
         query.finish();
-        
+
+        if (!database.commit())
+            throw std::runtime_error(database.lastError().text().toStdString());
+            
         return true;
     }
     catch (...)
