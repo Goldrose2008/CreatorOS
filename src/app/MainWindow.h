@@ -13,10 +13,6 @@ class ObjectTypeRepository;
 class ObjectTypeService;
 class PlatformRepository;
 class PlatformService;
-class PropertyDefinitionRepository;
-class PropertyDefinitionService;
-class PropertyValueRepository;
-class PropertyValueService;
 
 class MainWindow final : public QMainWindow
 {
@@ -31,16 +27,12 @@ public:
 
 private:
     DatabaseManager databaseManager_;
-    
-    std::unique_ptr<PropertyDefinitionRepository> propertyDefinitionRepository_;
-    std::unique_ptr<PropertyValueRepository> propertyValueRepository_;
+
     std::unique_ptr<ObjectRelationRepository> objectRelationRepository_;
     std::unique_ptr<ObjectRepository> objectRepository_;
     std::unique_ptr<ObjectTypeRepository> objectTypeRepository_;
     std::unique_ptr<PlatformRepository> platformRepository_;
 
-    std::unique_ptr<PropertyDefinitionService> propertyDefinitionService_;
-    std::unique_ptr<PropertyValueService> propertyValueService_;
     std::unique_ptr<ObjectRelationService> objectRelationService_;
     std::unique_ptr<ObjectTypeService> objectTypeService_;
     std::unique_ptr<ObjectService> objectService_;

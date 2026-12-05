@@ -47,13 +47,6 @@ qt_add_executable(CreatorOS
     src/application/platforms/IPlatformRepository.h
     src/application/platforms/PlatformService.cpp
     src/application/platforms/PlatformService.h
-
-    src/application/properties/IPropertyDefinitionRepository.h
-    src/application/properties/PropertyDefinitionService.cpp
-    src/application/properties/PropertyDefinitionService.h
-    src/application/properties/IPropertyValueRepository.h
-    src/application/properties/PropertyValueService.cpp
-    src/application/properties/PropertyValueService.h
     
     src/domain/models/ObjectType.h
     src/domain/models/Object.h
@@ -61,12 +54,6 @@ qt_add_executable(CreatorOS
     src/domain/models/ObjectRelation.h
     src/domain/models/Platform.h
     src/domain/models/PlatformServiceInfo.h
-    src/domain/models/PropertyDefinition.cpp
-    src/domain/models/PropertyDefinition.h
-    src/domain/models/PropertyEntityReferenceSettings.h
-    src/domain/models/PropertyOption.h
-    src/domain/models/PropertyTextSettings.h
-    src/domain/models/PropertyValue.h
 
     src/infrastructure/database/DatabaseManager.cpp
     src/infrastructure/database/DatabaseManager.h
@@ -78,10 +65,6 @@ qt_add_executable(CreatorOS
     src/infrastructure/database/ObjectTypeRepository.h
     src/infrastructure/database/PlatformRepository.cpp
     src/infrastructure/database/PlatformRepository.h
-    src/infrastructure/database/PropertyDefinitionRepository.cpp
-    src/infrastructure/database/PropertyDefinitionRepository.h
-    src/infrastructure/database/PropertyValueRepository.cpp
-    src/infrastructure/database/PropertyValueRepository.h
 
     src/ui/components/entity/EntityHeader.cpp
     src/ui/components/entity/EntityHeader.h

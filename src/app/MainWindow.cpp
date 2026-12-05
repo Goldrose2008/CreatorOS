@@ -10,14 +10,10 @@
 #include "../application/objects/ObjectService.h"
 #include "../application/object_types/ObjectTypeService.h"
 #include "../application/platforms/PlatformService.h"
-#include "../application/properties/PropertyDefinitionService.h"
-#include "../application/properties/PropertyValueService.h"
 #include "../infrastructure/database/ObjectRelationRepository.h"
 #include "../infrastructure/database/ObjectRepository.h"
 #include "../infrastructure/database/ObjectTypeRepository.h"
 #include "../infrastructure/database/PlatformRepository.h"
-#include "../infrastructure/database/PropertyDefinitionRepository.h"
-#include "../infrastructure/database/PropertyValueRepository.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
@@ -42,15 +38,11 @@ bool MainWindow::initialize(QString *errorMessage)
         return false;
     }
 
-    propertyDefinitionRepository_ = std::make_unique<PropertyDefinitionRepository>(databaseManager_);
-    propertyValueRepository_ = std::make_unique<PropertyValueRepository>(databaseManager_);
     objectTypeRepository_ = std::make_unique<ObjectTypeRepository>(databaseManager_);
     objectRepository_ = std::make_unique<ObjectRepository>(databaseManager_);
     objectRelationRepository_ = std::make_unique<ObjectRelationRepository>(databaseManager_);
     platformRepository_ = std::make_unique<PlatformRepository>(databaseManager_);
         
-    propertyDefinitionService_ = std::make_unique<PropertyDefinitionService>(*propertyDefinitionRepository_, *objectTypeRepository_);
-    propertyValueService_ = std::make_unique<PropertyValueService>(*propertyValueRepository_, *propertyDefinitionRepository_, *objectRepository_);
     objectTypeService_ = std::make_unique<ObjectTypeService>(*objectTypeRepository_, *objectRepository_);
     objectService_ = std::make_unique<ObjectService>(*objectRepository_, *objectTypeRepository_);
     objectRelationService_ = std::make_unique<ObjectRelationService>(*objectRelationRepository_, *objectRepository_);

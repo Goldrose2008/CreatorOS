@@ -215,10 +215,6 @@ if (platform.name.empty())
 - ObjectType;
 - Object;
 - ObjectRelation;
-- PropertyDefinition;
-- модели настроек пользовательских свойств;
-- PropertyOption;
-- PropertyValue.
 Важно сохранить самостоятельность сущностей и не объединять разные предметные понятия в одну универсальную модель.
 
 ##### 3.4.3. Проектирование и реализация интерфейсов Repository - завершён
@@ -353,7 +349,6 @@ if (platform.name.empty())
 ##### ObjectRepository.cpp - завершён
 ##### ObjectTypeRepository.cpp - завершён
 ##### PlatformRepository.cpp - завершён
-##### PropertyValueRepository.cpp - завершён
 ##### EntityDetails.cpp - завершён
 ##### AccountEditorDialog.cpp - завершён
 ##### AppShell.cpp - завершён

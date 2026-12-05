@@ -103,43 +103,6 @@ platforms.create	Добавить платформу	Add platform
 platforms.description	Подключённые аккаунты и каналы на внешних сервисах.	Connected accounts and channels on external services.
 platforms.empty.description	Пока нет подключённых аккаунтов или каналов. Добавьте первую запись Platform.	There are no connected accounts or channels yet. Add your first Platform.
 
-property.create	Добавить свойство	Add property
-property.create.title	Новое свойство	New property
-property.edit.title	Редактирование свойства	Edit property
-property.empty.title	Общих свойств пока нет	No common properties yet
-property.empty.description	Добавьте свойство, чтобы оно стало доступно всем объектам независимо от их типа.	Add a property to make it available to all objects regardless of their type.
-property.load.error	Не удалось загрузить общие свойства. Попробуйте ещё раз.	Could not load common properties. Please try again.
-property.save.error	Не удалось сохранить свойство. Проверьте введённые данные.	Could not save the property. Check the entered data.
-property.delete.title	Удаление свойства	Delete property
-property.delete.description	Вы действительно хотите удалить это свойство?\nВместе с определением будут удалены все сохранённые значения этого свойства у всех объектов. Это действие нельзя отменить.	Are you sure you want to delete this property?\nAll saved values of this property will also be deleted from every object. This action cannot be undone.
-property.delete.error	Не удалось удалить свойство. Попробуйте ещё раз.	Could not delete the property. Please try again.
-property.field.value_type	Тип значения	Value type
-property.multiple	Несколько значений	Multiple values
-property.field.required	Обязательное свойство	Required property
-property.field.enabled	Свойство включено	Property enabled
-property.field.show_on_card	Показывать на карточке объекта	Show on object card
-property.field.default_value	Значение по умолчанию	Default value
-property.field.default_value.description	Укажите JSON-значение. Для нескольких значений используйте JSON-массив.	Enter a JSON value. Use a JSON array for multiple values.
-property.field.options	Допустимые варианты	Allowed options
-property.field.options.description	Каждый вариант указывается на отдельной строке как JSON-значение.	Enter each option on a separate line as a JSON value.
-property.field.min_length	Минимальная длина	Minimum length
-property.field.max_length	Максимальная длина	Maximum length
-property.field.target_entity_type	Целевой тип сущности	Target entity type
-property.type.text	Текст	Text
-property.type.number	Число	Number
-property.type.boolean	Логическое значение	Boolean
-property.type.date	Дата	Date
-property.type.datetime	Дата и время	Date and time
-property.type.entity_reference	Ссылка на сущность	Entity reference
-property.meta.required	Обязательное	Required
-property.meta.enabled	Включено	Enabled
-property.meta.disabled	Отключено	Disabled
-property.meta.show_on_card	На карточке	Shown on card
-property.meta.hidden_from_card	Не на карточке	Hidden from card
-property.validation.length	Минимальная и максимальная длина должны быть целыми числами.	Minimum and maximum length must be integers.
-property.options.change.title	Изменение вариантов	Changing options
-property.options.change.description	Изменение или удаление вариантов может повлиять на соответствие уже сохранённых значений объектов текущему списку вариантов. Продолжить?	Changing or removing options may affect whether existing object values match the current list of options. Continue?
-
 settings	Настройки	Settings
 settings.back	В главное меню	Back to main menu
 settings.object.description	Общие свойства и настройки объектов.	Common properties and settings for objects.

@@ -1091,13 +1091,11 @@ EntityDetails предоставляет общий каркас подробн�
 - `ObjectService` — получение и изменение Object;
 - `ObjectTypeService` — сведения об ObjectType;
 - `ObjectRelationService` — получение и изменение отношений Object;
-- `PropertyDefinitionService` — определения и настройки пользовательских свойств;
-- `PropertyValueService` — значения свойств конкретного Object;
 - `LocalizationService` — локализуемые тексты.
 
 **Редактор Object**
 
-Создание и редактирование выполняются общей формой Object. При её реализации используются `ObjectService`, `ObjectTypeService`, `PropertyDefinitionService`, `PropertyValueService` и `LocalizationService`. `ObjectRelationService` не относится к редактированию обычных полей и значений свойств Object: управление отношениями выполняется отдельными действиями на подробной странице или в соответствующем интерфейсе отношений.
+Создание и редактирование выполняются общей формой Object. При её реализации используются `ObjectService`, `ObjectTypeService` и `LocalizationService`. `ObjectRelationService` не относится к редактированию обычных полей и значений свойств Object: управление отношениями выполняется отдельными действиями на подробной странице или в соответствующем интерфейсе отношений.
 
 **Изменение ObjectType в форме редактирования**
 
