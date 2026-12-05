@@ -144,15 +144,10 @@ qt_add_executable(CreatorOS
 
     src/ui/pages/settings/ObjectTypeEditorDialog.cpp
     src/ui/pages/settings/ObjectTypeEditorDialog.h
-    src/ui/pages/settings/PropertyDefinitionEditorDialog.cpp
-    src/ui/pages/settings/PropertyDefinitionEditorDialog.h
     src/ui/pages/settings/ObjectTypesPage.cpp
     src/ui/pages/settings/ObjectTypesPage.h
     src/ui/pages/settings/PlatformSettingsPage.cpp
     src/ui/pages/settings/PlatformSettingsPage.h
-    src/ui/pages/settings/SettingsPage.cpp
-    src/ui/pages/settings/SettingsPage.h  
-
     src/ui/shell/AppShell.cpp
     src/ui/shell/AppShell.h
     src/ui/shell/Sidebar.cpp

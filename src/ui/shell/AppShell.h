@@ -9,8 +9,6 @@ class NavigationController;
 class ObjectService;
 class ObjectTypeService;
 class PlatformService;
-class PropertyDefinitionService;
-class PropertyValueService;
 class Sidebar;
 class Workspace;
 
@@ -28,8 +26,6 @@ public:
         ObjectService &objectService,
         ObjectTypeService &objectTypeService,
         PlatformService &platformService,
-        PropertyDefinitionService &propertyDefinitionService,
-        PropertyValueService &propertyValueService,
         QWidget *parent = nullptr
     );
 
@@ -37,7 +33,6 @@ private:
     void buildMainMenu();
     void buildSettingsMenu();
     void addMenuItem(Sidebar *sidebar, const QString &textId, Icons::IconId icon, const QString &route);
-
     void addDebugPlaceholderPage(const QString &route);
     
     LocalizationService *localization_;

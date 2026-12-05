@@ -8,7 +8,6 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -18,26 +17,21 @@
 #include <utility>
 
 #include "ObjectTypeEditorDialog.h"
-#include "PropertyDefinitionEditorDialog.h"
 #include "../../components/entity/EntityList.h"
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/PageHeader.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/object_types/ObjectTypeService.h"
-#include "../../../application/properties/PropertyDefinitionService.h"
 #include "../../../domain/models/ObjectType.h"
-#include "../../../domain/models/PropertyDefinition.h"
 
 ObjectTypesPage::ObjectTypesPage(
     ObjectTypeService &objectTypeService,
-    PropertyDefinitionService &propertyDefinitionService,
     LocalizationService &localization,
     QWidget *parent
 )
     : QWidget(parent),
       objectTypeService_(objectTypeService),
-      propertyDefinitionService_(propertyDefinitionService),
       localization_(localization),
       objectTypesList_(new EntityList(localization_, this))
 {
@@ -77,27 +71,6 @@ ObjectTypesPage::ObjectTypesPage(
     );
 
     reload();
-}
-
-QString ObjectTypesPage::propertyValueTypeText(PropertyValueType valueType) const
-{
-    switch (valueType)
-    {
-    case PropertyValueType::Text:
-        return localization_.text(QStringLiteral("property.type.text"));
-    case PropertyValueType::Number:
-        return localization_.text(QStringLiteral("property.type.number"));
-    case PropertyValueType::Boolean:
-        return localization_.text(QStringLiteral("property.type.boolean"));
-    case PropertyValueType::Date:
-        return localization_.text(QStringLiteral("property.type.date"));
-    case PropertyValueType::DateTime:
-        return localization_.text(QStringLiteral("property.type.datetime"));
-    case PropertyValueType::EntityReference:
-        return localization_.text(QStringLiteral("property.type.entity_reference"));
-    }
-
-    return QString();
 }
 
 void ObjectTypesPage::reload()
@@ -177,160 +150,6 @@ void ObjectTypesPage::reload()
                 detailsLayout->addWidget(descriptionLabel);
                 detailsLayout->addWidget(nameEdit);
                 detailsLayout->addWidget(descriptionEdit);
-
-                // Свойства ObjectType.
-                auto *propertiesTitle = new QLabel(localization_.text(QStringLiteral("object_types.properties.title")), detailsWidget);
-                QFont propertiesTitleFont = propertiesTitle->font();
-                propertiesTitleFont.setBold(true);
-                propertiesTitle->setFont(propertiesTitleFont);
-                detailsLayout->addWidget(propertiesTitle);
-                auto *addPropertyButton = new QPushButton(localization_.text(QStringLiteral("property.create")), detailsWidget);
-                detailsLayout->addWidget(addPropertyButton);
-
-                connect(
-                    addPropertyButton,
-                    &QPushButton::clicked,
-                    section,
-                    [this, objectType]()
-                    {
-                        PropertyDefinitionEditorDialog dialog(
-                            propertyDefinitionService_,
-                            localization_,
-                            this,
-                            std::nullopt,
-                            PropertyDefinitionScope::ObjectType,
-                            objectType.id,
-                            PropertyDefinitionEditorDialog::SaveMode::Immediate
-                        );
-
-                        if (dialog.exec() == QDialog::Accepted)
-                            reload();
-                    }
-                );
-
-                std::vector<PropertyDefinition> properties = propertyDefinitionService_.getPropertiesByObjectTypeID(objectType.id);
-
-                if (properties.empty())
-                {
-                    auto *emptyPropertiesLabel = new QLabel(localization_.text(QStringLiteral("object_types.properties.empty")), detailsWidget);
-                    detailsLayout->addWidget(emptyPropertiesLabel);
-                }
-                else
-                {
-                    for (const PropertyDefinition &property : properties)
-                    {
-                        QStringList metadata;
-                        metadata.append(propertyValueTypeText(property.valueType));
-
-                        if (property.isMultiple)
-                            metadata.append(localization_.text(QStringLiteral("property.multiple")));
-
-                        if (property.isRequired)
-                            metadata.append(localization_.text(QStringLiteral("property.meta.required")));
-
-                        metadata.append(property.isEnabled
-                                ? localization_.text(QStringLiteral("property.meta.enabled"))
-                                : localization_.text(QStringLiteral("property.meta.disabled"))
-                        );
-
-                        auto *propertyWidget = new QWidget(detailsWidget);
-                        auto *propertyLayout = new QVBoxLayout(propertyWidget);
-
-                        propertyLayout->setContentsMargins(
-                            CreatorMetrics::SpacingMedium,
-                            CreatorMetrics::SpacingSmall,
-                            CreatorMetrics::SpacingMedium,
-                            CreatorMetrics::SpacingSmall
-                        );
-
-                        propertyLayout->setSpacing(CreatorMetrics::SpacingSmall);
-
-                        auto *propertyNameLabel = new QLabel(QString::fromStdString(property.name), propertyWidget);
-                        QFont propertyNameFont = propertyNameLabel->font();
-                        propertyNameFont.setBold(true);
-                        propertyNameLabel->setFont(propertyNameFont);
-                        propertyLayout->addWidget(propertyNameLabel);
-
-                        if (property.description.has_value())
-                        {
-                            auto *propertyDescriptionLabel = new QLabel(QString::fromStdString(property.description.value()), propertyWidget);
-                            propertyDescriptionLabel->setWordWrap(true);
-                            propertyLayout->addWidget(propertyDescriptionLabel);
-                        }
-
-                        auto *propertyMetadataLabel = new QLabel(metadata.join(QStringLiteral(" · ")), propertyWidget);
-                        propertyLayout->addWidget(propertyMetadataLabel);
-                        auto *propertyActionsLayout = new QHBoxLayout();
-                        auto *editPropertyButton = new QPushButton(localization_.text(QStringLiteral("common.action.edit")), propertyWidget);
-                        auto *deletePropertyButton = new QPushButton(localization_.text(QStringLiteral("common.action.delete")), propertyWidget);
-                        propertyActionsLayout->addWidget(editPropertyButton);
-                        propertyActionsLayout->addWidget(deletePropertyButton);
-                        propertyActionsLayout->addStretch();
-                        propertyLayout->addLayout(propertyActionsLayout);
-                        
-                        connect(
-                            editPropertyButton,
-                            &QPushButton::clicked,
-                            section,
-                            [this, objectType, property]()
-                            {
-                                PropertyDefinitionEditorDialog dialog(
-                                    propertyDefinitionService_,
-                                    localization_,
-                                    this,
-                                    property,
-                                    PropertyDefinitionScope::ObjectType,
-                                    objectType.id,
-                                    PropertyDefinitionEditorDialog::SaveMode::Immediate
-                                );
-
-                                if (dialog.exec() == QDialog::Accepted)
-                                    reload();
-                            }
-                        );
-
-                        connect(
-                            deletePropertyButton,
-                            &QPushButton::clicked,
-                            section,
-                            [this, property]()
-                            {
-                                ConfirmModal::confirm(this,
-                                    localization_.text(QStringLiteral("property.delete.title")),
-                                    localization_.text(QStringLiteral("property.delete.description")),
-                                    localization_.text(QStringLiteral("common.action.delete")),
-                                    localization_.text(QStringLiteral("common.action.cancel")),
-                                    [this, property]()
-                                    {
-                                        try
-                                        {
-                                            if (!propertyDefinitionService_.deletePropertyDefinition(property.id))
-                                            {
-                                                QMessageBox::warning(this,
-                                                    localization_.text(QStringLiteral("common.state.error.title")),
-                                                    localization_.text(QStringLiteral("property.delete.error"))
-                                                );
-
-                                                return;
-                                            }
-
-                                            reload();
-                                        }
-                                        catch (const std::exception &)
-                                        {
-                                            QMessageBox::critical(this,
-                                                localization_.text(QStringLiteral("common.state.error.title")),
-                                                localization_.text(QStringLiteral("property.delete.error"))
-                                            );
-                                        }
-                                    }
-                                );
-                            }
-                        );
-
-                        detailsLayout->addWidget(propertyWidget);
-                    }
-                }
 
                 detailsWidget->setVisible(false);
                 nameEdit->setVisible(false);

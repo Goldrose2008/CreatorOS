@@ -3,17 +3,13 @@
 #include <QWidget>
 
 #include <cstdint>
-#include <optional>
 #include <unordered_map>
-#include <vector>
 
 #include "../../../domain/models/ObjectType.h"
-#include "../../../domain/models/PropertyDefinition.h"
 
 class EntityList;
 class LocalizationService;
 class ObjectTypeService;
-class PropertyDefinitionService;
 
 class ObjectTypesPage final : public QWidget
 {
@@ -22,7 +18,6 @@ class ObjectTypesPage final : public QWidget
 public:
     explicit ObjectTypesPage(
         ObjectTypeService &objectTypeService,
-        PropertyDefinitionService &propertyDefinitionService,
         LocalizationService &localization,
         QWidget *parent = nullptr
     );
@@ -30,13 +25,8 @@ public:
     void reload();
 
 private:
-    QString propertyValueTypeText(PropertyValueType valueType) const;
-
     ObjectTypeService &objectTypeService_;
-    PropertyDefinitionService &propertyDefinitionService_;
     LocalizationService &localization_;
-
     EntityList *objectTypesList_;
-
     std::unordered_map<std::int64_t, ObjectType> editedObjectTypes_;
 };

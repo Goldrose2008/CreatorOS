@@ -90,8 +90,6 @@ bool MainWindow::initialize(QString *errorMessage)
         *objectService_,
         *objectTypeService_,
         *platformService_,
-        *propertyDefinitionService_,
-        *propertyValueService_,
         this
     );
     

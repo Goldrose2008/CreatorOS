@@ -17,21 +17,16 @@
 #include "../pages/objects/ObjectsPage.h"
 #include "../pages/platforms/PlatformsPage.h"
 #include "../pages/settings/PlatformSettingsPage.h"
-#include "../pages/settings/SettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
 #include "../style/StyleResources.h"
 #include "../../application/objects/ObjectService.h"
 #include "../../application/object_types/ObjectTypeService.h"
 #include "../../application/platforms/PlatformService.h"
-#include "../../application/properties/PropertyDefinitionService.h"
-#include "../../application/properties/PropertyValueService.h"
 
 AppShell::AppShell(
     ObjectService &objectService,
     ObjectTypeService &objectTypeService,
     PlatformService &platformService,
-    PropertyDefinitionService &propertyDefinitionService,
-    PropertyValueService &propertyValueService,
     QWidget *parent
 )
     : QWidget(parent),
@@ -69,7 +64,7 @@ AppShell::AppShell(
 
     addDebugPlaceholderPage(QStringLiteral("home"));
 
-    auto *objectsPage = new ObjectsPage(objectService, objectTypeService, propertyDefinitionService, propertyValueService, *localization_, workspace_);
+    auto *objectsPage = new ObjectsPage(objectService, objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
 
     auto *platformsPage = new PlatformsPage(platformService, *localization_, workspace_);
@@ -80,11 +75,9 @@ AppShell::AppShell(
     addDebugPlaceholderPage(QStringLiteral("analytics"));
 
 // Настройки
-    auto *settingsPage = new SettingsPage(propertyDefinitionService, *localization_, workspace_);
-    auto *objectTypesPage = new ObjectTypesPage(objectTypeService, propertyDefinitionService,*localization_, workspace_);
+    auto *objectTypesPage = new ObjectTypesPage(objectTypeService, *localization_, workspace_);
     auto *platformSettingsPage = new PlatformSettingsPage(platformService, *localization_, workspace_);
 
-    navigation_->addPage(CurrentPage{QStringLiteral("settings"), settingsPage});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesPage});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/platform"), platformSettingsPage});
     
@@ -243,14 +236,8 @@ void AppShell::buildMainMenu()
 void AppShell::buildSettingsMenu()
 {
     auto *settings = new MenuSection(settingsSidebar_);
-    settings->setText(localization_->text(QStringLiteral("settings")));
+    settings->setText(localization_->text(QStringLiteral("settings/object-types")));
     settingsSidebar_->addSection(settings);
-
-    addMenuItem(settingsSidebar_,
-        QStringLiteral("object"),
-        Icons::IconId::Objects,
-        QStringLiteral("settings")
-    );
 
     addMenuItem(settingsSidebar_,
         QStringLiteral("object_types"),
