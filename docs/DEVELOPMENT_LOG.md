@@ -457,64 +457,27 @@ if (platform.name.empty())
 ### 6. `src/domain/models/` - завершён
 
 ### 7. `infrastructure/database/` - в работе
-Пересмотреть структуру и содержание файлов.
+Есть несколько различий в работе репозиториев:
+1. PlatformRepository самостоятельно устанавливает created_at и updated_at через CURRENT_TIMESTAMP при создании и обновляет updated_at при редактировании. Это относится как к Platform, так и к PlatformService (PlatformRepository.cpp, строки 118–141, 241–242).
+2. ObjectRepository получает обе даты из переданного объекта и сохраняет их явно. При редактировании также получает updated_at из объекта (ObjectRepository.cpp, строки 171–172, 260).
+3. ObjectTypeRepository аналогично получает даты из объекта (ObjectTypeRepository.cpp, строки 88–89, 116).
+4. ObjectRelationRepository тоже получает даты из объекта (ObjectRelationRepository.cpp, строки 96–97, 119).
+При этом SQL-схема сейчас не задаёт DEFAULT CURRENT_TIMESTAMP для этих столбцов. Например, в database/migrations/001_initial_schema.sql даты объявлены как TEXT NOT NULL без значений по умолчанию.
 
-#### заполнение и обновление данных в базе - не начат
-на примере платформ:
-1. При создании Platform
-В database/migrations таблица platforms объявлена так:
-created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+#### Этап 7.1 - в работе
+Согласовать единый принцип заполнения системных дат. Определить, где создаются created_at и updated_at, и привести к этому принципу схему и все репозитории.
 
+#### Этап 7.2 - не начат
+Проверить транзакции: где они действительно нужны, где дублируются и правильно ли обрабатываются ошибки и откаты.
 
-Это означает, что SQLite автоматически подставляет текущую дату и время, если при добавлении записи значения этих столбцов не указаны.
+#### Этап 7.3 - не начат
+Проверить SQL-запросы и преобразование записей базы в доменные модели.
 
-В PlatformRepository.cpp запрос создания выглядит следующим образом:
-query.prepare(QStringLiteral(
-    "INSERT INTO platforms (name, website_url) "
-    "VALUES (:name, :website_url)"
-));
+#### Этап 7.4 - не начат
+Проверить ответственность DatabaseManager: подключение, внешние ключи, применение схемы, обработка ошибок и закрытие соединения.
 
-
-Обрати внимание: created_at и updated_at в запросе отсутствуют. Поэтому SQLite использует значения по умолчанию CURRENT_TIMESTAMP для обоих полей.
-
-Далее ServiceUtils::createAndLoadEntity() получает созданную запись из базы. При чтении PlatformRepository::readPlatform() заполняет поля:
-platform.createdAt = query.value("created_at").toString().toStdString();
-platform.updatedAt = query.value("updated_at").toString().toStdString();
-
-
-Таким образом, сервис получает уже заполненный объект.
-2. При редактировании Platform
-В PlatformRepository.cpp, в методе update(), есть явное обновление времени:
-"UPDATE platforms SET "
-"name = :name, "
-"website_url = :website_url, "
-"updated_at = CURRENT_TIMESTAMP "
-"WHERE id = :id"
-
-Здесь SQLite обновляет updated_at, а created_at остаётся прежним.
-
-3. Что это означает 
-Моё предложение относительно setPlatformFields() остаётся правильным:
-void PlatformService::setPlatformFields(Platform &platform, const Platform &source) const
-{
-    if (!isPlatformNameValid(source.name))
-        throw std::invalid_argument("Platform name cannot be empty.");
-
-    platform.name = StringUtils::trim(source.name);
-    platform.websiteUrl = StringUtils::trim(source.websiteUrl);
-}
-
-
-Функция не должна заполнять createdAt и updatedAt.
-- При создании их заполнит SQLite.
-- При редактировании createdAt сохранится из существующей записи, а updatedAt обновит SQLite.
-- При повторной загрузке записи оба значения будут прочитаны из базы.
-Именно поэтому в updatePlatform() мы сначала загружаем существующий объект и только затем изменяем его поля. Это позволяет сохранить createdAt и другие поля, которые не относятся к редактируемым данным.
-
-#### Файлы Repository
-`I...Repository` (находятся в `src/application/`) - перечень операций, которые должны быть доступны для работы с определенной сущностью.
-`...Repository` - конкретная реализация этих операций через SQLite.
+#### Этап 7.5 - не начат
+Провести общую ревизию Infrastructure и устранить обнаруженные несогласованности.
 
 ### 8. избавится от лямбда функций
 
