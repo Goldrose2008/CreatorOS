@@ -99,9 +99,14 @@ bool ObjectRelationRepository::update(const ObjectRelation &relation)
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral("UPDATE object_relations SET role = :role WHERE id = :id"));
-    const std::string roleValue = objectRelationRoleToDatabaseValue(relation.role);
+    query.prepare(QStringLiteral(
+        "UPDATE object_relations SET "
+        "role = :role, "
+        "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
+        "WHERE id = :id"
+    ));
 
+    const std::string roleValue = objectRelationRoleToDatabaseValue(relation.role);
     query.bindValue(QStringLiteral(":role"), QString::fromUtf8(roleValue.c_str()));
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(relation.id));
 

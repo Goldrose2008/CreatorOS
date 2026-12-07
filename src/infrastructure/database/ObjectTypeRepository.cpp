@@ -94,7 +94,8 @@ bool ObjectTypeRepository::update(const ObjectType &objectType)
     query.prepare(QStringLiteral(
         "UPDATE object_types SET "
         "name = :name, "
-        "description = :description "
+        "description = :description, "
+        "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
         "WHERE id = :id"
     ));
 
