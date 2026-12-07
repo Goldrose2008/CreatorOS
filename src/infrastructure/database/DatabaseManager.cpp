@@ -69,6 +69,7 @@ bool DatabaseManager::initialize(QString *errorMessage)
         return false;
     }
 
+    foreignKeysQuery.finish();
     QSqlQuery foreignKeysCheckQuery(database_);
 
     if (!foreignKeysCheckQuery.exec(QStringLiteral("PRAGMA foreign_keys")))
@@ -87,7 +88,10 @@ bool DatabaseManager::initialize(QString *errorMessage)
         return false;
     }
 
-    if (foreignKeysCheckQuery.value(0).toInt() != 1)
+    const int foreignKeysEnabled = foreignKeysCheckQuery.value(0).toInt();
+    foreignKeysCheckQuery.finish();
+
+    if (foreignKeysEnabled != 1)
     {
         if (errorMessage != nullptr)
             *errorMessage = QStringLiteral("Failed to enable SQLite foreign keys.");
