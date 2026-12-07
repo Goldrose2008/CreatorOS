@@ -135,8 +135,11 @@ bool ObjectTypeRepository::remove(std::int64_t id)
     if (!findQuery.next())
     {
         if (!database.commit())
-            throw std::runtime_error(database.lastError().text().toStdString());
-
+        {
+            const std::string error = database.lastError().text().toStdString();
+            database.rollback();
+            throw std::runtime_error(error);
+        }
         return false;
     }
 
@@ -177,10 +180,17 @@ bool ObjectTypeRepository::remove(std::int64_t id)
         throw std::runtime_error(deleteQuery.lastError().text().toStdString());
     }
 
-    if (!database.commit())
-        throw std::runtime_error(database.lastError().text().toStdString());
+    const bool removed = deleteQuery.numRowsAffected() > 0;
+    deleteQuery.finish();
 
-    return deleteQuery.numRowsAffected() > 0;
+    if (!database.commit())
+    {
+        const std::string error = database.lastError().text().toStdString();
+        database.rollback();
+        throw std::runtime_error(error);
+    }
+
+    return removed;
 }
 
 ObjectType ObjectTypeRepository::readObjectType(const QSqlQuery &query)
