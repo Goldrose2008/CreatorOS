@@ -247,6 +247,15 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
     }
 
     const QString sql = QString::fromUtf8(schemaData);
+    const QStringList statements = splitSqlStatements(sql);
+
+    if (statements.isEmpty())
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = QStringLiteral("Database schema is empty.");
+
+        return false;
+    }
 
     if (!database.transaction())
     {
@@ -255,8 +264,6 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
 
         return false;
     }
-
-    const QStringList statements = splitSqlStatements(sql);
 
     int statementIndex = 0;
 
