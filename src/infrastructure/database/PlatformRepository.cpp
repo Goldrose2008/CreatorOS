@@ -106,6 +106,9 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
 
             const bool serviceExists = findServiceQuery.next();
 
+            if (!serviceExists && findServiceQuery.lastError().isValid())
+                throw std::runtime_error(findServiceQuery.lastError().text().toStdString());
+
             if (serviceExists)
                 serviceId = findServiceQuery.value("id").toLongLong();
 
@@ -127,6 +130,7 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
                     throw std::runtime_error(createServiceQuery.lastError().text().toStdString());
 
                 serviceId = createServiceQuery.lastInsertId().toLongLong();
+                createServiceQuery.finish();
             }
         }
         else if (serviceId <= 0)
@@ -162,7 +166,8 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
             throw std::runtime_error(createPlatformQuery.lastError().text().toStdString());
 
         const std::int64_t platformId = createPlatformQuery.lastInsertId().toLongLong();
-
+        createPlatformQuery.finish();
+        
         if (!database.commit())
             throw std::runtime_error(database.lastError().text().toStdString());
 
