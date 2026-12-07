@@ -25,6 +25,9 @@ std::vector<Platform> PlatformRepository::findAll() const
 
     while (query.next())
         platforms.push_back(readPlatform(query));
+    
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
 
     return platforms;
 }
@@ -42,7 +45,12 @@ std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
         throw std::runtime_error(query.lastError().text().toStdString());
 
     if (!query.next())
+    {
+        if (query.lastError().isValid())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return std::nullopt;
+    }
 
     return readPlatform(query);
 }
@@ -60,6 +68,9 @@ std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
     while (query.next())
         services.push_back(readPlatformServiceInfo(query));
 
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
     return services;
 }
 
@@ -76,7 +87,12 @@ std::optional<PlatformServiceInfo> PlatformRepository::findServiceById(std::int6
         throw std::runtime_error(query.lastError().text().toStdString());
 
     if (!query.next())
+    {
+        if (query.lastError().isValid())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return std::nullopt;
+    }
 
     return readPlatformServiceInfo(query);
 }
@@ -236,6 +252,9 @@ bool PlatformRepository::updateService(const PlatformServiceInfo &service)
         throw std::runtime_error(findConflictQuery.lastError().text().toStdString());
 
     const bool hasConflict = findConflictQuery.next();
+
+    if (!hasConflict && findConflictQuery.lastError().isValid())
+        throw std::runtime_error(findConflictQuery.lastError().text().toStdString());
 
     findConflictQuery.finish();
 
