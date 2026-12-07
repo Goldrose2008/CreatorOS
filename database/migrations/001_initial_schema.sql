@@ -1,19 +1,20 @@
 
 PRAGMA foreign_keys = ON;
 
+----- ТАБЛИЦА ТИПОВ ОБЪЕКТОВ -----
 CREATE TABLE object_types (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     uuid TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     description TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE UNIQUE INDEX ux_object_types_name
     ON object_types(name COLLATE NOCASE);
 
-
+----- ТАБЛИЦА ОБЪЕКТОВ -----
 CREATE TABLE objects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     uuid TEXT NOT NULL UNIQUE,
@@ -22,8 +23,8 @@ CREATE TABLE objects (
     description TEXT,
     deadline_at TEXT,
     progress REAL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     deleted_at TEXT,
     former_object_type_uuid TEXT,
     former_object_type_name TEXT,
@@ -55,15 +56,36 @@ CREATE INDEX ix_objects_object_type_id
 CREATE INDEX ix_objects_deleted_at
     ON objects(deleted_at);
 
+----- триггер для исключения полей, при изменении которых 
+----- не нужно обновлять поле updated_at
+CREATE TRIGGER trg_objects_updated_at
+AFTER UPDATE OF
+    object_type_id,
+    name,
+    description,
+    deadline_at
+ON objects
+FOR EACH ROW
+WHEN
+    OLD.object_type_id IS NOT NEW.object_type_id
+    OR OLD.name IS NOT NEW.name
+    OR OLD.description IS NOT NEW.description
+    OR OLD.deadline_at IS NOT NEW.deadline_at
+BEGIN
+    UPDATE objects
+    SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    WHERE id = NEW.id;
+END;
 
+----- СВЯЗИ ОБЪЕКТОВ -----
 CREATE TABLE object_relations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     uuid TEXT NOT NULL UNIQUE,
     parent_object_id INTEGER NOT NULL,
     child_object_id INTEGER NOT NULL,
     role TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
 
     FOREIGN KEY (parent_object_id)
         REFERENCES objects(id)
@@ -82,13 +104,14 @@ CREATE TABLE object_relations (
 CREATE INDEX ix_object_relations_child_object_id
     ON object_relations(child_object_id);
 
+----- ТАБЛИЦА ПЛАТФОРМ -----
 CREATE TABLE platform_services (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     website_url TEXT NOT NULL,
     normalized_website_url TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE UNIQUE INDEX ux_platform_services_normalized_website_url
@@ -101,12 +124,14 @@ CREATE TABLE platforms (
     username TEXT,
     profile_url TEXT,
     external_id TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
 
     FOREIGN KEY (service_id)
         REFERENCES platform_services(id)
 );
 
 CREATE INDEX ix_platforms_service_id
-    ON platforms(service_id);    
+    ON platforms(service_id);
+
+-----  -----
