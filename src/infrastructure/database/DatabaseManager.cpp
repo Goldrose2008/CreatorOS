@@ -236,7 +236,17 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
         return false;
     }
 
-    const QString sql = QString::fromUtf8(migrationFile.readAll());
+    const QByteArray schemaData = migrationFile.readAll();
+
+    if (migrationFile.error() != QFileDevice::NoError)
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = QStringLiteral("Failed to read database schema: ") + migrationFile.errorString();
+
+        return false;
+    }
+
+    const QString sql = QString::fromUtf8(schemaData);
 
     if (!database.transaction())
     {
