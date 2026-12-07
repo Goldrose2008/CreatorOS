@@ -134,4 +134,3 @@ CREATE TABLE platforms (
 CREATE INDEX ix_platforms_service_id
     ON platforms(service_id);
 
------  -----
