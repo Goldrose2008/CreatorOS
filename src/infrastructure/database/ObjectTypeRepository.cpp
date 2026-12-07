@@ -1,6 +1,7 @@
 #include "ObjectTypeRepository.h"
 
 #include "DatabaseManager.h"
+#include "DatabaseUtils.h"
 
 #include <QSqlError>
 #include <QSqlQuery>
@@ -34,23 +35,12 @@ std::vector<ObjectType> ObjectTypeRepository::findAll() const
 
 std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
 {
-    QSqlQuery query(database_);
+    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("object_types"), id);
 
-    query.prepare("SELECT * FROM object_types WHERE id = :id");
-    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    if (!query.next())
-    {
-        if (query.lastError().isValid())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
+    if (!query.has_value())
         return std::nullopt;
-    }
-
-    return readObjectType(query);
+    
+    return readObjectType(query.value());
 }
 
 bool ObjectTypeRepository::existsByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const

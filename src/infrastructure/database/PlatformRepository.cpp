@@ -1,5 +1,6 @@
 
 #include "PlatformRepository.h"
+#include "DatabaseUtils.h"
 
 #include <QSqlError>
 #include <QSqlQuery>
@@ -34,25 +35,12 @@ std::vector<Platform> PlatformRepository::findAll() const
 
 std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
 {
-    if (id <= 0)
+    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("platforms"), id);
+
+    if (!query.has_value())
         return std::nullopt;
 
-    QSqlQuery query(database_);
-    query.prepare("SELECT * FROM platforms WHERE id = :id");
-    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    if (!query.next())
-    {
-        if (query.lastError().isValid())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
-        return std::nullopt;
-    }
-
-    return readPlatform(query);
+    return readPlatform(query.value());
 }
 
 std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
@@ -76,25 +64,12 @@ std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
 
 std::optional<PlatformServiceInfo> PlatformRepository::findServiceById(std::int64_t id) const
 {
-    if (id <= 0)
+    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("platform_services"), id);
+
+    if (!query.has_value())
         return std::nullopt;
 
-    QSqlQuery query(database_);
-    query.prepare("SELECT * FROM platform_services WHERE id = :id");
-    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    if (!query.next())
-    {
-        if (query.lastError().isValid())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
-        return std::nullopt;
-    }
-
-    return readPlatformServiceInfo(query);
+    return readPlatformServiceInfo(query.value());
 }
 
 std::int64_t PlatformRepository::create(const Platform &platform, const std::optional<PlatformServiceInfo> &newService)

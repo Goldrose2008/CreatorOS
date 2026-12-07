@@ -57,6 +57,7 @@ qt_add_executable(CreatorOS
 
     src/infrastructure/database/DatabaseManager.cpp
     src/infrastructure/database/DatabaseManager.h
+    src/infrastructure/database/DatabaseUtils.h
     src/infrastructure/database/ObjectRelationRepository.cpp
     src/infrastructure/database/ObjectRelationRepository.h
     src/infrastructure/database/ObjectRepository.cpp

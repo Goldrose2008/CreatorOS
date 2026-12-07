@@ -2,6 +2,7 @@
 #include "ObjectRelationRepository.h"
 
 #include "DatabaseManager.h"
+#include "DatabaseUtils.h"
 
 #include <QSqlError>
 #include <QSqlQuery>
@@ -14,23 +15,12 @@ ObjectRelationRepository::ObjectRelationRepository(const DatabaseManager &databa
 
 std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id) const
 {
-    QSqlQuery query(database_);
+    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("object_relations"), id);
 
-    query.prepare("SELECT * FROM object_relations WHERE id = :id");
-    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    if (!query.next())
-    {
-        if (query.lastError().isValid())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
+    if (!query.has_value())
         return std::nullopt;
-    }
 
-    return readObjectRelation(query);
+    return readObjectRelation(query.value());
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::int64_t parentObjectId) const

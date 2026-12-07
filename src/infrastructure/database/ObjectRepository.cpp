@@ -1,6 +1,7 @@
 #include "ObjectRepository.h"
 
 #include "DatabaseManager.h"
+#include "DatabaseUtils.h"
 
 #include <QSqlError>
 #include <QSqlQuery>
@@ -54,23 +55,12 @@ std::vector<Object> ObjectRepository::findAllInTrash() const
 
 std::optional<Object> ObjectRepository::findById(std::int64_t id) const
 {
-    QSqlQuery query(database_);
+    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("objects"), id);
 
-    query.prepare("SELECT * FROM objects WHERE id = :id");
-    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(id));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    if (!query.next())
-    {
-        if (query.lastError().isValid())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
+    if (!query.has_value())
         return std::nullopt;
-    }
 
-    return readObject(query);
+    return readObject(query.value());
 }
 
 std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t objectTypeId) const
