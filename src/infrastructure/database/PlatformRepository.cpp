@@ -16,11 +16,7 @@ PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) :
 
 std::vector<Platform> PlatformRepository::findAll() const
 {
-    QSqlQuery query(database_);
-    query.prepare("SELECT * FROM platforms ORDER BY name COLLATE NOCASE ASC, id ASC");
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
+    QSqlQuery query = DatabaseUtils::findAllRecords(database_, QStringLiteral("platforms"));
 
     std::vector<Platform> platforms;
 
@@ -33,23 +29,9 @@ std::vector<Platform> PlatformRepository::findAll() const
     return platforms;
 }
 
-std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
-{
-    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("platforms"), id);
-
-    if (!query.has_value())
-        return std::nullopt;
-
-    return readPlatform(query.value());
-}
-
 std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
 {
-    QSqlQuery query(database_);
-    query.prepare("SELECT * FROM platform_services ORDER BY name COLLATE NOCASE ASC, id ASC");
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
+    QSqlQuery query = DatabaseUtils::findAllRecords(database_, QStringLiteral("platform_services"));
 
     std::vector<PlatformServiceInfo> services;
 
@@ -62,14 +44,14 @@ std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
     return services;
 }
 
+std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
+{
+    return DatabaseUtils::findById(database_, QStringLiteral("platforms"), id, &PlatformRepository::readPlatform);
+}
+
 std::optional<PlatformServiceInfo> PlatformRepository::findServiceById(std::int64_t id) const
 {
-    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("platform_services"), id);
-
-    if (!query.has_value())
-        return std::nullopt;
-
-    return readPlatformServiceInfo(query.value());
+    return DatabaseUtils::findById(database_, QStringLiteral("platform_services"), id, &PlatformRepository::readPlatformServiceInfo);
 }
 
 std::int64_t PlatformRepository::create(const Platform &platform, const std::optional<PlatformServiceInfo> &newService)

@@ -11,7 +11,8 @@
 
 namespace DatabaseUtils
 {
-    inline std::optional<QSqlQuery> findRecordById(const QSqlDatabase &database, const QString &tableName, std::int64_t id)
+    template <typename Entity>
+    std::optional<Entity> findById(const QSqlDatabase &database, const QString &tableName, std::int64_t id, Entity (*readEntity)(const QSqlQuery &))
     {
         if (id <= 0)
             return std::nullopt;
@@ -32,6 +33,24 @@ namespace DatabaseUtils
             return std::nullopt;
         }
 
+        return readEntity(query);
+    }
+
+
+
+
+    
+    inline QSqlQuery findAllRecords(const QSqlDatabase &database, const QString &tableName)
+    {
+        QSqlQuery query(database);
+
+        query.prepare(QStringLiteral("SELECT * FROM %1 ORDER BY name COLLATE NOCASE ASC, id ASC").arg(tableName));
+
+        if (!query.exec())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return query;
     }
+
+    
 }

@@ -55,12 +55,7 @@ std::vector<Object> ObjectRepository::findAllInTrash() const
 
 std::optional<Object> ObjectRepository::findById(std::int64_t id) const
 {
-    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("objects"), id);
-
-    if (!query.has_value())
-        return std::nullopt;
-
-    return readObject(query.value());
+    return DatabaseUtils::findById(database_, QStringLiteral("objects"), id, &ObjectRepository::readObject);
 }
 
 std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t objectTypeId) const

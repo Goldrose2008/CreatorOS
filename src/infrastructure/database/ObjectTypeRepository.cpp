@@ -15,12 +15,7 @@ ObjectTypeRepository::ObjectTypeRepository(const DatabaseManager &databaseManage
 
 std::vector<ObjectType> ObjectTypeRepository::findAll() const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM object_types ORDER BY name COLLATE NOCASE ASC, id ASC");
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
+    QSqlQuery query = DatabaseUtils::findAllRecords(database_, QStringLiteral("object_types"));
 
     std::vector<ObjectType> objectTypes;
 
@@ -35,12 +30,7 @@ std::vector<ObjectType> ObjectTypeRepository::findAll() const
 
 std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
 {
-    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("object_types"), id);
-
-    if (!query.has_value())
-        return std::nullopt;
-    
-    return readObjectType(query.value());
+     return DatabaseUtils::findById(database_, QStringLiteral("object_types"), id, &ObjectTypeRepository::readObjectType);
 }
 
 bool ObjectTypeRepository::existsByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const

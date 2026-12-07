@@ -15,12 +15,7 @@ ObjectRelationRepository::ObjectRelationRepository(const DatabaseManager &databa
 
 std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id) const
 {
-    const auto query = DatabaseUtils::findRecordById(database_, QStringLiteral("object_relations"), id);
-
-    if (!query.has_value())
-        return std::nullopt;
-
-    return readObjectRelation(query.value());
+    return DatabaseUtils::findById(database_, QStringLiteral("object_relations"), id, &ObjectRelationRepository::readObjectRelation);
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::int64_t parentObjectId) const
