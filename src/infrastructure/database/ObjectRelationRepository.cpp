@@ -51,7 +51,7 @@ std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::
     if (query.lastError().isValid())
         throw std::runtime_error(query.lastError().text().toStdString());
     
-        return relations;
+    return relations;
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByChildObjectId(std::int64_t childObjectId) const
