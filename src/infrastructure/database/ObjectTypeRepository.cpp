@@ -26,6 +26,9 @@ std::vector<ObjectType> ObjectTypeRepository::findAll() const
     while (query.next())
         objectTypes.push_back(readObjectType(query));
 
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
     return objectTypes;
 }
 
@@ -40,7 +43,12 @@ std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
         throw std::runtime_error(query.lastError().text().toStdString());
 
     if (!query.next())
+    {
+        if (query.lastError().isValid())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return std::nullopt;
+    }
 
     return readObjectType(query);
 }
@@ -65,7 +73,12 @@ bool ObjectTypeRepository::existsByName(const std::string &name, const std::opti
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
 
-    return query.next();
+    const bool exists = query.next();
+
+    if (!exists && query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
+    return exists;
 }
 
 std::int64_t ObjectTypeRepository::create(const ObjectType &objectType)
