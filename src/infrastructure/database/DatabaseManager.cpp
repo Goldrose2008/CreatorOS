@@ -14,19 +14,18 @@ DatabaseManager::DatabaseManager() : connectionName_(QStringLiteral("CreatorOS.M
 
 DatabaseManager::~DatabaseManager()
 {
-    if (!database_.isValid())
-        return;
-
-    const QString connectionName = database_.connectionName();
-    database_.close();
-    database_ = QSqlDatabase();
-    QSqlDatabase::removeDatabase(connectionName);
+    closeConnection();
 }
 
 bool DatabaseManager::initialize(QString *errorMessage)
 {
-    if (database_.isOpen())
+    if (initialized_ && database_.isOpen())
         return true;
+
+    initialized_ = false;
+
+    if (database_.isValid())
+        closeConnection();
 
     const QString appDataPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 
@@ -96,7 +95,12 @@ bool DatabaseManager::initialize(QString *errorMessage)
         return false;
     }
 
-    return applySchema(errorMessage);
+    if (!applySchema(errorMessage))
+        return false;
+
+    initialized_ = true;
+
+    return true;
 }
 
 QSqlDatabase DatabaseManager::database() const
@@ -288,4 +292,15 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
     }
 
     return true;
+}
+
+void DatabaseManager::closeConnection()
+{
+    if (!database_.isValid())
+        return;
+
+    const QString connectionName = database_.connectionName();
+    database_.close();
+    database_ = QSqlDatabase();
+    QSqlDatabase::removeDatabase(connectionName);
 }

@@ -19,8 +19,10 @@ private:
     bool applySchema(QString *errorMessage);
     static QStringList splitSqlStatements(const QString &sql);
     static bool applyInitialSchema(QSqlDatabase &database, const QString &resourcePath, QString *errorMessage);
+    void closeConnection();
 
     QSqlDatabase database_;
     QString connectionName_;
     QString databasePath_;
+    bool initialized_ = false;
 };
