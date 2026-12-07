@@ -231,7 +231,7 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
     if (!migrationFile.open(QIODevice::ReadOnly))
     {
         if (errorMessage != nullptr)
-            *errorMessage = QStringLiteral("Database migration was not found: ") + resourcePath;
+            *errorMessage = QStringLiteral("Database migration was not found: ") + migrationFile.errorString();
 
         return false;
     }
