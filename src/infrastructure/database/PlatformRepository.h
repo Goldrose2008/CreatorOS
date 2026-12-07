@@ -13,8 +13,8 @@ public:
     explicit PlatformRepository(const DatabaseManager &databaseManager);
 
     std::vector<Platform> findAll() const override;
-    std::optional<Platform> findById(std::int64_t id) const override;
     std::vector<PlatformServiceInfo> findAllServices() const override;
+    std::optional<Platform> findById(std::int64_t id) const override;
     std::optional<PlatformServiceInfo> findServiceById(std::int64_t id) const override;
 
     std::int64_t create(const Platform &platform, const std::optional<PlatformServiceInfo> &newService) override;
