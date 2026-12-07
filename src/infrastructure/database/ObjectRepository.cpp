@@ -26,6 +26,9 @@ std::vector<Object> ObjectRepository::findAllActive() const
     while (query.next())
         objects.push_back(readObject(query));
 
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
     return objects;
 }
 
@@ -43,6 +46,9 @@ std::vector<Object> ObjectRepository::findAllInTrash() const
     while (query.next())
         objects.push_back(readObject(query));
 
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
     return objects;
 }
 
@@ -57,7 +63,12 @@ std::optional<Object> ObjectRepository::findById(std::int64_t id) const
         throw std::runtime_error(query.lastError().text().toStdString());
 
     if (!query.next())
+    {
+        if (query.lastError().isValid())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return std::nullopt;
+    }
 
     return readObject(query);
 }
@@ -76,6 +87,9 @@ std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t obje
 
     while (query.next())
         objects.push_back(readObject(query));
+
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
 
     return objects;
 }
@@ -100,7 +114,12 @@ bool ObjectRepository::existsActiveByName(const std::string &name, const std::op
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
 
-    return query.next();
+    const bool exists = query.next();
+
+    if (!exists && query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
+    return exists;
 }
 
 std::int64_t ObjectRepository::create(const Object &object)
