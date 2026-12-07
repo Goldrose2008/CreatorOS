@@ -116,8 +116,8 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
                 QSqlQuery createServiceQuery(database);
 
                 createServiceQuery.prepare(QStringLiteral(
-                    "INSERT INTO platform_services (name, website_url, normalized_website_url, created_at, updated_at) "
-                    "VALUES (:name, :website_url, :normalized_website_url, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"));
+                    "INSERT INTO platform_services (name, website_url, normalized_website_url) "
+                    "VALUES (:name, :website_url, :normalized_website_url)"));
 
                 createServiceQuery.bindValue(QStringLiteral(":name"), QString::fromUtf8(newService->name.c_str()));
                 createServiceQuery.bindValue(QStringLiteral(":website_url"), QString::fromUtf8(newService->websiteUrl.c_str()));
@@ -137,8 +137,8 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
         QSqlQuery createPlatformQuery(database);
 
         createPlatformQuery.prepare(QStringLiteral(
-            "INSERT INTO platforms (name, service_id, username, profile_url, external_id, created_at, updated_at) "
-            "VALUES (:name, :service_id, :username, :profile_url, :external_id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"));
+            "INSERT INTO platforms (name, service_id, username, profile_url, external_id) "
+            "VALUES (:name, :service_id, :username, :profile_url, :external_id"));
 
         createPlatformQuery.bindValue(QStringLiteral(":name"), QString::fromUtf8(platform.name.c_str()));
         createPlatformQuery.bindValue(QStringLiteral(":service_id"), QVariant::fromValue(serviceId));
@@ -185,8 +185,7 @@ bool PlatformRepository::update(const Platform &platform)
         "service_id = :service_id, "
         "username = :username, "
         "profile_url = :profile_url, "
-        "external_id = :external_id, "
-        "updated_at = CURRENT_TIMESTAMP "
+        "external_id = :external_id "
         "WHERE id = :id"
     ));
 
@@ -238,8 +237,7 @@ bool PlatformRepository::updateService(const PlatformServiceInfo &service)
         throw std::runtime_error("Another platform service already uses this website URL.");
     
     QSqlQuery query(database_);
-    query.prepare(QStringLiteral("UPDATE platform_services SET name = :name, website_url = :website_url, normalized_website_url = :normalized_website_url, updated_at = CURRENT_TIMESTAMP "
-                                 "WHERE id = :id"));
+    query.prepare(QStringLiteral("UPDATE platform_services SET name = :name, website_url = :website_url, normalized_website_url = :normalized_website_url WHERE id = :id"));
     query.bindValue(QStringLiteral(":name"), QString::fromUtf8(service.name.c_str()));
     query.bindValue(QStringLiteral(":website_url"), QString::fromUtf8(service.websiteUrl.c_str()));
     query.bindValue(QStringLiteral(":normalized_website_url"), QString::fromUtf8(service.normalizedWebsiteUrl.c_str()));

@@ -1,6 +1,5 @@
 #include "ObjectTypeService.h"
 
-#include <QDateTime>
 #include <QUuid>
 
 #include <stdexcept>
@@ -63,10 +62,7 @@ ObjectType ObjectTypeService::createObjectType(const ObjectType &sourceObjectTyp
 
     setObjectTypeFields(objectType, sourceObjectType);
 
-    const std::string now = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
     objectType.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
-    objectType.createdAt = now;
-    objectType.updatedAt = now;
 
     return ServiceUtils::createAndLoadEntity(repository_, "Created object type could not be loaded.", objectType);
 }
@@ -80,8 +76,7 @@ bool ObjectTypeService::updateObjectType(const ObjectType &sourceObjectType)
 
     ObjectType objectType = existingObjectType.value();
     setObjectTypeFields(objectType, sourceObjectType);
-    objectType.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
-
+    
     return repository_.update(objectType);
 }
 

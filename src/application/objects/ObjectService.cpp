@@ -1,7 +1,6 @@
 #include "ObjectService.h"
 
 #include <QDate>
-#include <QDateTime>
 #include <QUuid>
 
 #include <stdexcept>
@@ -89,8 +88,6 @@ Object ObjectService::createObject(const Object &sourceObject)
     setObjectFields(object, sourceObject);
 
     object.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
-    object.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
-    object.createdAt = object.updatedAt;
 
     return ServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object);
 }
@@ -105,8 +102,6 @@ bool ObjectService::updateObject(const Object &sourceObject)
     Object object = existingObject.value();
 
     setObjectFields(object, sourceObject);
-
-    object.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
 
     return repository_.update(object);
 }

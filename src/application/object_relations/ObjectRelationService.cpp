@@ -1,6 +1,5 @@
 #include "ObjectRelationService.h"
 
-#include <QDateTime>
 #include <QUuid>
 
 #include <algorithm>
@@ -167,8 +166,6 @@ ObjectRelation ObjectRelationService::createRelation(std::int64_t parentObjectId
     setObjectRelationFields(relation, source);
 
     relation.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
-    relation.createdAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
-    relation.updatedAt = relation.createdAt;
 
     return ServiceUtils::createAndLoadEntity(repository_, "Created object relation could not be loaded.", relation);
 }
@@ -185,10 +182,8 @@ bool ObjectRelationService::updateRelationRole(std::int64_t id, ObjectRelationRo
 
     ObjectRelation relation = existingRelation.value();
     ObjectRelation source = relation;
-
     source.role = role;
     setObjectRelationFields(relation, source);
-    relation.updatedAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();
 
     return repository_.update(relation);
 }

@@ -72,11 +72,7 @@ std::int64_t ObjectTypeRepository::create(const ObjectType &objectType)
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral(
-        "INSERT INTO object_types "
-        "(uuid, name, description, created_at, updated_at) "
-        "VALUES (:uuid, :name, :description, :created_at, :updated_at)"
-    ));
+    query.prepare(QStringLiteral("INSERT INTO object_types (uuid, name, description) VALUES (:uuid, :name, :description)"));
     query.bindValue(QStringLiteral(":uuid"), QString::fromUtf8(objectType.uuid.c_str()));
     query.bindValue(QStringLiteral(":name"), QString::fromUtf8(objectType.name.c_str()));
 
@@ -84,9 +80,6 @@ std::int64_t ObjectTypeRepository::create(const ObjectType &objectType)
         query.bindValue(QStringLiteral(":description"), QString::fromUtf8(objectType.description->c_str()));
     else
         query.bindValue(QStringLiteral(":description"), QVariant());
-
-    query.bindValue(QStringLiteral(":created_at"), QString::fromUtf8(objectType.createdAt.c_str()));
-    query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(objectType.updatedAt.c_str()));
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -101,8 +94,7 @@ bool ObjectTypeRepository::update(const ObjectType &objectType)
     query.prepare(QStringLiteral(
         "UPDATE object_types SET "
         "name = :name, "
-        "description = :description, "
-        "updated_at = :updated_at "
+        "description = :description "
         "WHERE id = :id"
     ));
 
@@ -113,7 +105,6 @@ bool ObjectTypeRepository::update(const ObjectType &objectType)
     else
         query.bindValue(QStringLiteral(":description"), QVariant());
 
-    query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(objectType.updatedAt.c_str()));
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(objectType.id));
 
     if (!query.exec())

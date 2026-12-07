@@ -73,17 +73,12 @@ std::int64_t ObjectRelationRepository::create(const ObjectRelation &relation)
         "uuid, "
         "parent_object_id, "
         "child_object_id, "
-        "role, "
-        "created_at, "
-        "updated_at"
+        "role"
         ") VALUES ("
         ":uuid, "
         ":parent_object_id, "
         ":child_object_id, "
-        ":role, "
-        ":created_at, "
-        ":updated_at"
-        ")"
+        ":role)"
     ));
 
     query.bindValue(QStringLiteral(":uuid"), QString::fromUtf8(relation.uuid.c_str()));
@@ -93,8 +88,6 @@ std::int64_t ObjectRelationRepository::create(const ObjectRelation &relation)
     const std::string roleValue = objectRelationRoleToDatabaseValue(relation.role);
 
     query.bindValue(QStringLiteral(":role"), QString::fromUtf8(roleValue.c_str()));
-    query.bindValue(QStringLiteral(":created_at"), QString::fromUtf8(relation.createdAt.c_str()));
-    query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(relation.updatedAt.c_str()));
 
     if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
@@ -106,17 +99,10 @@ bool ObjectRelationRepository::update(const ObjectRelation &relation)
 {
     QSqlQuery query(database_);
 
-    query.prepare(QStringLiteral(
-        "UPDATE object_relations SET "
-        "role = :role, "
-        "updated_at = :updated_at "
-        "WHERE id = :id"
-    ));
-
+    query.prepare(QStringLiteral("UPDATE object_relations SET role = :role WHERE id = :id"));
     const std::string roleValue = objectRelationRoleToDatabaseValue(relation.role);
 
     query.bindValue(QStringLiteral(":role"), QString::fromUtf8(roleValue.c_str()));
-    query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(relation.updatedAt.c_str()));
     query.bindValue(QStringLiteral(":id"), QVariant::fromValue(relation.id));
 
     if (!query.exec())

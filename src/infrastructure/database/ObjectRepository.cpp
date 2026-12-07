@@ -122,8 +122,6 @@ std::int64_t ObjectRepository::create(const Object &object)
             "description, "
             "deadline_at, "
             "progress, "
-            "created_at, "
-            "updated_at, "
             "deleted_at, "
             "former_object_type_uuid, "
             "former_object_type_name, "
@@ -135,8 +133,6 @@ std::int64_t ObjectRepository::create(const Object &object)
             ":description, "
             ":deadline_at, "
             ":progress, "
-            ":created_at, "
-            ":updated_at, "
             ":deleted_at, "
             ":former_object_type_uuid, "
             ":former_object_type_name, "
@@ -167,9 +163,6 @@ std::int64_t ObjectRepository::create(const Object &object)
             query.bindValue(QStringLiteral(":progress"), object.progress.value());
         else
             query.bindValue(QStringLiteral(":progress"), QVariant());
-
-        query.bindValue(QStringLiteral(":created_at"), QString::fromUtf8(object.createdAt.c_str()));
-        query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(object.updatedAt.c_str()));
 
         if (object.deletedAt.has_value())
             query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
@@ -227,7 +220,6 @@ bool ObjectRepository::update(const Object &object)
             "description = :description, "
             "deadline_at = :deadline_at, "
             "progress = :progress, "
-            "updated_at = :updated_at, "
             "deleted_at = :deleted_at, "
             "former_object_type_uuid = :former_object_type_uuid, "
             "former_object_type_name = :former_object_type_name, "
@@ -256,8 +248,6 @@ bool ObjectRepository::update(const Object &object)
             query.bindValue(QStringLiteral(":progress"), object.progress.value());
         else
             query.bindValue(QStringLiteral(":progress"), QVariant());
-
-        query.bindValue(QStringLiteral(":updated_at"), QString::fromUtf8(object.updatedAt.c_str()));
 
         if (object.deletedAt.has_value())
             query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
