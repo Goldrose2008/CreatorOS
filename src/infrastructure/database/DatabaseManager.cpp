@@ -248,15 +248,13 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
 
         if (!schemaQuery.exec(statement))
         {
+            const QString error = QStringLiteral("Initial schema statement %1 failed: ").arg(statementIndex + 1) + schemaQuery.lastError().text() + QStringLiteral("\nSQL: ") + statement;
+            schemaQuery.finish();
             database.rollback();
 
             if (errorMessage != nullptr)
-                *errorMessage = QStringLiteral("Initial schema statement %1 failed: ")
-                    .arg(statementIndex + 1)
-                    + schemaQuery.lastError().text()
-                    + QStringLiteral("\nSQL: ")
-                    + statement;
-
+                *errorMessage = error;
+            
             return false;
         }
         ++statementIndex;
@@ -266,18 +264,25 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
 
     if (!versionUpdate.exec(QStringLiteral("PRAGMA user_version = 1")))
     {
+        const QString error = versionUpdate.lastError().text();
+        versionUpdate.finish();
         database.rollback();
 
         if (errorMessage != nullptr)
-            *errorMessage = versionUpdate.lastError().text();
+            *errorMessage = error;
 
         return false;
     }
 
+    versionUpdate.finish();
+
     if (!database.commit())
     {
+        const QString error = database.lastError().text();
+        database.rollback();
+
         if (errorMessage != nullptr)
-            *errorMessage = database.lastError().text();
+            *errorMessage = error;
 
         return false;
     }
