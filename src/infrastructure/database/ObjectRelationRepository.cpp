@@ -23,7 +23,12 @@ std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id
         throw std::runtime_error(query.lastError().text().toStdString());
 
     if (!query.next())
+    {
+        if (query.lastError().isValid())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
         return std::nullopt;
+    }
 
     return readObjectRelation(query);
 }
@@ -43,7 +48,10 @@ std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::
     while (query.next())
         relations.push_back(readObjectRelation(query));
 
-    return relations;
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+    
+        return relations;
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByChildObjectId(std::int64_t childObjectId) const
@@ -60,6 +68,9 @@ std::vector<ObjectRelation> ObjectRelationRepository::findByChildObjectId(std::i
 
     while (query.next())
         relations.push_back(readObjectRelation(query));
+
+    if (query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
 
     return relations;
 }
