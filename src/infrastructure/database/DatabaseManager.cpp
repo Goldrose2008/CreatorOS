@@ -65,16 +65,30 @@ bool DatabaseManager::initialize(QString *errorMessage)
     if (!foreignKeysQuery.exec(QStringLiteral("PRAGMA foreign_keys = ON")))
     {
         if (errorMessage != nullptr)
-            *errorMessage = foreignKeysQuery.lastError().text();
+            *errorMessage = QStringLiteral("PRAGMA foreign_keys = ON: ") + foreignKeysQuery.lastError().text();
 
         return false;
     }
 
     QSqlQuery foreignKeysCheckQuery(database_);
 
-    if (!foreignKeysCheckQuery.exec(QStringLiteral("PRAGMA foreign_keys"))
-        || !foreignKeysCheckQuery.next()
-        || foreignKeysCheckQuery.value(0).toInt() != 1)
+    if (!foreignKeysCheckQuery.exec(QStringLiteral("PRAGMA foreign_keys")))
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = QStringLiteral("PRAGMA foreign_keys check (exec): ") + foreignKeysCheckQuery.lastError().text();
+
+        return false;
+    }
+
+    if (!foreignKeysCheckQuery.next())
+    {
+        if (errorMessage != nullptr)
+            *errorMessage = QStringLiteral("PRAGMA foreign_keys check (fetch): ") + foreignKeysCheckQuery.lastError().text();
+
+        return false;
+    }
+
+    if (foreignKeysCheckQuery.value(0).toInt() != 1)
     {
         if (errorMessage != nullptr)
             *errorMessage = QStringLiteral("Failed to enable SQLite foreign keys.");
@@ -102,7 +116,7 @@ bool DatabaseManager::applySchema(QString *errorMessage)
     if (!versionQuery.exec(QStringLiteral("PRAGMA user_version")))
     {
         if (errorMessage != nullptr)
-            *errorMessage = versionQuery.lastError().text();
+            *errorMessage = QStringLiteral("PRAGMA user_version (exec): ") + versionQuery.lastError().text();
 
         return false;
     }
@@ -110,7 +124,7 @@ bool DatabaseManager::applySchema(QString *errorMessage)
     if (!versionQuery.next())
     {
         if (errorMessage != nullptr)
-            *errorMessage = QStringLiteral("Failed to read database schema version.");
+            *errorMessage = QStringLiteral("PRAGMA user_version (fetch): ") + versionQuery.lastError().text();
 
         return false;
     }
@@ -226,6 +240,8 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
 
     const QStringList statements = splitSqlStatements(sql);
 
+    int statementIndex = 0;
+
     for (const QString &statement : statements)
     {
         QSqlQuery schemaQuery(database);
@@ -235,10 +251,15 @@ bool DatabaseManager::applyInitialSchema(QSqlDatabase &database, const QString &
             database.rollback();
 
             if (errorMessage != nullptr)
-                *errorMessage = schemaQuery.lastError().text();
+                *errorMessage = QStringLiteral("Initial schema statement %1 failed: ")
+                    .arg(statementIndex + 1)
+                    + schemaQuery.lastError().text()
+                    + QStringLiteral("\nSQL: ")
+                    + statement;
 
             return false;
         }
+        ++statementIndex;
     }
 
     QSqlQuery versionUpdate(database);
