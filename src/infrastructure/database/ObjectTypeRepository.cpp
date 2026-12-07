@@ -128,12 +128,24 @@ bool ObjectTypeRepository::remove(std::int64_t id)
 
     if (!findQuery.exec())
     {
+        const std::string error = findQuery.lastError().text().toStdString();
+        findQuery.finish();
         database.rollback();
-        throw std::runtime_error(findQuery.lastError().text().toStdString());
+        throw std::runtime_error(error);
     }
 
     if (!findQuery.next())
     {
+        if (findQuery.lastError().isValid())
+        {
+            const std::string error = findQuery.lastError().text().toStdString();
+            findQuery.finish();
+            database.rollback();
+            throw std::runtime_error(error);
+        }
+
+        findQuery.finish();
+
         if (!database.commit())
         {
             const std::string error = database.lastError().text().toStdString();
@@ -165,8 +177,10 @@ bool ObjectTypeRepository::remove(std::int64_t id)
 
     if (!updateObjectsQuery.exec())
     {
+        const std::string error = updateObjectsQuery.lastError().text().toStdString();
+        updateObjectsQuery.finish();
         database.rollback();
-        throw std::runtime_error(updateObjectsQuery.lastError().text().toStdString());
+        throw std::runtime_error(error);
     }
 
     QSqlQuery deleteQuery(database);
@@ -176,8 +190,10 @@ bool ObjectTypeRepository::remove(std::int64_t id)
 
     if (!deleteQuery.exec())
     {
+        const std::string error = deleteQuery.lastError().text().toStdString();
+        deleteQuery.finish();
         database.rollback();
-        throw std::runtime_error(deleteQuery.lastError().text().toStdString());
+        throw std::runtime_error(error);
     }
 
     const bool removed = deleteQuery.numRowsAffected() > 0;
