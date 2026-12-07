@@ -105,195 +105,158 @@ bool ObjectRepository::existsActiveByName(const std::string &name, const std::op
 
 std::int64_t ObjectRepository::create(const Object &object)
 {
-    QSqlDatabase database = database_;
+    QSqlQuery query(database_);
 
-    if (!database.transaction())
-        throw std::runtime_error(database.lastError().text().toStdString());
+    query.prepare(QStringLiteral(
+        "INSERT INTO objects ("
+        "uuid, "
+        "object_type_id, "
+        "name, "
+        "description, "
+        "deadline_at, "
+        "progress, "
+        "deleted_at, "
+        "former_object_type_uuid, "
+        "former_object_type_name, "
+        "deleted_timezone"
+        ") VALUES ("
+        ":uuid, "
+        ":object_type_id, "
+        ":name, "
+        ":description, "
+        ":deadline_at, "
+        ":progress, "
+        ":deleted_at, "
+        ":former_object_type_uuid, "
+        ":former_object_type_name, "
+        ":deleted_timezone"
+        ")"
+    ));
 
-    try
-    {
-        QSqlQuery query(database);
+    query.bindValue(QStringLiteral(":uuid"), QString::fromUtf8(object.uuid.c_str()));
 
-        query.prepare(QStringLiteral(
-            "INSERT INTO objects ("
-            "uuid, "
-            "object_type_id, "
-            "name, "
-            "description, "
-            "deadline_at, "
-            "progress, "
-            "deleted_at, "
-            "former_object_type_uuid, "
-            "former_object_type_name, "
-            "deleted_timezone"
-            ") VALUES ("
-            ":uuid, "
-            ":object_type_id, "
-            ":name, "
-            ":description, "
-            ":deadline_at, "
-            ":progress, "
-            ":deleted_at, "
-            ":former_object_type_uuid, "
-            ":former_object_type_name, "
-            ":deleted_timezone"
-            ")"
-        ));
+    if (object.objectTypeId.has_value())
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(object.objectTypeId.value()));
+    else
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant());
 
-        query.bindValue(QStringLiteral(":uuid"), QString::fromUtf8(object.uuid.c_str()));
+    query.bindValue(QStringLiteral(":name"), QString::fromUtf8(object.name.c_str()));
 
-        if (object.objectTypeId.has_value())
-            query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(object.objectTypeId.value()));
-        else
-            query.bindValue(QStringLiteral(":object_type_id"), QVariant());
+    if (object.description.has_value())
+        query.bindValue(QStringLiteral(":description"), QString::fromUtf8(object.description->c_str()));
+    else
+        query.bindValue(QStringLiteral(":description"), QVariant());
 
-        query.bindValue(QStringLiteral(":name"), QString::fromUtf8(object.name.c_str()));
+    if (object.deadlineAt.has_value())
+        query.bindValue(QStringLiteral(":deadline_at"), QString::fromUtf8(object.deadlineAt->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deadline_at"), QVariant());
 
-        if (object.description.has_value())
-            query.bindValue(QStringLiteral(":description"), QString::fromUtf8(object.description->c_str()));
-        else
-            query.bindValue(QStringLiteral(":description"), QVariant());
+    if (object.progress.has_value())
+        query.bindValue(QStringLiteral(":progress"), object.progress.value());
+    else
+        query.bindValue(QStringLiteral(":progress"), QVariant());
 
-        if (object.deadlineAt.has_value())
-            query.bindValue(QStringLiteral(":deadline_at"), QString::fromUtf8(object.deadlineAt->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deadline_at"), QVariant());
+    if (object.deletedAt.has_value())
+        query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deleted_at"), QVariant());
 
-        if (object.progress.has_value())
-            query.bindValue(QStringLiteral(":progress"), object.progress.value());
-        else
-            query.bindValue(QStringLiteral(":progress"), QVariant());
+    if (object.formerObjectTypeUuid.has_value())
+        query.bindValue(QStringLiteral(":former_object_type_uuid"), QString::fromUtf8(object.formerObjectTypeUuid->c_str()));
+    else
+        query.bindValue(QStringLiteral(":former_object_type_uuid"), QVariant());
 
-        if (object.deletedAt.has_value())
-            query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deleted_at"), QVariant());
+    if (object.formerObjectTypeName.has_value())
+        query.bindValue(QStringLiteral(":former_object_type_name"), QString::fromUtf8(object.formerObjectTypeName->c_str()));
+    else
+        query.bindValue(QStringLiteral(":former_object_type_name"), QVariant());
 
-        if (object.formerObjectTypeUuid.has_value())
-            query.bindValue(QStringLiteral(":former_object_type_uuid"), QString::fromUtf8(object.formerObjectTypeUuid->c_str()));
-        else
-            query.bindValue(QStringLiteral(":former_object_type_uuid"), QVariant());
+    if (object.deletedTimezone.has_value())
+        query.bindValue(QStringLiteral(":deleted_timezone"), QString::fromUtf8(object.deletedTimezone->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deleted_timezone"), QVariant());
 
-        if (object.formerObjectTypeName.has_value())
-            query.bindValue(QStringLiteral(":former_object_type_name"), QString::fromUtf8(object.formerObjectTypeName->c_str()));
-        else
-            query.bindValue(QStringLiteral(":former_object_type_name"), QVariant());
+    if (!query.exec())
+        throw std::runtime_error(query.lastError().text().toStdString());
 
-        if (object.deletedTimezone.has_value())
-            query.bindValue(QStringLiteral(":deleted_timezone"), QString::fromUtf8(object.deletedTimezone->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deleted_timezone"), QVariant());
+    const std::int64_t objectId = query.lastInsertId().toLongLong();
+    query.finish();
 
-        if (!query.exec())
-            throw std::runtime_error(query.lastError().text().toStdString());
-
-        const std::int64_t objectId = query.lastInsertId().toLongLong();
-        query.finish();
-
-        if (!database.commit())
-            throw std::runtime_error(database.lastError().text().toStdString());
-
-        return objectId;
-    }
-    catch (...)
-    {
-        database.rollback();
-        throw;
-    }
+    return objectId;
 }
 
 bool ObjectRepository::update(const Object &object)
 {
-    QSqlDatabase database = database_;
+    QSqlQuery query(database_);
 
-    if (!database.transaction())
-        throw std::runtime_error(database.lastError().text().toStdString());
+    query.prepare(QStringLiteral(
+        "UPDATE objects SET "
+        "object_type_id = :object_type_id, "
+        "name = :name, "
+        "description = :description, "
+        "deadline_at = :deadline_at, "
+        "progress = :progress, "
+        "deleted_at = :deleted_at, "
+        "former_object_type_uuid = :former_object_type_uuid, "
+        "former_object_type_name = :former_object_type_name, "
+        "deleted_timezone = :deleted_timezone "
+        "WHERE id = :id"
+    ));
 
-    try
-    {
-        QSqlQuery query(database);
+    if (object.objectTypeId.has_value())
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(object.objectTypeId.value()));
+    else
+        query.bindValue(QStringLiteral(":object_type_id"), QVariant());
 
-        query.prepare(QStringLiteral(
-            "UPDATE objects SET "
-            "object_type_id = :object_type_id, "
-            "name = :name, "
-            "description = :description, "
-            "deadline_at = :deadline_at, "
-            "progress = :progress, "
-            "deleted_at = :deleted_at, "
-            "former_object_type_uuid = :former_object_type_uuid, "
-            "former_object_type_name = :former_object_type_name, "
-            "deleted_timezone = :deleted_timezone "
-            "WHERE id = :id"
-        ));
+    query.bindValue(QStringLiteral(":name"), QString::fromUtf8(object.name.c_str()));
 
-        if (object.objectTypeId.has_value())
-            query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(object.objectTypeId.value()));
-        else
-            query.bindValue(QStringLiteral(":object_type_id"), QVariant());
+    if (object.description.has_value())
+        query.bindValue(QStringLiteral(":description"), QString::fromUtf8(object.description->c_str()));
+    else
+        query.bindValue(QStringLiteral(":description"), QVariant());
 
-        query.bindValue(QStringLiteral(":name"), QString::fromUtf8(object.name.c_str()));
+    if (object.deadlineAt.has_value())
+        query.bindValue(QStringLiteral(":deadline_at"), QString::fromUtf8(object.deadlineAt->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deadline_at"), QVariant());
 
-        if (object.description.has_value())
-            query.bindValue(QStringLiteral(":description"), QString::fromUtf8(object.description->c_str()));
-        else
-            query.bindValue(QStringLiteral(":description"), QVariant());
+    if (object.progress.has_value())
+        query.bindValue(QStringLiteral(":progress"), object.progress.value());
+    else
+        query.bindValue(QStringLiteral(":progress"), QVariant());
 
-        if (object.deadlineAt.has_value())
-            query.bindValue(QStringLiteral(":deadline_at"), QString::fromUtf8(object.deadlineAt->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deadline_at"), QVariant());
+    if (object.deletedAt.has_value())
+        query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deleted_at"), QVariant());
 
-        if (object.progress.has_value())
-            query.bindValue(QStringLiteral(":progress"), object.progress.value());
-        else
-            query.bindValue(QStringLiteral(":progress"), QVariant());
+    if (object.formerObjectTypeUuid.has_value())
+        query.bindValue(QStringLiteral(":former_object_type_uuid"), QString::fromUtf8(object.formerObjectTypeUuid->c_str()));
+    else
+        query.bindValue(QStringLiteral(":former_object_type_uuid"), QVariant());
 
-        if (object.deletedAt.has_value())
-            query.bindValue(QStringLiteral(":deleted_at"), QString::fromUtf8(object.deletedAt->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deleted_at"), QVariant());
+    if (object.formerObjectTypeName.has_value())
+        query.bindValue(QStringLiteral(":former_object_type_name"), QString::fromUtf8(object.formerObjectTypeName->c_str()));
+    else
+        query.bindValue(QStringLiteral(":former_object_type_name"), QVariant());
 
-        if (object.formerObjectTypeUuid.has_value())
-            query.bindValue(QStringLiteral(":former_object_type_uuid"), QString::fromUtf8(object.formerObjectTypeUuid->c_str()));
-        else
-            query.bindValue(QStringLiteral(":former_object_type_uuid"), QVariant());
+    if (object.deletedTimezone.has_value())
+        query.bindValue(QStringLiteral(":deleted_timezone"), QString::fromUtf8(object.deletedTimezone->c_str()));
+    else
+        query.bindValue(QStringLiteral(":deleted_timezone"), QVariant());
 
-        if (object.formerObjectTypeName.has_value())
-            query.bindValue(QStringLiteral(":former_object_type_name"), QString::fromUtf8(object.formerObjectTypeName->c_str()));
-        else
-            query.bindValue(QStringLiteral(":former_object_type_name"), QVariant());
+    query.bindValue(QStringLiteral(":id"), QVariant::fromValue(object.id));
 
-        if (object.deletedTimezone.has_value())
-            query.bindValue(QStringLiteral(":deleted_timezone"), QString::fromUtf8(object.deletedTimezone->c_str()));
-        else
-            query.bindValue(QStringLiteral(":deleted_timezone"), QVariant());
-
-        query.bindValue(QStringLiteral(":id"), QVariant::fromValue(object.id));
-
-        if (!query.exec())
+    if (!query.exec())
         throw std::runtime_error(query.lastError().text().toStdString());
 
-        if (query.numRowsAffected() <= 0)
-        {
-            database.rollback();
-            return false;
-        }
+    if (query.numRowsAffected() <= 0)
+        return false;
 
-        query.finish();
+    query.finish();
 
-        if (!database.commit())
-            throw std::runtime_error(database.lastError().text().toStdString());
-            
-        return true;
-    }
-    catch (...)
-    {
-        database.rollback();
-        throw;
-    }
-
-    
+    return true;
 }
 
 bool ObjectRepository::removePermanently(std::int64_t id)
