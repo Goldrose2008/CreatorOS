@@ -48,14 +48,20 @@ bool MainWindow::initialize(QString *errorMessage)
     objectRelationService_ = std::make_unique<ObjectRelationService>(*objectRelationRepository_, *objectRepository_);
     platformService_ = std::make_unique<PlatformService>(*platformRepository_);
 
+    QString initializationStage = QStringLiteral("Загрузка ObjectType");
+
     try
     {
+        initializationStage = QStringLiteral("Загрузка ObjectType");
+
         if (objectTypeService_->getAllObjectTypes().empty())
         {
             objectTypeService_->createDefaultObjectTypes();
 
             // Здесь в дальнейшем будут добавляться остальные начальные данные.
         }
+
+        initializationStage = QStringLiteral("Завершение транзакции");
 
         if (!database.commit())
         {
@@ -73,7 +79,7 @@ bool MainWindow::initialize(QString *errorMessage)
         database.rollback();
 
         if (errorMessage != nullptr)
-            *errorMessage = QString::fromUtf8(error.what());
+            *errorMessage = initializationStage + QStringLiteral(": ") + QString::fromUtf8(error.what());
 
         return false;
     }
