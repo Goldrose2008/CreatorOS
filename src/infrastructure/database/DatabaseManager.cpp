@@ -173,6 +173,17 @@ QStringList DatabaseManager::splitSqlStatements(const QString &sql)
         {
             const QString statement = currentStatement.trimmed();
 
+            // Внутренние команды триггера не являются отдельными SQL-запросами.
+            // Завершённый CREATE TRIGGER заканчивается ключевым словом END.
+            const bool isTriggerStatement = statement.contains(QStringLiteral("CREATE TRIGGER"), Qt::CaseInsensitive);
+            const bool isTriggerEnd = statement.endsWith(QStringLiteral("END"), Qt::CaseInsensitive);
+
+            if (isTriggerStatement && !isTriggerEnd)
+            {
+                currentStatement += character;
+                continue;
+            }
+
             if (!statement.isEmpty())
                 statements.append(statement);
 
