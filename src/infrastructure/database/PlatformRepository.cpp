@@ -16,32 +16,12 @@ PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) :
 
 std::vector<Platform> PlatformRepository::findAll() const
 {
-    QSqlQuery query = DatabaseUtils::findAllRecords(database_, QStringLiteral("platforms"));
-
-    std::vector<Platform> platforms;
-
-    while (query.next())
-        platforms.push_back(readPlatform(query));
-    
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return platforms;
+    return DatabaseUtils::findAll(database_, QStringLiteral("platforms"), &PlatformRepository::readPlatform);
 }
 
 std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
 {
-    QSqlQuery query = DatabaseUtils::findAllRecords(database_, QStringLiteral("platform_services"));
-
-    std::vector<PlatformServiceInfo> services;
-
-    while (query.next())
-        services.push_back(readPlatformServiceInfo(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return services;
+    return DatabaseUtils::findAll(database_, QStringLiteral("platform_services"), &PlatformRepository::readPlatformServiceInfo);
 }
 
 std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
