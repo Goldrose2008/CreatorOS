@@ -18,7 +18,7 @@
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
     setWindowTitle(QString::fromLatin1(AppName));
-    resize(1280, 800);
+    resize(AppInitialWindowWidth, AppInitialWindowHeight);
 }
 
 bool MainWindow::initialize(QString *errorMessage)
