@@ -37,10 +37,16 @@ namespace DatabaseUtils
     }
 
     template <typename Entity>
-    std::vector<Entity> findAll(const QSqlDatabase &database, const QString &tableName, Entity (*readEntity)(const QSqlQuery &))
+    std::vector<Entity> findAll(const QSqlDatabase &database, const QString &tableName, Entity (*readEntity)(const QSqlQuery &), const QString &whereClause = QString())
     {
         QSqlQuery query(database);
-        query.prepare(QStringLiteral("SELECT * FROM %1 ORDER BY name COLLATE NOCASE ASC, id ASC").arg(tableName));
+        QString sql = QStringLiteral("SELECT * FROM %1").arg(tableName));
+
+        if (!whereClause.isEmpty())
+            sql += QStringLiteral(" WHERE ") + whereClause;
+        
+        sql += QStringLiteral(" ORDER BY name COLLATE NOCASE ASC, id ASC");
+        query.prepare(sql);
 
         if (!query.exec())
             throw std::runtime_error(query.lastError().text().toStdString());

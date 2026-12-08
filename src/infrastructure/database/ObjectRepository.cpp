@@ -15,42 +15,12 @@ ObjectRepository::ObjectRepository(const DatabaseManager &databaseManager) : dat
 
 std::vector<Object> ObjectRepository::findAllActive() const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM objects WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    std::vector<Object> objects;
-
-    while (query.next())
-        objects.push_back(readObject(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return objects;
+    return DatabaseUtils::findAll(database_, QStringLiteral("objects"), &ObjectRepository::readObject, QStringLiteral("deleted_at IS NULL"));
 }
 
 std::vector<Object> ObjectRepository::findAllInTrash() const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM objects WHERE deleted_at IS NOT NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    std::vector<Object> objects;
-
-    while (query.next())
-        objects.push_back(readObject(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return objects;
+    return DatabaseUtils::findAll(database_, QStringLiteral("objects"), &ObjectRepository::readObject, QStringLiteral("deleted_at IS NOT NULL"));
 }
 
 std::optional<Object> ObjectRepository::findById(std::int64_t id) const

@@ -498,11 +498,12 @@ if (platform.name.empty())
 #### Этап 7.7 метод findAll() - завершён
 метод findAll() нужно сделать аналогично этапу 7.6
 
-#### Этап 7.8 методы findAllActive() и findAllInTrash() - в работе
+#### Этап 7.8 методы findAllActive() и findAllInTrash() - завершён
 в ObjectRepository нужно подумать как из двух функций findAllActive() и findAllInTrash() сделать одну. Я бы добавила объектам признак, что объект находится в корзине и в зависимости от этого признака уже разбивала логику. возможно ли в них использование метода DatabaseUtils::findAll?
 
-#### Этап 7.9 методы findByParentObjectId() и findByChildObjectId()
-в ObjectRelationRepository нужно подумать как унифицировать функции findByParentObjectId() и findByChildObjectId(). возможно ли в них использование метода DatabaseUtils::findAll?
+#### Этап 7.9 методы findByParentObjectId() и findByChildObjectId() - в работе
+1) в ObjectRelationRepository нужно подумать как унифицировать функции findByParentObjectId() и findByChildObjectId(). возможно ли в них использование метода DatabaseUtils::findAll?
+2) так как эти функции ищут все родительские обекты/все дочерние объекты, считаю что логичнее назвать их сооветственно
 
 ### 8. избавится от лямбда функций
 
