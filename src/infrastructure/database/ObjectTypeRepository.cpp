@@ -34,30 +34,12 @@ std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
 
 bool ObjectTypeRepository::existsByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const
 {
-    QSqlQuery query(database_);
-
-    QString sql = QStringLiteral("SELECT 1 FROM object_types WHERE name = :name COLLATE NOCASE");
-
-    if (excludeId.has_value())
-        sql += QStringLiteral(" AND id <> :exclude_id");
-
-    sql += QStringLiteral(" LIMIT 1");
-
-    query.prepare(sql);
-    query.bindValue(QStringLiteral(":name"), QString::fromUtf8(name.c_str()));
-
-    if (excludeId.has_value())
-        query.bindValue(QStringLiteral(":exclude_id"), QVariant::fromValue(excludeId.value()));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    const bool exists = query.next();
-
-    if (!exists && query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return exists;
+    return DatabaseUtils::existsByName(
+        database_,
+        QStringLiteral("object_types"),
+        QString::fromUtf8(name.c_str()),
+        excludeId
+    );
 }
 
 std::int64_t ObjectTypeRepository::create(const ObjectType &objectType)

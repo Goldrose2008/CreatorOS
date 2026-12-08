@@ -53,30 +53,13 @@ std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t obje
 
 bool ObjectRepository::existsActiveByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const
 {
-    QSqlQuery query(database_);
-
-    QString sql = QStringLiteral("SELECT 1 FROM objects WHERE name = :name COLLATE NOCASE AND deleted_at IS NULL");
-
-    if (excludeId.has_value())
-        sql += QStringLiteral(" AND id <> :exclude_id");
-
-    sql += QStringLiteral(" LIMIT 1");
-
-    query.prepare(sql);
-    query.bindValue(QStringLiteral(":name"), QString::fromUtf8(name.c_str()));
-
-    if (excludeId.has_value())
-        query.bindValue(QStringLiteral(":exclude_id"), QVariant::fromValue(excludeId.value()));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    const bool exists = query.next();
-
-    if (!exists && query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return exists;
+    return DatabaseUtils::existsByName(
+        database_,
+        QStringLiteral("objects"),
+        QString::fromUtf8(name.c_str()),
+        excludeId,
+        QStringLiteral("deleted_at IS NULL")
+    );
 }
 
 std::int64_t ObjectRepository::create(const Object &object)

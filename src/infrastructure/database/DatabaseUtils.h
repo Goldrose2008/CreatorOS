@@ -67,7 +67,41 @@ namespace DatabaseUtils
         return entities;
     }
 
+    inline bool existsByName(
+    const QSqlDatabase &database,
+    const QString &tableName,
+    const QString &name,
+    const std::optional<std::int64_t> &excludeId = std::nullopt,
+    const QString &whereClause = QString()
+)
+{
+    QSqlQuery query(database);
+    QString sql = QStringLiteral("SELECT 1 FROM %1 WHERE name = :name COLLATE NOCASE").arg(tableName);
 
+    if (!whereClause.isEmpty())
+        sql += QStringLiteral(" AND ") + whereClause;
+
+    if (excludeId.has_value())
+        sql += QStringLiteral(" AND id <> :exclude_id");
+
+    sql += QStringLiteral(" LIMIT 1");
+
+    query.prepare(sql);
+    query.bindValue(QStringLiteral(":name"), name);
+
+    if (excludeId.has_value())
+        query.bindValue(QStringLiteral(":exclude_id"), QVariant::fromValue(excludeId.value()));
+
+    if (!query.exec())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
+    const bool exists = query.next();
+
+    if (!exists && query.lastError().isValid())
+        throw std::runtime_error(query.lastError().text().toStdString());
+
+    return exists;
+}
 
     
     
