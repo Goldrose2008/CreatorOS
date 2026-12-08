@@ -2,7 +2,6 @@
 
 #include <QUuid>
 
-#include <algorithm>
 #include <stdexcept>
 #include <unordered_set>
 
@@ -133,16 +132,18 @@ void ObjectRelationService::setObjectRelationFields(ObjectRelation &relation, co
 
     const auto existingRelations = repository_.findByParentObjectId(source.parentObjectId);
 
-    const auto duplicate = std::find_if(
-        existingRelations.begin(),
-        existingRelations.end(),
-        [&relation, &source](const ObjectRelation &existingRelation)
-        {
-            return existingRelation.childObjectId == source.childObjectId && existingRelation.id != relation.id;
-        }
-    );
+    bool duplicate = false;
 
-    if (duplicate != existingRelations.end())
+    for (const auto &existingRelation : existingRelations)
+    {
+        if (existingRelation.childObjectId == source.childObjectId && existingRelation.id != relation.id)
+        {
+            duplicate = true;
+            break;
+        }
+    }
+
+    if (duplicate)
         throw std::invalid_argument("The relation already exists.");
 
     if (wouldCreateCycle(source.parentObjectId, source.childObjectId))

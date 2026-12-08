@@ -528,7 +528,7 @@ if (platform.name.empty())
 * при возможности необходимо использовать вариант, при котором нет необходимости использовать лямбда-функцию или встроенный в текущий класс метод
 * если другие варианты невозможны или сильно усложняют код, можно оставить лямбда-функцию с условием, что она небольшая
 
-#### 9.1. ObjectRelationService::setObjectRelationFields - в работе
+#### 9.1 ObjectRelationService::setObjectRelationFields - завершён
 ```
 const auto duplicate = std::find_if(
         existingRelations.begin(),
@@ -540,6 +540,24 @@ const auto duplicate = std::find_if(
     );
 ```
 дополнительно проверь не подходит ли какая-то из функций ApplicationUtils.h для этих целей. Возможно, потребуется немного ее скорректировать, чтобы нужная функция подходила под текущую задачу.
+
+#### 9.2 PlatformService::normalizeWebsiteUrl - в работе
+```
+const auto toLower = [](std::string &value)
+    {
+        std::transform(
+            value.begin(),
+            value.end(),
+            value.begin(),
+            [](unsigned char character)
+            {
+                return static_cast<char>(std::tolower(character));
+            });
+    };
+```
+дополнительно проверь не подходит ли какая-то из функций ApplicationUtils.h для этих целей. Возможно, потребуется немного ее скорректировать, чтобы нужная функция подходила под текущую задачу.
+
+
 
 ### 10. `ui/`
 Пересмотреть структуру и содержание файлов.

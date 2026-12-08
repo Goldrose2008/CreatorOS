@@ -59,9 +59,7 @@ void ObjectTypeService::setObjectTypeFields(ObjectType &objectType, const Object
 ObjectType ObjectTypeService::createObjectType(const ObjectType &sourceObjectType)
 {
     ObjectType objectType;
-
     setObjectTypeFields(objectType, sourceObjectType);
-
     objectType.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
 
     return ServiceUtils::createAndLoadEntity(repository_, "Created object type could not be loaded.", objectType);

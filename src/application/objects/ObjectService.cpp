@@ -84,9 +84,7 @@ void ObjectService::setObjectFields(Object &object, const Object &source) const
 Object ObjectService::createObject(const Object &sourceObject)
 {
     Object object;
-
     setObjectFields(object, sourceObject);
-
     object.uuid = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
 
     return ServiceUtils::createAndLoadEntity(repository_, "Created object could not be loaded.", object);
