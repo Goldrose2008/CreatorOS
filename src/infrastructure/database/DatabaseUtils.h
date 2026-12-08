@@ -36,6 +36,41 @@ namespace DatabaseUtils
         return readEntity(query);
     }
 
+    inline std::optional<std::int64_t> findIdByValue(
+        const QSqlDatabase &database,
+        const QString &tableName,
+        const QString &columnName,
+        const QVariant &value,
+        const std::optional<std::int64_t> &excludeId = std::nullopt
+    )
+    {
+        QSqlQuery query(database);
+        QString sql = QStringLiteral("SELECT id FROM %1 WHERE %2 = :value").arg(tableName, columnName);
+
+        if (excludeId.has_value())
+            sql += QStringLiteral(" AND id <> :exclude_id");
+
+        sql += QStringLiteral(" LIMIT 1");
+        query.prepare(sql);
+        query.bindValue(QStringLiteral(":value"), value);
+
+        if (excludeId.has_value())
+            query.bindValue(QStringLiteral(":exclude_id"), QVariant::fromValue(excludeId.value()));
+
+        if (!query.exec())
+            throw std::runtime_error(query.lastError().text().toStdString());
+
+        if (!query.next())
+        {
+            if (query.lastError().isValid())
+                throw std::runtime_error(query.lastError().text().toStdString());
+
+            return std::nullopt;
+        }
+
+        return query.value("id").toLongLong();
+    }
+
     template <typename Entity>
     std::vector<Entity> findAll(
         const QSqlDatabase &database, 

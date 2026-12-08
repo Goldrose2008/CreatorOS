@@ -64,22 +64,15 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
             if (platform.serviceId != 0)
                 throw std::invalid_argument("A new platform service cannot be combined with an existing service ID.");
 
-            QSqlQuery findServiceQuery(database);
-            findServiceQuery.prepare("SELECT id FROM platform_services WHERE normalized_website_url = :normalized_website_url");
-            findServiceQuery.bindValue(QStringLiteral(":normalized_website_url"), QString::fromUtf8(newService->normalizedWebsiteUrl.c_str()));
+            const auto existingServiceId = DatabaseUtils::findIdByValue(
+                database,
+                QStringLiteral("platform_services"),
+                QStringLiteral("normalized_website_url"),
+                QString::fromUtf8(newService->normalizedWebsiteUrl.c_str())
+            );
 
-            if (!findServiceQuery.exec())
-                throw std::runtime_error(findServiceQuery.lastError().text().toStdString());
-
-            const bool serviceExists = findServiceQuery.next();
-
-            if (!serviceExists && findServiceQuery.lastError().isValid())
-                throw std::runtime_error(findServiceQuery.lastError().text().toStdString());
-
-            if (serviceExists)
-                serviceId = findServiceQuery.value("id").toLongLong();
-
-            findServiceQuery.finish();
+            if (existingServiceId.has_value())
+                serviceId = existingServiceId.value();
 
             if (!serviceExists)
             {
@@ -193,21 +186,13 @@ bool PlatformRepository::updateService(const PlatformServiceInfo &service)
     if (service.id <= 0)
         return false;
 
-    QSqlQuery findConflictQuery(database_);
-
-    findConflictQuery.prepare(QStringLiteral("SELECT id FROM platform_services WHERE normalized_website_url = :normalized_website_url AND id <> :id LIMIT 1"));
-    findConflictQuery.bindValue(QStringLiteral(":normalized_website_url"), QString::fromUtf8(service.normalizedWebsiteUrl.c_str()));
-    findConflictQuery.bindValue(QStringLiteral(":id"), QVariant::fromValue(service.id));
-
-    if (!findConflictQuery.exec())
-        throw std::runtime_error(findConflictQuery.lastError().text().toStdString());
-
-    const bool hasConflict = findConflictQuery.next();
-
-    if (!hasConflict && findConflictQuery.lastError().isValid())
-        throw std::runtime_error(findConflictQuery.lastError().text().toStdString());
-
-    findConflictQuery.finish();
+    const bool hasConflict = DatabaseUtils::findIdByValue(
+        database_,
+        QStringLiteral("platform_services"),
+        QStringLiteral("normalized_website_url"),
+        QString::fromUtf8(service.normalizedWebsiteUrl.c_str()),
+        service.id
+    ).has_value();
 
     if (hasConflict)
         throw std::runtime_error("Another platform service already uses this website URL.");
