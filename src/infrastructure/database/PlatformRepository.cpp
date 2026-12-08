@@ -74,7 +74,7 @@ std::int64_t PlatformRepository::create(const Platform &platform, const std::opt
             if (existingServiceId.has_value())
                 serviceId = existingServiceId.value();
 
-            if (!serviceExists)
+            if (!existingServiceId.has_value())
             {
                 QSqlQuery createServiceQuery(database);
 
