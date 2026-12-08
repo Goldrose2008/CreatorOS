@@ -104,7 +104,6 @@ void ObjectTypesPage::reload()
 
                 sectionLayout->setSpacing(CreatorMetrics::SpacingMedium);
 
-                // Заголовок раскрываемой секции.
                 auto *headerLayout = new QHBoxLayout();
                 auto *expandButton = new QToolButton(section);
                 expandButton->setText(QString::fromStdString(objectType.name));
@@ -127,7 +126,6 @@ void ObjectTypesPage::reload()
                 headerLayout->addWidget(deleteButton);
                 sectionLayout->addLayout(headerLayout);
 
-                // Содержимое раскрываемой секции.
                 auto *detailsWidget = new QWidget(section);
                 auto *detailsLayout = new QVBoxLayout(detailsWidget);
                 detailsLayout->setContentsMargins(0, 0, 0, 0);
@@ -167,7 +165,6 @@ void ObjectTypesPage::reload()
                     }
                 );
 
-                // Переход к inline-редактированию.
                 connect(
                     editButton,
                     &QPushButton::clicked,

@@ -65,7 +65,7 @@ void ObjectService::setObjectFields(Object &object, const Object &source) const
 
     if (source.deadlineAt.has_value())
     {
-        const QDate deadline = QDate::fromString(QString::fromStdString(source.deadlineAt.value()), Qt::ISODate        );
+        const QDate deadline = QDate::fromString(QString::fromStdString(source.deadlineAt.value()), Qt::ISODate);
 
         if (!deadline.isValid() || deadline.toString(Qt::ISODate).toStdString() != source.deadlineAt.value())
             throw std::invalid_argument("Object deadline must be a valid date in YYYY-MM-DD format.");

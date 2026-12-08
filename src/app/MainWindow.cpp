@@ -52,8 +52,6 @@ bool MainWindow::initialize(QString *errorMessage)
 
     try
     {
-        initializationStage = QStringLiteral("Загрузка ObjectType");
-
         if (objectTypeService_->getAllObjectTypes().empty())
         {
             objectTypeService_->createDefaultObjectTypes();
