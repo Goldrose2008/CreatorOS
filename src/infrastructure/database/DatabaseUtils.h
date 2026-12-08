@@ -45,7 +45,7 @@ namespace DatabaseUtils
         const QString &orderByClause = QStringLiteral("name COLLATE NOCASE ASC, id ASC"))
     {
         QSqlQuery query(database);
-        QString sql = QStringLiteral("SELECT * FROM %1").arg(tableName));
+        QString sql = QStringLiteral("SELECT * FROM %1").arg(tableName);
 
         if (!whereClause.isEmpty())
             sql += QStringLiteral(" WHERE ") + whereClause;
