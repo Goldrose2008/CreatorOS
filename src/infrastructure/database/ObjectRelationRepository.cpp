@@ -20,44 +20,24 @@ std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::int64_t parentObjectId) const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM object_relations WHERE parent_object_id = :parent_object_id ORDER BY id ASC");
-    query.bindValue(QStringLiteral(":parent_object_id"), QVariant::fromValue(parentObjectId));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    std::vector<ObjectRelation> relations;
-
-    while (query.next())
-        relations.push_back(readObjectRelation(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-    
-    return relations;
+    return DatabaseUtils::findAll(
+        database_,
+        QStringLiteral("object_relations"),
+        &ObjectRelationRepository::readObjectRelation,
+        QStringLiteral("parent_object_id = %1").arg(parentObjectId),
+        QStringLiteral("id ASC")
+    );
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByChildObjectId(std::int64_t childObjectId) const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM object_relations WHERE child_object_id = :child_object_id ORDER BY id ASC");
-    query.bindValue(QStringLiteral(":child_object_id"), QVariant::fromValue(childObjectId));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    std::vector<ObjectRelation> relations;
-
-    while (query.next())
-        relations.push_back(readObjectRelation(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return relations;
+    return DatabaseUtils::findAll(
+        database_,
+        QStringLiteral("object_relations"),
+        &ObjectRelationRepository::readObjectRelation,
+        QStringLiteral("child_object_id = %1").arg(childObjectId),
+        QStringLiteral("id ASC")
+    );
 }
 
 std::int64_t ObjectRelationRepository::create(const ObjectRelation &relation)
