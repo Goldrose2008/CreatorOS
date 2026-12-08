@@ -146,9 +146,7 @@ bool DatabaseManager::applySchema(QString *errorMessage)
     if (currentVersion != 0)
     {
         if (errorMessage != nullptr)
-        {
             *errorMessage = QStringLiteral("Unsupported database schema version (%1). Delete the old creatoros.sqlite database before starting this version of CreatorOS.").arg(currentVersion);
-        }
 
         return false;
     }

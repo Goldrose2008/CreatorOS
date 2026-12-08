@@ -1,7 +1,5 @@
 #include "PlatformService.h"
 
-#include <algorithm>
-#include <cctype>
 #include <stdexcept>
 
 #include "IPlatformRepository.h"
@@ -139,22 +137,10 @@ std::string PlatformService::normalizeWebsiteUrl(const std::string &websiteUrl)
     if (result.empty())
         throw std::invalid_argument("Website URL cannot be empty.");
 
-    const auto toLower = [](std::string &value)
-    {
-        std::transform(
-            value.begin(),
-            value.end(),
-            value.begin(),
-            [](unsigned char character)
-            {
-                return static_cast<char>(std::tolower(character));
-            });
-    };
-
     if (result.size() >= 7)
     {
         std::string scheme = result.substr(0, 7);
-        toLower(scheme);
+        StringUtils::toLower(scheme);
 
         if (scheme == "http://")
             result.erase(0, 7);
@@ -163,7 +149,7 @@ std::string PlatformService::normalizeWebsiteUrl(const std::string &websiteUrl)
     if (result.size() >= 8)
     {
         std::string scheme = result.substr(0, 8);
-        toLower(scheme);
+        StringUtils::toLower(scheme);
 
         if (scheme == "https://")
             result.erase(0, 8);
@@ -196,7 +182,7 @@ std::string PlatformService::normalizeWebsiteUrl(const std::string &websiteUrl)
     if (host.empty())
         throw std::invalid_argument("Website URL has an invalid host.");
 
-    toLower(host);
+    StringUtils::toLower(host);
 
     if (host.rfind("www.", 0) == 0)
         host.erase(0, 4);

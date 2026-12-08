@@ -541,7 +541,7 @@ const auto duplicate = std::find_if(
 ```
 дополнительно проверь не подходит ли какая-то из функций ApplicationUtils.h для этих целей. Возможно, потребуется немного ее скорректировать, чтобы нужная функция подходила под текущую задачу.
 
-#### 9.2 PlatformService::normalizeWebsiteUrl - в работе
+#### 9.2 PlatformService::normalizeWebsiteUrl - завершён
 ```
 const auto toLower = [](std::string &value)
     {
@@ -557,6 +557,20 @@ const auto toLower = [](std::string &value)
 ```
 дополнительно проверь не подходит ли какая-то из функций ApplicationUtils.h для этих целей. Возможно, потребуется немного ее скорректировать, чтобы нужная функция подходила под текущую задачу.
 
+#### 9.3 EntityCard::addUrl - в работе
+```
+connect(
+        urlText->document()->documentLayout(),
+        &QAbstractTextDocumentLayout::documentSizeChanged,
+        urlText,
+        [urlText](const QSizeF &documentSize)
+        {
+            const int textHeight = qCeil(documentSize.height());
+            urlText->setFixedHeight(textHeight + 2);
+        }
+    );
+```
+Проверь также другие файлы в папке `ui` на наличие такой же или похожей логики.
 
 
 ### 10. `ui/`

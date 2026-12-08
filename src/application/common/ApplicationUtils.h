@@ -30,6 +30,12 @@ namespace StringUtils
     {
         return trim(value).empty();
     }
+
+    inline void toLower(std::string &value)
+    {
+        for (char &character : value)
+            character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+    }
 }
 
 namespace ServiceUtils
