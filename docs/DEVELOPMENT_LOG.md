@@ -504,10 +504,10 @@ if (platform.name.empty())
 #### Этап 7.9 методы findByParentObjectId() и findByChildObjectId() - завершён
 в ObjectRelationRepository нужно подумать как унифицировать функции findByParentObjectId() и findByChildObjectId(). возможно ли в них использование метода DatabaseUtils::findAll?
 
-#### Этап 7.10 метод findActiveByObjectTypeId() - в работе
+#### Этап 7.10 метод findActiveByObjectTypeId() - завершён
 расширить метод DatabaseUtils::findAll для его применения в ObjectRepository::findActiveByObjectTypeId
 
-## Этап 7.10 методы existsActiveByName() и existsByName()
+## Этап 7.11 методы existsActiveByName() и existsByName() - в работе
 Правильно ли я понимаю, что методы ObjectRepository::existsActiveByName и ObjectTypeRepository::existsByName нужны для проверки уникальности имени Object и ObjectType соответственно? 
 Т.к. Object и ObjectType не единственные области, где мы будем проверять имя на уникальность, нужно вынести метод existsByName() в DatabaseUtils. 
 Возможно стоит переименовать метод existsByName() так, чтобы было понятно что имя сущности проверяется на уникальность?
