@@ -15,38 +15,40 @@ ObjectRepository::ObjectRepository(const DatabaseManager &databaseManager) : dat
 
 std::vector<Object> ObjectRepository::findAllActive() const
 {
-    return DatabaseUtils::findAll(database_, QStringLiteral("objects"), &ObjectRepository::readObject, QStringLiteral("deleted_at IS NULL"));
+    return DatabaseUtils::findAll(
+        database_, 
+        QStringLiteral("objects"), 
+        &ObjectRepository::readObject, 
+        QStringLiteral("deleted_at IS NULL"));
 }
 
 std::vector<Object> ObjectRepository::findAllInTrash() const
 {
-    return DatabaseUtils::findAll(database_, QStringLiteral("objects"), &ObjectRepository::readObject, QStringLiteral("deleted_at IS NOT NULL"));
+    return DatabaseUtils::findAll(
+        database_, 
+        QStringLiteral("objects"), 
+        &ObjectRepository::readObject, 
+        QStringLiteral("deleted_at IS NOT NULL")
+    );
 }
 
 std::optional<Object> ObjectRepository::findById(std::int64_t id) const
 {
-    return DatabaseUtils::findById(database_, QStringLiteral("objects"), id, &ObjectRepository::readObject);
+    return DatabaseUtils::findById(
+        database_, 
+        QStringLiteral("objects"), 
+        id, 
+        &ObjectRepository::readObject);
 }
 
 std::vector<Object> ObjectRepository::findActiveByObjectTypeId(std::int64_t objectTypeId) const
 {
-    QSqlQuery query(database_);
-
-    query.prepare("SELECT * FROM objects WHERE object_type_id = :object_type_id AND deleted_at IS NULL ORDER BY name COLLATE NOCASE ASC, id ASC");
-    query.bindValue(QStringLiteral(":object_type_id"), QVariant::fromValue(objectTypeId));
-
-    if (!query.exec())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    std::vector<Object> objects;
-
-    while (query.next())
-        objects.push_back(readObject(query));
-
-    if (query.lastError().isValid())
-        throw std::runtime_error(query.lastError().text().toStdString());
-
-    return objects;
+    return DatabaseUtils::findAll(
+        database_,
+        QStringLiteral("objects"),
+        &ObjectRepository::readObject,
+        QStringLiteral("object_type_id = %1 AND deleted_at IS NULL").arg(objectTypeId)
+    );
 }
 
 bool ObjectRepository::existsActiveByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const

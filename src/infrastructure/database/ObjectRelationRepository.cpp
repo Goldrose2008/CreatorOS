@@ -15,7 +15,11 @@ ObjectRelationRepository::ObjectRelationRepository(const DatabaseManager &databa
 
 std::optional<ObjectRelation> ObjectRelationRepository::findById(std::int64_t id) const
 {
-    return DatabaseUtils::findById(database_, QStringLiteral("object_relations"), id, &ObjectRelationRepository::readObjectRelation);
+    return DatabaseUtils::findById(
+        database_, 
+        QStringLiteral("object_relations"), 
+        id, 
+        &ObjectRelationRepository::readObjectRelation);
 }
 
 std::vector<ObjectRelation> ObjectRelationRepository::findByParentObjectId(std::int64_t parentObjectId) const

@@ -16,22 +16,36 @@ PlatformRepository::PlatformRepository(const DatabaseManager &databaseManager) :
 
 std::vector<Platform> PlatformRepository::findAll() const
 {
-    return DatabaseUtils::findAll(database_, QStringLiteral("platforms"), &PlatformRepository::readPlatform);
+    return DatabaseUtils::findAll(
+        database_, 
+        QStringLiteral("platforms"), 
+        &PlatformRepository::readPlatform);
 }
 
 std::vector<PlatformServiceInfo> PlatformRepository::findAllServices() const
 {
-    return DatabaseUtils::findAll(database_, QStringLiteral("platform_services"), &PlatformRepository::readPlatformServiceInfo);
+    return DatabaseUtils::findAll(
+        database_, 
+        QStringLiteral("platform_services"), 
+        &PlatformRepository::readPlatformServiceInfo);
 }
 
 std::optional<Platform> PlatformRepository::findById(std::int64_t id) const
 {
-    return DatabaseUtils::findById(database_, QStringLiteral("platforms"), id, &PlatformRepository::readPlatform);
+    return DatabaseUtils::findById(
+        database_, 
+        QStringLiteral("platforms"), 
+        id, 
+        &PlatformRepository::readPlatform);
 }
 
 std::optional<PlatformServiceInfo> PlatformRepository::findServiceById(std::int64_t id) const
 {
-    return DatabaseUtils::findById(database_, QStringLiteral("platform_services"), id, &PlatformRepository::readPlatformServiceInfo);
+    return DatabaseUtils::findById(
+        database_, 
+        QStringLiteral("platform_services"), 
+        id, 
+        &PlatformRepository::readPlatformServiceInfo);
 }
 
 std::int64_t PlatformRepository::create(const Platform &platform, const std::optional<PlatformServiceInfo> &newService)

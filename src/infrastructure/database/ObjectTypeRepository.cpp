@@ -15,12 +15,21 @@ ObjectTypeRepository::ObjectTypeRepository(const DatabaseManager &databaseManage
 
 std::vector<ObjectType> ObjectTypeRepository::findAll() const
 {
-    return DatabaseUtils::findAll(database_, QStringLiteral("object_types"), &ObjectTypeRepository::readObjectType);
+    return DatabaseUtils::findAll(
+        database_, 
+        QStringLiteral("object_types"), 
+        &ObjectTypeRepository::readObjectType
+    );
 }
 
 std::optional<ObjectType> ObjectTypeRepository::findById(std::int64_t id) const
 {
-     return DatabaseUtils::findById(database_, QStringLiteral("object_types"), id, &ObjectTypeRepository::readObjectType);
+     return DatabaseUtils::findById(
+         database_, 
+         QStringLiteral("object_types"), 
+         id, 
+         &ObjectTypeRepository::readObjectType
+     );
 }
 
 bool ObjectTypeRepository::existsByName(const std::string &name, const std::optional<std::int64_t> &excludeId) const

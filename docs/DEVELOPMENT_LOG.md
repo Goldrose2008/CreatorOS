@@ -507,6 +507,12 @@ if (platform.name.empty())
 #### Этап 7.10 метод findActiveByObjectTypeId() - в работе
 расширить метод DatabaseUtils::findAll для его применения в ObjectRepository::findActiveByObjectTypeId
 
+## Этап 7.10 методы existsActiveByName() и existsByName()
+Правильно ли я понимаю, что методы ObjectRepository::existsActiveByName и ObjectTypeRepository::existsByName нужны для проверки уникальности имени Object и ObjectType соответственно? 
+Т.к. Object и ObjectType не единственные области, где мы будем проверять имя на уникальность, нужно вынести метод existsByName() в DatabaseUtils. 
+Возможно стоит переименовать метод existsByName() так, чтобы было понятно что имя сущности проверяется на уникальность?
+
+
 ### 8. избавится от лямбда функций
 
 ### 9. проверить код на следы ИИ. нужно чтобы казалось что код написан человеком и не было следов ИИ.
