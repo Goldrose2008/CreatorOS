@@ -19,6 +19,31 @@ namespace CreatorColors
 
     inline const QColor Hover{"#1F2B2F"};
     inline const QColor Active{"#193F3C"};
+
+   // Status colors
+    inline const QColor Success{"#4CCB91"};
+    inline const QColor SuccessSoft{"#1D3A32"};
+
+    inline const QColor Warning{"#E6B85C"};
+    inline const QColor WarningSoft{"#3D3421"};
+
+    inline const QColor Danger{"#F07878"};
+    inline const QColor DangerSoft{"#402629"};
+
+    inline const QColor Info{"#70A7E8"};
+    inline const QColor InfoSoft{"#24354A"};
+
+    enum class TextRole
+    {
+        Primary,
+        Secondary,
+        Muted,
+        Accent,
+        Success,
+        Warning,
+        Danger,
+        Info
+    };
 }
 
 namespace CreatorMetrics
@@ -35,11 +60,50 @@ namespace CreatorMetrics
 
     inline constexpr int CornerRadius = 10;
     inline constexpr int SmallCornerRadius = 7;
+
+    inline constexpr int SmallControlHeight = 32;
+
+    inline constexpr int BorderWidth = 1;
+    inline constexpr int FocusBorderWidth = 2;
 }
 
 namespace CreatorTypography
 {
     inline constexpr char FontFamily[] = "Inter Variable";
+
+    enum class Role
+    {
+        Body,
+        PageTitle,
+        SectionTitle,
+        CardTitle,
+        StateTitle,
+        Description,
+        FieldLabel,
+        HelperText,
+        ErrorText,
+        ButtonText,
+        MenuText,
+        MenuSection
+    };
+
+    inline constexpr double BodySize = 10.0;
+    inline constexpr double PageTitleSize = 24.0;
+    inline constexpr double SectionTitleSize = 14.0;
+    inline constexpr double CardTitleSize = 16.0;
+    inline constexpr double StateTitleSize = 18.0;
+    inline constexpr double DescriptionSize = 10.0;
+    inline constexpr double FieldLabelSize = 10.0;
+    inline constexpr double HelperTextSize = 9.0;
+    inline constexpr double ErrorTextSize = 9.0;
+    inline constexpr double ButtonTextSize = 10.0;
+    inline constexpr double MenuTextSize = 10.0;
+    inline constexpr double MenuSectionSize = 9.0;
+
+    inline constexpr int WeightRegular = 400;
+    inline constexpr int WeightMedium = 500;
+    inline constexpr int WeightSemiBold = 600;
+    inline constexpr int WeightBold = 700;
 }
 
 namespace Icons

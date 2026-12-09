@@ -6,6 +6,7 @@
 #include <QPalette>
 #include <QStringList>
 #include <QStyleFactory>
+#include <QWidget>
 
 #include "StyleResources.h"
 
@@ -41,6 +42,8 @@ void CreatorStyle::polish(QApplication *application)
 
     QFont applicationFont = application->font();
     applicationFont.setFamily(familyName);
+    applicationFont.setPointSizeF(CreatorTypography::BodySize);
+    applicationFont.setWeight(static_cast<QFont::Weight>(CreatorTypography::WeightRegular));
     application->setFont(applicationFont);
 }
 
@@ -65,4 +68,129 @@ void CreatorStyle::polish(QPalette &palette)
     palette.setColor(QPalette::Mid, CreatorColors::Border);
     palette.setColor(QPalette::Dark, CreatorColors::WindowBackground);
     palette.setColor(QPalette::Light, CreatorColors::SurfaceElevated);
+}
+
+void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role role)
+{
+    if (widget == nullptr)
+        return;
+
+    double pointSize = CreatorTypography::BodySize;
+    int weight = CreatorTypography::WeightRegular;
+
+    switch (role)
+    {
+    case CreatorTypography::Role::Body:
+        break;
+
+    case CreatorTypography::Role::PageTitle:
+        pointSize = CreatorTypography::PageTitleSize;
+        weight = CreatorTypography::WeightBold;
+        break;
+
+    case CreatorTypography::Role::SectionTitle:
+        pointSize = CreatorTypography::SectionTitleSize;
+        weight = CreatorTypography::WeightSemiBold;
+        break;
+
+    case CreatorTypography::Role::CardTitle:
+        pointSize = CreatorTypography::CardTitleSize;
+        weight = CreatorTypography::WeightSemiBold;
+        break;
+
+    case CreatorTypography::Role::StateTitle:
+        pointSize = CreatorTypography::StateTitleSize;
+        weight = CreatorTypography::WeightSemiBold;
+        break;
+
+    case CreatorTypography::Role::Description:
+        pointSize = CreatorTypography::DescriptionSize;
+        break;
+
+    case CreatorTypography::Role::FieldLabel:
+        pointSize = CreatorTypography::FieldLabelSize;
+        weight = CreatorTypography::WeightSemiBold;
+        break;
+
+    case CreatorTypography::Role::HelperText:
+        pointSize = CreatorTypography::HelperTextSize;
+        break;
+
+    case CreatorTypography::Role::ErrorText:
+        pointSize = CreatorTypography::ErrorTextSize;
+        weight = CreatorTypography::WeightMedium;
+        break;
+
+    case CreatorTypography::Role::ButtonText:
+        pointSize = CreatorTypography::ButtonTextSize;
+        weight = CreatorTypography::WeightSemiBold;
+        break;
+
+    case CreatorTypography::Role::MenuText:
+        pointSize = CreatorTypography::MenuTextSize;
+        weight = CreatorTypography::WeightMedium;
+        break;
+
+    case CreatorTypography::Role::MenuSection:
+        pointSize = CreatorTypography::MenuSectionSize;
+        weight = CreatorTypography::WeightBold;
+        break;
+    }
+
+    QFont font = widget->font();
+    font.setFamily(QString::fromLatin1(CreatorTypography::FontFamily));
+    font.setPointSizeF(pointSize);
+    font.setWeight(static_cast<QFont::Weight>(weight));
+
+    widget->setFont(font);
+}
+
+void CreatorStyle::applyTextRole(QWidget *widget, CreatorColors::TextRole role)
+{
+    if (widget == nullptr)
+        return;
+
+    QColor color = CreatorColors::TextPrimary;
+
+    switch (role)
+    {
+    case CreatorColors::TextRole::Primary:
+        color = CreatorColors::TextPrimary;
+        break;
+
+    case CreatorColors::TextRole::Secondary:
+        color = CreatorColors::TextSecondary;
+        break;
+
+    case CreatorColors::TextRole::Muted:
+        color = CreatorColors::TextMuted;
+        break;
+
+    case CreatorColors::TextRole::Accent:
+        color = CreatorColors::Accent;
+        break;
+
+    case CreatorColors::TextRole::Success:
+        color = CreatorColors::Success;
+        break;
+
+    case CreatorColors::TextRole::Warning:
+        color = CreatorColors::Warning;
+        break;
+
+    case CreatorColors::TextRole::Danger:
+        color = CreatorColors::Danger;
+        break;
+
+    case CreatorColors::TextRole::Info:
+        color = CreatorColors::Info;
+        break;
+    }
+
+    QPalette palette = widget->palette();
+    palette.setColor(QPalette::WindowText, color);
+    palette.setColor(QPalette::Text, color);
+    palette.setColor(QPalette::ButtonText, color);
+
+    widget->setPalette(palette);
 }
