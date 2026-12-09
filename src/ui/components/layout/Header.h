@@ -4,6 +4,7 @@
 
 class QLabel;
 class QHBoxLayout;
+class QString;
 
 class Header final : public QWidget
 {

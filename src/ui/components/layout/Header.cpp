@@ -3,6 +3,7 @@
 #include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPalette>
 #include <QVBoxLayout>
 
 #include "../../style/StyleResources.h"
@@ -30,7 +31,8 @@ Header::Header(QWidget *parent)
     descriptionPalette.setColor(QPalette::WindowText, CreatorColors::TextSecondary);
     descriptionLabel_->setPalette(descriptionPalette);
     descriptionLabel_->setWordWrap(true);
-    
+    descriptionLabel_->setVisible(false);
+
     textLayout->addWidget(titleLabel_);
     textLayout->addWidget(descriptionLabel_);
 

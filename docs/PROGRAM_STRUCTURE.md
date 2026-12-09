@@ -146,11 +146,12 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/components/forms/ConfirmModal.h + ConfirmModal.cpp` | Реализация общего layout, текста подтверждения, кнопок подтверждения/отмены и выполнения переданного callback только после подтверждения. |
 
 ### Layout
+В этой папке распологаются универсальные компоненты, которые формируют структуру и компоновку пользовательского интерфейса.
 
-`/Header` - Заголовок.
+`/Header` - Заголовок всех страниц приложения.
 
-| Файл | Назначение |
-|---|---|
+
+
 | `src/ui/components/layout/Panel.h + Panel.cpp` | Panel через `SurfaceWidget` с цветом обычной поверхности. |
 | `src/ui/components/layout/Card.h + Card.cpp` | Card с elevated-вариантом поверхности. |
 | `src/ui/components/layout/Section.h + Section.cpp` | Section. |
