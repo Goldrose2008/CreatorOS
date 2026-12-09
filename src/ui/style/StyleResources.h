@@ -5,6 +5,18 @@
 
 namespace CreatorColors
 {
+    enum class TextRole
+    {
+        Primary,
+        Secondary,
+        Muted,
+        Accent,
+        Success,
+        Warning,
+        Danger,
+        Info
+    };
+
     inline const QColor WindowBackground{"#0F1417"};
     inline const QColor Surface{"#151D21"};
     inline const QColor SurfaceElevated{"#1B252A"};
@@ -33,17 +45,10 @@ namespace CreatorColors
     inline const QColor Info{"#70A7E8"};
     inline const QColor InfoSoft{"#24354A"};
 
-    enum class TextRole
-    {
-        Primary,
-        Secondary,
-        Muted,
-        Accent,
-        Success,
-        Warning,
-        Danger,
-        Info
-    };
+    // Disabled state
+    inline const QColor TextDisabled{"#526360"};
+    inline const QColor SurfaceDisabled{"#182125"};
+    inline const QColor BorderDisabled{"#253034"};
 }
 
 namespace CreatorMetrics

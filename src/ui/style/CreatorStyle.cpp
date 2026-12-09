@@ -68,6 +68,20 @@ void CreatorStyle::polish(QPalette &palette)
     palette.setColor(QPalette::Mid, CreatorColors::Border);
     palette.setColor(QPalette::Dark, CreatorColors::WindowBackground);
     palette.setColor(QPalette::Light, CreatorColors::SurfaceElevated);
+
+    // Disabled state
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, CreatorColors::TextDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::Text, CreatorColors::TextDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, CreatorColors::TextDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, CreatorColors::TextDisabled);
+
+    palette.setColor(QPalette::Disabled, QPalette::Window, CreatorColors::SurfaceDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::Base, CreatorColors::SurfaceDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::Button, CreatorColors::SurfaceDisabled);
+
+    palette.setColor(QPalette::Disabled, QPalette::Mid, CreatorColors::BorderDisabled);
+    palette.setColor(QPalette::Disabled, QPalette::Highlight, CreatorColors::AccentSoft);
+    palette.setColor(QPalette::Disabled, QPalette::HighlightedText, CreatorColors::TextDisabled);
 }
 
 void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role role)
