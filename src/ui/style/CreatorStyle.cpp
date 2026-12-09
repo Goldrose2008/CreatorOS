@@ -4,7 +4,9 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QLineEdit>
+#include <QPainter>
 #include <QPalette>
+#include <QStyleOption>
 #include <QStringList>
 #include <QStyleFactory>
 #include <QWidget>
@@ -114,6 +116,9 @@ int CreatorStyle::pixelMetric(QStyle::PixelMetric metric, const QStyleOption *op
 
     case QStyle::PM_LargeIconSize:
         return CreatorMetrics::IconSizeLarge;
+    
+    case QStyle::PM_ToolBarIconSize:
+        return CreatorMetrics::IconSizeMedium;
 
     default:
         return QProxyStyle::pixelMetric(metric, option, widget);
@@ -125,14 +130,87 @@ QSize CreatorStyle::sizeFromContents(QStyle::ContentsType type, const QStyleOpti
     QSize size = QProxyStyle::sizeFromContents(type, option, contentsSize, widget);
 
     if (type != QStyle::CT_PushButton)
-        return size;
+    {
+        const int defaultMargin = QProxyStyle::pixelMetric(QStyle::PM_ButtonMargin, option, widget);
 
-    const int defaultMargin = QProxyStyle::pixelMetric(QStyle::PM_ButtonMargin, option, widget);
-
-    size.rwidth() += 2 * (CreatorMetrics::ButtonHorizontalPadding - defaultMargin);
-    size.rheight() += 2 * (CreatorMetrics::ButtonVerticalPadding - defaultMargin);
+        size.rwidth() += 2 * (CreatorMetrics::ButtonHorizontalPadding - defaultMargin);
+        size.rheight() += 2 * (CreatorMetrics::ButtonVerticalPadding - defaultMargin);
+        size.setHeight(qMax(size.height(), CreatorMetrics::ControlHeight));
+    }
+    else if (type == QStyle::CT_ToolButton)
+    {
+        size.setHeight(qMax(size.height(), CreatorMetrics::SmallControlHeight));
+    }
+    else if (type == QStyle::CT_LineEdit || type == QStyle::CT_ComboBox || type == QStyle::CT_SpinBox)
+    {
+        size.setHeight(qMax(size.height(), CreatorMetrics::ControlHeight));
+    }
 
     return size;
+}
+
+void CreatorStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    if (option == nullptr || painter == nullptr)
+    {
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+        return;
+    }
+
+    const bool isButton = element == QStyle::PE_PanelButtonCommand || element == QStyle::PE_PanelButtonTool;
+    const bool isLineEdit = element == QStyle::PE_PanelLineEdit;
+
+    if (!isButton && !isLineEdit)
+    {
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+        return;
+    }
+
+    const bool enabled = option->state.testFlag(QStyle::State_Enabled);
+    const bool hovered = option->state.testFlag(QStyle::State_MouseOver);
+    const bool pressed = option->state.testFlag(QStyle::State_Sunken);
+    const bool focused = option->state.testFlag(QStyle::State_HasFocus);
+
+    QColor background;
+    QColor border = CreatorColors::Border;
+
+    if (!enabled)
+    {
+        background = isButton ? CreatorColors::SurfaceDisabled : CreatorColors::SurfaceDisabled;
+        border = CreatorColors::BorderDisabled;
+    }
+    else if (isLineEdit)
+    {
+        background = CreatorColors::Surface;
+    }
+    else if (pressed || option->state.testFlag(QStyle::State_On))
+    {
+        background = CreatorColors::Active;
+    }
+    else if (hovered)
+    {
+        background = CreatorColors::Hover;
+    }
+    else
+    {
+        background = option->palette.color(QPalette::Button);
+    }
+
+    const int borderWidth = focused ? CreatorMetrics::FocusBorderWidth : CreatorMetrics::BorderWidth;
+
+    if (enabled && focused)
+        border = CreatorColors::Accent;
+
+    const qreal radius = element == QStyle::PE_PanelButtonTool ? CreatorMetrics::SmallCornerRadius : CreatorMetrics::CornerRadius;
+    const qreal halfBorder = borderWidth / 2.0;
+    const QRectF rect = QRectF(option->rect).adjusted(halfBorder, halfBorder, -halfBorder, -halfBorder);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setBrush(background);
+    painter->setPen(QPen(border, borderWidth));
+    painter->drawRoundedRect(rect, radius, radius);
+    painter->restore();
 }
 
 void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role role)
