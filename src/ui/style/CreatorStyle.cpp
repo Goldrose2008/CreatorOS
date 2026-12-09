@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QFont>
 #include <QFontDatabase>
+#include <QFontInfo>
 #include <QPalette>
 #include <QStringList>
 #include <QStyleFactory>
@@ -16,6 +17,8 @@ CreatorStyle::CreatorStyle() : QProxyStyle(QStyleFactory::create("Fusion"))
 
 void CreatorStyle::polish(QApplication *application)
 {
+    qDebug() << "CreatorStyle::polish(QApplication*) called";
+
     QProxyStyle::polish(application);
 
     const int fontId = QFontDatabase::addApplicationFont(":/fonts/InterVariable.ttf");
@@ -34,15 +37,24 @@ void CreatorStyle::polish(QApplication *application)
     const QString familyName = QString::fromLatin1(CreatorTypography::FontFamily);
     const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
 
+    qDebug() << "Inter font families returned by Qt:" << families;
+
     if (!families.contains(familyName))
     {
         qWarning() << "Inter font family was not found.";
         return;
     }
 
+    qDebug() << "Inter font families:" << families;
+
     QFont applicationFont = application->font();
     applicationFont.setFamily(familyName);
     application->setFont(applicationFont);
+
+    const QFontInfo fontInfo(application->font());
+    qDebug() << "Application font:" << application->font().family();
+    qDebug() << "Resolved font:" << fontInfo.family();
+    qDebug() << "Exact font match:" << fontInfo.exactMatch();
 }
 
 void CreatorStyle::polish(QPalette &palette)

@@ -39,7 +39,7 @@ namespace CreatorMetrics
 
 namespace CreatorTypography
 {
-    inline constexpr char FontFamily[] = "Inter";
+    inline constexpr char FontFamily[] = "Inter Variable";
 }
 
 namespace Icons
