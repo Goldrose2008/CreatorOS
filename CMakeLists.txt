@@ -67,8 +67,6 @@ qt_add_executable(CreatorOS
     src/infrastructure/database/PlatformRepository.cpp
     src/infrastructure/database/PlatformRepository.h
 
-    src/ui/components/entity/EntityHeader.cpp
-    src/ui/components/entity/EntityHeader.h
     src/ui/components/entity/EntityCard.cpp
     src/ui/components/entity/EntityCard.h
     src/ui/components/entity/EntityDetails.cpp
@@ -92,8 +90,8 @@ qt_add_executable(CreatorOS
     src/ui/components/layout/Card.h
     src/ui/components/layout/Section.cpp
     src/ui/components/layout/Section.h
-    src/ui/components/layout/PageHeader.cpp
-    src/ui/components/layout/PageHeader.h
+    src/ui/components/layout/Header.cpp
+    src/ui/components/layout/Header.h
     src/ui/components/layout/Toolbar.cpp
     src/ui/components/layout/Toolbar.h
 

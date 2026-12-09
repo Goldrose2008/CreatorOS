@@ -13,7 +13,7 @@
 #include "ObjectEditorDialog.h"
 #include "../../components/entity/EntityCard.h"
 #include "../../components/entity/EntityList.h"
-#include "../../components/layout/PageHeader.h"
+#include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/objects/ObjectService.h"
@@ -38,7 +38,7 @@ ObjectsPage::ObjectsPage(
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(CreatorMetrics::SpacingXLarge);
 
-    auto *header = new PageHeader(this);
+    auto *header = new Header(this);
     header->setTitle(localization_.text(QStringLiteral("objects")));
     header->setDescription(localization_.text(QStringLiteral("objects.description")));
 
@@ -113,10 +113,7 @@ void ObjectsPage::reload()
                     const auto typeIterator = objectTypeNames.constFind(object.objectTypeId.value());
 
                     if (typeIterator != objectTypeNames.cend())
-                    {
                         auto *typeLabel = new QLabel(localization_.text(QStringLiteral("objects.type")) + QStringLiteral(": ") + typeIterator.value(), item);
-                        item->addMetaWidget(typeLabel);
-                    }
                 }
 
                 if (object.progress.has_value())

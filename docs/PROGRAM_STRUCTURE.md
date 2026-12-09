@@ -128,7 +128,6 @@ UI-компоненты, страницы, навигация, shell и визу
 | Файл | Назначение |
 |---|---|
 | `src/ui/components/entity/EntityCard.h + EntityCard.cpp` | Реализация общего каркаса и UI-поведения `EntityCard`: заголовок, описание, статус, прогресс, метаданные, дополнительные области и действия. |
-| `src/ui/components/entity/EntityHeader.h + EntityHeader.cpp` | Реализация заголовка сущности с названием, описанием, status widget, metadata и action widgets. |
 | `src/ui/components/entity/EntityDetails.h + EntityDetails.cpp` | Реализация общей структуры `EntityDetails`: navigation, header, состояния, summary/info, actions. |
 | `src/ui/components/entity/EntityList.h + EntityList.cpp` | Реализация списка сущностей: добавление и очистка элементов, подсчёт текущего количества; размещён рядом с общими entity-компонентами. |
 
@@ -148,12 +147,13 @@ UI-компоненты, страницы, навигация, shell и визу
 
 ### Layout
 
+`/Header` - Заголовок.
+
 | Файл | Назначение |
 |---|---|
 | `src/ui/components/layout/Panel.h + Panel.cpp` | Panel через `SurfaceWidget` с цветом обычной поверхности. |
 | `src/ui/components/layout/Card.h + Card.cpp` | Card с elevated-вариантом поверхности. |
 | `src/ui/components/layout/Section.h + Section.cpp` | Section. |
-| `src/ui/components/layout/PageHeader.h + PageHeader.cpp` | PageHeader. |
 | `src/ui/components/layout/Toolbar.h + Toolbar.cpp` | Toolbar и его методов добавления widgets/stretch. |
 
 ### Navigation

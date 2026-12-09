@@ -1,4 +1,4 @@
-#include "PageHeader.h"
+#include "Header.h"
 
 #include <QFont>
 #include <QHBoxLayout>
@@ -7,14 +7,13 @@
 
 #include "../../style/StyleResources.h"
 
-PageHeader::PageHeader(QWidget *parent)
+Header::Header(QWidget *parent)
     : QWidget(parent),
       titleLabel_(new QLabel(this)),
       descriptionLabel_(new QLabel(this)),
       layout_(new QHBoxLayout(this))
 {
     auto *textLayout = new QVBoxLayout();
-
     textLayout->setContentsMargins(0, 0, 0, 0);
     textLayout->setSpacing(CreatorMetrics::SpacingSmall);
 
@@ -40,18 +39,18 @@ PageHeader::PageHeader(QWidget *parent)
     layout_->addLayout(textLayout, 1);
 }
 
-void PageHeader::setTitle(const QString &title)
+void Header::setTitle(const QString &title)
 {
     titleLabel_->setText(title);
 }
 
-void PageHeader::setDescription(const QString &description)
+void Header::setDescription(const QString &description)
 {
     descriptionLabel_->setText(description);
     descriptionLabel_->setVisible(!description.isEmpty());
 }
 
-void PageHeader::addAction(QWidget *widget)
+void Header::addAction(QWidget *widget)
 {
     if (widget == nullptr)
         return;

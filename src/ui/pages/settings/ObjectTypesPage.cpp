@@ -19,7 +19,7 @@
 #include "ObjectTypeEditorDialog.h"
 #include "../../components/entity/EntityList.h"
 #include "../../components/forms/ConfirmModal.h"
-#include "../../components/layout/PageHeader.h"
+#include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/object_types/ObjectTypeService.h"
@@ -39,7 +39,7 @@ ObjectTypesPage::ObjectTypesPage(
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(CreatorMetrics::SpacingXLarge);
 
-    auto *header = new PageHeader(this);
+    auto *header = new Header(this);
     header->setTitle(localization_.text(QStringLiteral("object_types")));
     header->setDescription(localization_.text(QStringLiteral("object_types.description")));
 

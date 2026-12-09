@@ -5,12 +5,12 @@
 class QLabel;
 class QHBoxLayout;
 
-class PageHeader final : public QWidget
+class Header final : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit PageHeader(QWidget *parent = nullptr);
+    explicit Header(QWidget *parent = nullptr);
 
     void setTitle(const QString &title);
     void setDescription(const QString &description);

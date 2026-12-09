@@ -14,7 +14,7 @@
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/entity/EntityCard.h"
 #include "../../components/entity/EntityList.h"
-#include "../../components/layout/PageHeader.h"
+#include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/platforms/PlatformService.h"
@@ -31,7 +31,7 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(CreatorMetrics::SpacingXLarge);
 
-    auto *header = new PageHeader(this);
+    auto *header = new Header(this);
     header->setTitle(localization_.text(QStringLiteral("platforms")));
     header->setDescription(localization_.text(QStringLiteral("platforms.description")));
 
@@ -98,12 +98,6 @@ void PlatformsPage::reload()
 
                 if (platform.externalId.has_value())
                     metadata.append(localization_.text(QStringLiteral("platform.field.external_id")) + QStringLiteral(": ") + QString::fromStdString(platform.externalId.value()));
-
-                if (!metadata.isEmpty())
-                {
-                    auto *metadataLabel = new QLabel(metadata.join(QStringLiteral(" · ")), item);
-                    item->addMetaWidget(metadataLabel);
-                }
 
                 if (platform.profileUrl.has_value())
                     item->addUrl(QString::fromStdString(platform.profileUrl.value()));

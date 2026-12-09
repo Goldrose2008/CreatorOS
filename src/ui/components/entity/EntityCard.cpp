@@ -93,7 +93,6 @@ void EntityCard::setDeadline(const QString &label, const QString &value)
 
     auto *deadlineLabel = new QLabel(this);
     deadlineLabel->setText(label + QStringLiteral(": ") + value);
-    addMetaWidget(deadlineLabel);
 }
 
 void EntityCard::setProgress(int value)
@@ -119,16 +118,6 @@ void EntityCard::addContentWidget(QWidget *widget)
 
     widget->setParent(this);
     contentWidgetsLayout_->addWidget(widget);
-}
-
-void EntityCard::addMetaWidget(QWidget *widget)
-{
-    if (widget == nullptr)
-        return;
-
-    widget->setParent(this);
-    const int insertIndex = metaLayout_->count() - 1;
-    metaLayout_->insertWidget(insertIndex, widget);
 }
 
 void EntityCard::addUrl(const QString &url)
