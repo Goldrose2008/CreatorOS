@@ -1,12 +1,48 @@
 #include "CreatorStyle.h"
 
+#include <QApplication>
+#include <QDebug>
+#include <QFont>
+#include <QFontDatabase>
 #include <QPalette>
+#include <QStringList>
 #include <QStyleFactory>
 
 #include "StyleResources.h"
 
 CreatorStyle::CreatorStyle() : QProxyStyle(QStyleFactory::create("Fusion"))
 {
+}
+
+void CreatorStyle::polish(QApplication *application)
+{
+    QProxyStyle::polish(application);
+
+    const int fontId = QFontDatabase::addApplicationFont(":/fonts/InterVariable.ttf");
+
+    if (fontId < 0)
+    {
+        qWarning() << "Failed to load Inter font.";
+        return;
+    }
+
+    const int italicFontId = QFontDatabase::addApplicationFont(":/fonts/InterVariable-Italic.ttf");
+
+    if (italicFontId < 0)
+        qWarning() << "Failed to load Inter italic font.";
+
+    const QString familyName = QString::fromLatin1(CreatorTypography::FontFamily);
+    const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
+
+    if (!families.contains(familyName))
+    {
+        qWarning() << "Inter font family was not found.";
+        return;
+    }
+
+    QFont applicationFont = application->font();
+    applicationFont.setFamily(familyName);
+    application->setFont(applicationFont);
 }
 
 void CreatorStyle::polish(QPalette &palette)

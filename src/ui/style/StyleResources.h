@@ -37,6 +37,11 @@ namespace CreatorMetrics
     inline constexpr int SmallCornerRadius = 7;
 }
 
+namespace CreatorTypography
+{
+    inline constexpr char FontFamily[] = "Inter";
+}
+
 namespace Icons
 {
     enum class IconId

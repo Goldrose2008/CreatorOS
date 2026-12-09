@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/fonts">
+        <file alias="InterVariable.ttf">fonts/InterVariable.ttf</file>
+        <file alias="InterVariable-Italic.ttf">fonts/InterVariable-Italic.ttf</file>
+        <file alias="LICENSE.txt">fonts/LICENSE.txt</file>
+    </qresource>
+</RCC>

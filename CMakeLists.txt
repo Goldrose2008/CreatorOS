@@ -142,9 +142,9 @@ qt_add_executable(CreatorOS
     src/ui/style/StyleResources.cpp
     src/ui/style/StyleResources.h
 
-    resources/localization.qrc
     resources/database.qrc
-
+    resources/fonts.qrc
+    resources/localization.qrc
 )
 
 qt_add_executable(CreatorOSLocalization
