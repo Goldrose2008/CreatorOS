@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QFont>
 #include <QFontDatabase>
+#include <QLineEdit>
 #include <QPalette>
 #include <QStringList>
 #include <QStyleFactory>
@@ -82,6 +83,23 @@ void CreatorStyle::polish(QPalette &palette)
     palette.setColor(QPalette::Disabled, QPalette::Mid, CreatorColors::BorderDisabled);
     palette.setColor(QPalette::Disabled, QPalette::Highlight, CreatorColors::AccentSoft);
     palette.setColor(QPalette::Disabled, QPalette::HighlightedText, CreatorColors::TextDisabled);
+}
+
+void CreatorStyle::polish(QWidget *widget)
+{
+    QProxyStyle::polish(widget);
+
+    auto *lineEdit = qobject_cast<QLineEdit *>(widget);
+
+    if (lineEdit == nullptr)
+        return;
+
+    lineEdit->setTextMargins(
+        CreatorMetrics::InputHorizontalPadding,
+        CreatorMetrics::InputVerticalPadding,
+        CreatorMetrics::InputHorizontalPadding,
+        CreatorMetrics::InputVerticalPadding
+    );
 }
 
 int CreatorStyle::pixelMetric(QStyle::PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
