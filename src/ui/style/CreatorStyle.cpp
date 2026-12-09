@@ -77,6 +77,7 @@ void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role 
 
     double pointSize = CreatorTypography::BodySize;
     int weight = CreatorTypography::WeightRegular;
+    bool italic = false;
 
     switch (role)
     {
@@ -105,6 +106,7 @@ void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role 
 
     case CreatorTypography::Role::Description:
         pointSize = CreatorTypography::DescriptionSize;
+        italic = true;
         break;
 
     case CreatorTypography::Role::FieldLabel:
@@ -140,6 +142,7 @@ void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role 
     QFont font = widget->font();
     font.setFamily(QString::fromLatin1(CreatorTypography::FontFamily));
     font.setPointSizeF(pointSize);
+    font.setItalic(italic);
     font.setWeight(static_cast<QFont::Weight>(weight));
 
     widget->setFont(font);
