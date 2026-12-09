@@ -70,6 +70,19 @@ namespace CreatorMetrics
 
     inline constexpr int BorderWidth = 1;
     inline constexpr int FocusBorderWidth = 2;
+
+    // Button padding
+    inline constexpr int ButtonHorizontalPadding = 16;
+    inline constexpr int ButtonVerticalPadding = 8;
+
+    // Input padding
+    inline constexpr int InputHorizontalPadding = 12;
+    inline constexpr int InputVerticalPadding = 8;
+
+    // Icon sizes
+    inline constexpr int IconSizeSmall = 16;
+    inline constexpr int IconSizeMedium = 20;
+    inline constexpr int IconSizeLarge = 24;
 }
 
 namespace CreatorTypography
