@@ -84,6 +84,39 @@ void CreatorStyle::polish(QPalette &palette)
     palette.setColor(QPalette::Disabled, QPalette::HighlightedText, CreatorColors::TextDisabled);
 }
 
+int CreatorStyle::pixelMetric(QStyle::PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
+{
+    switch (metric)
+    {
+    case QStyle::PM_ButtonIconSize:
+        return CreatorMetrics::IconSizeMedium;
+
+    case QStyle::PM_SmallIconSize:
+        return CreatorMetrics::IconSizeSmall;
+
+    case QStyle::PM_LargeIconSize:
+        return CreatorMetrics::IconSizeLarge;
+
+    default:
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+}
+
+QSize CreatorStyle::sizeFromContents(QStyle::ContentsType type, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget) const
+{
+    QSize size = QProxyStyle::sizeFromContents(type, option, contentsSize, widget);
+
+    if (type != QStyle::CT_PushButton)
+        return size;
+
+    const int defaultMargin = QProxyStyle::pixelMetric(QStyle::PM_ButtonMargin, option, widget);
+
+    size.rwidth() += 2 * (CreatorMetrics::ButtonHorizontalPadding - defaultMargin);
+    size.rheight() += 2 * (CreatorMetrics::ButtonVerticalPadding - defaultMargin);
+
+    return size;
+}
+
 void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role role)
 {
     if (widget == nullptr)
