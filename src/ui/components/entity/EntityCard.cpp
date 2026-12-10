@@ -1,11 +1,9 @@
 #include "EntityCard.h"
 
 #include <QAbstractTextDocumentLayout>
-#include <QFont>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPalette>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSizePolicy>
@@ -17,7 +15,7 @@
 
 #include <utility>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 #include "../../localization/LocalizationService.h"
 
 EntityCard::EntityCard(LocalizationService &localization, QWidget *parent)
@@ -43,21 +41,14 @@ EntityCard::EntityCard(LocalizationService &localization, QWidget *parent)
     contentWidgetsLayout_->setContentsMargins(0, 0, 0, 0);
     contentWidgetsLayout_->setSpacing(CreatorMetrics::SpacingMedium);
 
-    QFont titleFont = titleLabel_->font();
-    titleFont.setPointSize(16);
-    titleFont.setBold(true);
-    titleLabel_->setFont(titleFont);
+    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::CardTitle);
+    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
 
-    QPalette titlePalette = titleLabel_->palette();
-    titlePalette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-    titleLabel_->setPalette(titlePalette);
+    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
+    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
 
-    QPalette descriptionPalette = descriptionLabel_->palette();
-    descriptionPalette.setColor(QPalette::WindowText, CreatorColors::TextSecondary);
-    descriptionLabel_->setPalette(descriptionPalette);
     descriptionLabel_->setWordWrap(true);
-    descriptionLabel_->setVisible(false);
-
+    
     titleLayout_->addWidget(titleLabel_);
     titleLayout_->addStretch();
 
@@ -138,9 +129,7 @@ void EntityCard::addUrl(const QString &url)
     urlText->setMinimumWidth(0);
     urlText->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
-    QPalette palette = urlText->palette();
-    palette.setColor(QPalette::Text, CreatorColors::TextSecondary);
-    urlText->setPalette(palette);
+    CreatorStyle::applyTextRole(urlText, CreatorColors::TextRole::Secondary);
 
     connect(
         urlText->document()->documentLayout(),

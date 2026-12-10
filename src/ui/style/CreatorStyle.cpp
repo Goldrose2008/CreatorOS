@@ -129,7 +129,7 @@ QSize CreatorStyle::sizeFromContents(QStyle::ContentsType type, const QStyleOpti
 {
     QSize size = QProxyStyle::sizeFromContents(type, option, contentsSize, widget);
 
-    if (type != QStyle::CT_PushButton)
+    if (type == QStyle::CT_PushButton)
     {
         const int defaultMargin = QProxyStyle::pixelMetric(QStyle::PM_ButtonMargin, option, widget);
 

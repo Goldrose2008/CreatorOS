@@ -1,25 +1,17 @@
 #include "Section.h"
 
-#include <QFont>
 #include <QLabel>
 #include <QVBoxLayout>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 
 Section::Section(QWidget *parent) : QWidget(parent), titleLabel_(new QLabel(this)), layout_(new QVBoxLayout(this))
 {
     layout_->setContentsMargins(0, 0, 0, 0);
     layout_->setSpacing(CreatorMetrics::SpacingMedium);
 
-    QFont titleFont = titleLabel_->font();
-    titleFont.setPointSize(14);
-    titleFont.setBold(true);
-    titleLabel_->setFont(titleFont);
-
-    QPalette palette = titleLabel_->palette();
-    palette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-    
-    titleLabel_->setPalette(palette);
+    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::SectionTitle);
+    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
     
     layout_->addWidget(titleLabel_);
 }

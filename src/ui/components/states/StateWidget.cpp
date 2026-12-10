@@ -1,11 +1,9 @@
 #include "StateWidget.h"
 
-#include <QFont>
 #include <QLabel>
-#include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 
 StateWidget::StateWidget(QWidget *parent)
     : QWidget(parent),
@@ -22,23 +20,11 @@ StateWidget::StateWidget(QWidget *parent)
     layout_->setSpacing(CreatorMetrics::SpacingSmall);
     layout_->setAlignment(Qt::AlignCenter);
 
-    QFont titleFont = titleLabel_->font();
-    titleFont.setPointSize(18);
-    titleFont.setBold(true);
+    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::StateTitle);
+    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
 
-    titleLabel_->setFont(titleFont);
-
-    QPalette titlePalette = titleLabel_->palette();
-    titlePalette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-
-    titleLabel_->setPalette(titlePalette);
-
-    QPalette descriptionPalette = descriptionLabel_->palette();
-    descriptionPalette.setColor(QPalette::WindowText, CreatorColors::TextSecondary);
-    descriptionLabel_->setPalette(descriptionPalette);
-    descriptionLabel_->setAlignment(Qt::AlignCenter);
-    descriptionLabel_->setWordWrap(true);
-    descriptionLabel_->setVisible(false);
+    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
+    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
 
     layout_->addWidget(titleLabel_);
     layout_->addWidget(descriptionLabel_);

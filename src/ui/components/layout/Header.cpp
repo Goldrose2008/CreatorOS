@@ -1,12 +1,10 @@
 #include "Header.h"
 
-#include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 
 Header::Header(QWidget *parent)
     : QWidget(parent),
@@ -18,20 +16,12 @@ Header::Header(QWidget *parent)
     textLayout->setContentsMargins(0, 0, 0, 0);
     textLayout->setSpacing(CreatorMetrics::SpacingSmall);
 
-    QFont titleFont = titleLabel_->font();
-    titleFont.setPointSize(24);
-    titleFont.setBold(true);
-    titleLabel_->setFont(titleFont);
-
-    QPalette titlePalette = titleLabel_->palette();
-    titlePalette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-    titleLabel_->setPalette(titlePalette);
-
-    QPalette descriptionPalette = descriptionLabel_->palette();
-    descriptionPalette.setColor(QPalette::WindowText, CreatorColors::TextSecondary);
-    descriptionLabel_->setPalette(descriptionPalette);
+    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::PageTitle);
+    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
+    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
+    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
+    
     descriptionLabel_->setWordWrap(true);
-    descriptionLabel_->setVisible(false);
 
     textLayout->addWidget(titleLabel_);
     textLayout->addWidget(descriptionLabel_);

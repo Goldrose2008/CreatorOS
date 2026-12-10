@@ -1,11 +1,9 @@
 #include "MenuSection.h"
 
-#include <QFont>
 #include <QLabel>
-#include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 
 MenuSection::MenuSection(QWidget *parent) : QWidget(parent), label_(new QLabel(this))
 {
@@ -18,16 +16,8 @@ MenuSection::MenuSection(QWidget *parent) : QWidget(parent), label_(new QLabel(t
     );
     layout->addWidget(label_);
 
-    QFont sectionFont = label_->font();
-    sectionFont.setPointSize(9);
-    sectionFont.setBold(true);
-
-    label_->setFont(sectionFont);
-
-    QPalette palette = label_->palette();
-    palette.setColor(QPalette::WindowText, CreatorColors::TextMuted);
-
-    label_->setPalette(palette);
+    CreatorStyle::applyTypographyRole(label_, CreatorTypography::Role::MenuSection);
+    CreatorStyle::applyTextRole(label_, CreatorColors::TextRole::Muted);
 }
 
 void MenuSection::setText(const QString &text)

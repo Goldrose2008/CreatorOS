@@ -1,11 +1,9 @@
 #include "FormField.h"
 
-#include <QFont>
 #include <QLabel>
-#include <QPalette>
 #include <QVBoxLayout>
 
-#include "../../style/StyleResources.h"
+#include "../../style/CreatorStyle.h"
 
 FormField::FormField(QWidget *parent)
     : QWidget(parent),
@@ -17,25 +15,15 @@ FormField::FormField(QWidget *parent)
     layout_->setContentsMargins(0, 0, 0, 0);
     layout_->setSpacing(CreatorMetrics::SpacingSmall);
 
-    QFont labelFont = label_->font();
-    labelFont.setBold(true);
-    label_->setFont(labelFont);
+    CreatorStyle::applyTypographyRole(label_, CreatorTypography::Role::FieldLabel);
+    CreatorStyle::applyTextRole(label_, CreatorColors::TextRole::Primary);
 
-    QPalette labelPalette = label_->palette();
-    labelPalette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-    label_->setPalette(labelPalette);
+    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::HelperText);
+    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
 
-    QPalette descriptionPalette = descriptionLabel_->palette();
-    descriptionPalette.setColor(QPalette::WindowText, CreatorColors::TextSecondary);
-    descriptionLabel_->setPalette(descriptionPalette);
+    CreatorStyle::applyTypographyRole(errorLabel_, CreatorTypography::Role::ErrorText);
+    CreatorStyle::applyTextRole(errorLabel_, CreatorColors::TextRole::Danger);
 
-    QPalette errorPalette = errorLabel_->palette();
-    errorPalette.setColor(QPalette::WindowText, CreatorColors::Accent);
-    errorLabel_->setPalette(errorPalette);
-    descriptionLabel_->setWordWrap(true);
-    errorLabel_->setWordWrap(true);
-    descriptionLabel_->setVisible(false);
-    errorLabel_->setVisible(false);
     layout_->addWidget(label_);
     layout_->addWidget(descriptionLabel_);
     layout_->addWidget(errorLabel_);
