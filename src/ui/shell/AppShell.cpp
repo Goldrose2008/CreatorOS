@@ -2,7 +2,6 @@
 
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPalette>
 #include <QPropertyAnimation>
 #include <QSizePolicy>
 
@@ -18,6 +17,7 @@
 #include "../pages/platforms/PlatformsPage.h"
 #include "../pages/settings/PlatformSettingsPage.h"
 #include "../pages/settings/ObjectTypesPage.h"
+#include "../style/CreatorStyle.h"
 #include "../style/StyleResources.h"
 #include "../../application/objects/ObjectService.h"
 #include "../../application/object_types/ObjectTypeService.h"
@@ -272,15 +272,7 @@ void AppShell::addDebugPlaceholderPage(const QString &route)
     );
 
     messageLabel->setAlignment(Qt::AlignCenter);
-
-    QPalette palette = messageLabel->palette();
-    palette.setColor(QPalette::WindowText, CreatorColors::TextPrimary);
-    messageLabel->setPalette(palette);
-
-    QFont messageFont = messageLabel->font();
-    messageFont.setPointSize(24);
-    messageFont.setBold(true);
-    messageLabel->setFont(messageFont);
+    CreatorStyle::applyPageTitle(messageLabel);
     messageLabel->setText(localization_->text(QStringLiteral("debug.page_under_development")));
 
     layout->addWidget(messageLabel);
