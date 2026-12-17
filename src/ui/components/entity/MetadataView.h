@@ -20,10 +20,11 @@ enum class MetadataType
 {
     ObjectType,
     Description,
-    Deadline
+    Deadline,
+    Progress
 };
 
-using MetadataValue = std::variant<ObjectType, QString, QDate>;
+using MetadataValue = std::variant<ObjectType, QString, QDate, double>;
 
 struct MetadataItem
 {

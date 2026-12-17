@@ -9,6 +9,7 @@ class QHBoxLayout;
 class QVBoxLayout;
 class QProgressBar;
 class LocalizationService;
+class MetadataView;
 
 class EntityCard : public Card
 {
@@ -19,6 +20,7 @@ public:
 
     void setTitle(const QString &title);
     void setDescription(const QString &description);
+    void setMetadataView(MetadataView *metadataView);
     void setDeadline(const QString &label, const QString &value);
     void setProgress(int value);
     void clearProgress();

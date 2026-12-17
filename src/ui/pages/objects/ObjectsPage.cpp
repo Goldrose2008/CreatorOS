@@ -1,8 +1,8 @@
 
 #include "ObjectsPage.h"
 
+#include <QDate>
 #include <QHash>
-#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QtMath>
@@ -13,6 +13,7 @@
 #include "ObjectEditorDialog.h"
 #include "../../components/entity/EntityCard.h"
 #include "../../components/entity/EntityList.h"
+#include "../../components/entity/MetadataView.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
@@ -81,14 +82,14 @@ void ObjectsPage::reload()
         const std::vector<Object> objects = objectService_.getAllActiveObjects();
         const std::vector<ObjectType> objectTypes = objectTypeService_.getAllObjectTypes();
 
-        QHash<qint64, QString> objectTypeNames;
+        QHash<qint64, ObjectType> objectTypesById;
 
         for (const ObjectType &objectType : objectTypes)
-            objectTypeNames.insert(objectType.id, QString::fromUtf8(objectType.name.c_str()));
+            objectTypesById.insert(objectType.id, objectType);
 
         objectList_->setItems(
             objects,
-            [this, objectTypeNames](const Object &object) -> QWidget *
+            [this, objectTypesById](const Object &object) -> QWidget *
             {
                 auto *item = new EntityCard(localization_, objectList_);
                 item->setTitle(QString::fromUtf8(object.name.c_str()));
@@ -100,19 +101,60 @@ void ObjectsPage::reload()
                     }
                 );
 
+                QList<MetadataItem> metadataItems;
+
+                const QList<MetadataMode> compactAndFullModes = {
+                    MetadataMode::Compact,
+                    MetadataMode::Full
+                };
+
                 if (object.objectTypeId.has_value())
                 {
-                    const auto typeIterator = objectTypeNames.constFind(object.objectTypeId.value());
+                    const auto typeIterator = objectTypesById.constFind(object.objectTypeId.value());
 
-                    if (typeIterator != objectTypeNames.cend())
-                        auto *typeLabel = new QLabel(localization_.text(QStringLiteral("objects.type")) + QStringLiteral(": ") + typeIterator.value(), item);
+                    if (typeIterator != objectTypesById.cend())
+                    {
+                        metadataItems.append({
+                            MetadataType::ObjectType,
+                            localization_.text(QStringLiteral("objects.type")),
+                            typeIterator.value(),
+                            compactAndFullModes
+                        });
+                    }
                 }
 
                 if (object.progress.has_value())
+                {
+                    metadataItems.append({
+                        MetadataType::Progress,
+                        localization_.text(QStringLiteral("common.label.progress")),
+                        object.progress.value(),
+                        compactAndFullModes
+                    });
+
                     item->setProgress(qRound(object.progress.value()));
+                }
 
                 if (object.deadlineAt.has_value())
-                    item->setDeadline(localization_.text(QStringLiteral("objects.deadline")), QString::fromUtf8(object.deadlineAt->c_str()));
+                {
+                    const QDate deadline = QDate::fromString(QString::fromUtf8(object.deadlineAt->c_str()), Qt::ISODate);
+
+                    if (deadline.isValid())
+                    {
+                        metadataItems.append({
+                            MetadataType::Deadline,
+                            localization_.text(QStringLiteral("objects.deadline")),
+                            deadline,
+                            compactAndFullModes
+                        });
+                    }
+                }
+
+                auto *metadataView = new MetadataView(item);
+                metadataView->setMode(MetadataMode::Compact);
+                metadataView->setItems(metadataItems);
+
+                item->setMetadataView(metadataView);
 
                 return item;
             }

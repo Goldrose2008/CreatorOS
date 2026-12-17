@@ -15,6 +15,7 @@
 
 #include <utility>
 
+#include "MetadataView.h"
 #include "../../style/CreatorStyle.h"
 #include "../../localization/LocalizationService.h"
 
@@ -71,6 +72,15 @@ void EntityCard::setDescription(const QString &description)
 {
     descriptionLabel_->setText(description);
     descriptionLabel_->setVisible(!description.isEmpty());
+}
+
+void EntityCard::setMetadataView(MetadataView *metadataView)
+{
+    if (metadataView == nullptr)
+        return;
+
+    metadataView->setParent(this);
+    metaLayout_->insertWidget(0, metadataView);
 }
 
 void EntityCard::setDeadline(const QString &label, const QString &value)

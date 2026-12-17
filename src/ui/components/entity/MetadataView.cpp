@@ -5,6 +5,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QtMath>
 #include <QVBoxLayout>
 
 #include "../../style/CreatorStyle.h"
@@ -164,6 +165,18 @@ QString MetadataView::valueText(const MetadataItem &item) const
                 return {};
 
             return locale().toString(*value, QLocale::ShortFormat);
+        }
+
+        case MetadataType::Progress:
+        {
+            const auto *value = std::get_if<double>(&item.value);
+
+            Q_ASSERT_X(value != nullptr, "MetadataView::valueText", "Progress metadata must contain double value.");
+
+            if (value == nullptr)
+                return {};
+
+            return QString::number(qRound(*value)) + QLatin1Char('%');
         }
     }
 
