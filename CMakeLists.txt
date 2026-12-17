@@ -73,6 +73,8 @@ qt_add_executable(CreatorOS
     src/ui/components/entity/EntityDetails.h
     src/ui/components/entity/EntityList.cpp
     src/ui/components/entity/EntityList.h
+    src/ui/components/entity/MetadataView.cpp
+    src/ui/components/entity/MetadataView.h
 
     src/ui/components/forms/ConfirmModal.cpp
     src/ui/components/forms/ConfirmModal.h
