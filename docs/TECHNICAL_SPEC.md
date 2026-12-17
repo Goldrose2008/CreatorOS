@@ -1076,7 +1076,7 @@ EntityDetails предоставляет общий каркас подробн�
 - типизированное значение;
 - указание, в каких режимах элемент должен отображаться.
 
-Контракт данных задаётся структурой `MetadataItem` с полями `type`, `label`, `value` и `visibleIn`. `MetadataType` содержит типы метаданных, `MetadataValue` является `std::variant<QString, QDate>`, а `visibleIn` — список режимов `MetadataMode` (`Compact` и/или `Full`). Публичный API `MetadataView` предоставляет установку набора элементов (`setItems(...)`) и режима отображения (`setMode(...)`).
+Контракт данных задаётся структурой `MetadataItem` с полями `type`, `label`, `value` и `visibleIn`. `MetadataType` содержит типы метаданных, `MetadataValue` является `std::variant<ObjectType, QString, QDate>`, а `visibleIn` — список режимов `MetadataMode` (`Compact` и/или `Full`). Для элемента типа `ObjectType` значение обязательно содержит полноценный объект `ObjectType`; компонент отображает его поле `name`. Публичный API `MetadataView` предоставляет установку набора элементов (`setItems(...)`) и режима отображения (`setMode(...)`). Для форматирования дат используется локаль QWidget (`setLocale(...)`), унаследованная компонентом.
 
 На текущем этапе для Object предусмотрены только три типа элементов:
 - `ObjectType` — тип объекта, значение типа `ObjectType`;
