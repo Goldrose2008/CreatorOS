@@ -13,6 +13,7 @@
 #include "../localization/LocalizationService.h"
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
+#include "../pages/objects/ObjectDetailsPage.h"
 #include "../pages/objects/ObjectsPage.h"
 #include "../pages/platforms/PlatformsPage.h"
 #include "../pages/settings/PlatformSettingsPage.h"
@@ -66,6 +67,29 @@ AppShell::AppShell(
 
     auto *objectsPage = new ObjectsPage(objectService, objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
+    auto *objectDetailsPage = new ObjectDetailsPage(objectService, *localization_, workspace_);
+    navigation_->addPage(CurrentPage{QStringLiteral("objects/details"), objectDetailsPage});
+
+    connect(
+        objectsPage,
+        &ObjectsPage::objectOpenRequested,
+        this,
+        [this, objectDetailsPage](std::int64_t objectId)
+        {
+            objectDetailsPage->openObject(objectId);
+            navigation_->navigateTo(QStringLiteral("objects/details"));
+        }
+    );
+
+    connect(
+        objectDetailsPage,
+        &ObjectDetailsPage::backRequested,
+        this,
+        [this]()
+        {
+            navigation_->navigateTo(QStringLiteral("objects"));
+        }
+    );
 
     auto *platformsPage = new PlatformsPage(platformService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsPage});

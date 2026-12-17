@@ -96,15 +96,7 @@ void ObjectsPage::reload()
                 item->setOpenAction(
                     [this, object]()
                     {
-                        const auto currentObject = objectService_.getObjectByID(object.id);
-
-                        if (!currentObject.has_value())
-                            return;
-
-                        ObjectEditorDialog dialog(objectService_, objectTypeService_, localization_, this, currentObject);
-
-                        if (dialog.exec() == QDialog::Accepted)
-                            reload();
+                        emit objectOpenRequested(object.id);
                     }
                 );
 

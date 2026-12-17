@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QString>
+#include <cstdint>
 
 class EntityList;
 class LocalizationService;
@@ -23,6 +24,9 @@ public:
     );
 
     void reload();
+
+signals:
+    void objectOpenRequested(std::int64_t objectId);
 
 private:
     ObjectService &objectService_;
