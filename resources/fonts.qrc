@@ -1,7 +1,27 @@
 <RCC>
     <qresource prefix="/fonts">
-        <file alias="InterVariable.ttf">fonts/InterVariable.ttf</file>
-        <file alias="InterVariable-Italic.ttf">fonts/InterVariable-Italic.ttf</file>
+        <file alias="IBMPlexSans-Thin.ttf">fonts/IBMPlexSans-Thin.ttf</file>
+        <file alias="IBMPlexSans-ThinItalic.ttf">fonts/IBMPlexSans-ThinItalic.ttf</file>
+
+        <file alias="IBMPlexSans-ExtraLight.ttf">fonts/IBMPlexSans-ExtraLight.ttf</file>
+        <file alias="IBMPlexSans-ExtraLightItalic.ttf">fonts/IBMPlexSans-ExtraLightItalic.ttf</file>
+
+        <file alias="IBMPlexSans-Light.ttf">fonts/IBMPlexSans-Light.ttf</file>
+        <file alias="IBMPlexSans-LightItalic.ttf">fonts/IBMPlexSans-LightItalic.ttf</file>
+
+        <file alias="IBMPlexSans-Regular.ttf">fonts/IBMPlexSans-Regular.ttf</file>
+        <file alias="IBMPlexSans-Italic.ttf">fonts/IBMPlexSans-Italic.ttf</file>
+
+        <file alias="IBMPlexSans-Medium.ttf">fonts/IBMPlexSans-Medium.ttf</file>
+        <file alias="IBMPlexSans-MediumItalic.ttf">fonts/IBMPlexSans-MediumItalic.ttf</file>
+
+        <file alias="IBMPlexSans-SemiBold.ttf">fonts/IBMPlexSans-SemiBold.ttf</file>
+        <file alias="IBMPlexSans-SemiBoldItalic.ttf">fonts/IBMPlexSans-SemiBoldItalic.ttf</file>
+
+        <file alias="IBMPlexSans-Bold.ttf">fonts/IBMPlexSans-Bold.ttf</file>
+        <file alias="IBMPlexSans-BoldItalic.ttf">fonts/IBMPlexSans-BoldItalic.ttf</file>
+
         <file alias="LICENSE.txt">fonts/LICENSE.txt</file>
+        <file alias="COPYRIGHT.txt">fonts/COPYRIGHT.txt</file>
     </qresource>
 </RCC>

@@ -21,25 +21,60 @@ void CreatorStyle::polish(QApplication *application)
 {
     QProxyStyle::polish(application);
 
-    const int fontId = QFontDatabase::addApplicationFont(":/fonts/IBMPlexSans-Regular.ttf");
+    const QString familyName = QString::fromLatin1(CreatorTypography::FontFamily);
 
-    if (fontId < 0)
+    const QStringList fontResources = {
+        ":/fonts/IBMPlexSans-Thin.ttf",
+        ":/fonts/IBMPlexSans-ThinItalic.ttf",
+
+        ":/fonts/IBMPlexSans-ExtraLight.ttf",
+        ":/fonts/IBMPlexSans-ExtraLightItalic.ttf",
+
+        ":/fonts/IBMPlexSans-Light.ttf",
+        ":/fonts/IBMPlexSans-LightItalic.ttf",
+
+        ":/fonts/IBMPlexSans-Regular.ttf",
+        ":/fonts/IBMPlexSans-Italic.ttf",
+
+        ":/fonts/IBMPlexSans-Medium.ttf",
+        ":/fonts/IBMPlexSans-MediumItalic.ttf",
+
+        ":/fonts/IBMPlexSans-SemiBold.ttf",
+        ":/fonts/IBMPlexSans-SemiBoldItalic.ttf",
+
+        ":/fonts/IBMPlexSans-Bold.ttf",
+        ":/fonts/IBMPlexSans-BoldItalic.ttf"
+    };
+
+    bool regularFontLoaded = false;
+
+    for (const QString &fontResource : fontResources)
     {
-        qWarning() << "Failed to load Inter font.";
-        return;
+        const int fontId = QFontDatabase::addApplicationFont(fontResource);
+
+        if (fontId < 0)
+        {
+            qWarning() << "Failed to load IBM Plex Sans font:" << fontResource;
+            continue;
+        }
+
+        if (fontResource == ":/fonts/IBMPlexSans-Regular.ttf")
+        {
+            const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
+
+            if (!families.contains(familyName))
+            {
+                qWarning() << "Unexpected IBM Plex Sans font family:" << families;
+                return;
+            }
+
+            regularFontLoaded = true;
+        }
     }
 
-    const int italicFontId = QFontDatabase::addApplicationFont(":/fonts/IBMPlexSans-Italic.ttf");
-
-    if (italicFontId < 0)
-        qWarning() << "Failed to load Inter italic font.";
-
-    const QString familyName = QString::fromLatin1(CreatorTypography::FontFamily);
-    const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
-
-    if (!families.contains(familyName))
+    if (!regularFontLoaded)
     {
-        qWarning() << "Inter font family was not found.";
+        qWarning() << "Failed to load IBM Plex Sans regular font.";
         return;
     }
 
@@ -47,6 +82,7 @@ void CreatorStyle::polish(QApplication *application)
     applicationFont.setFamily(familyName);
     applicationFont.setPointSizeF(CreatorTypography::BodySize);
     applicationFont.setWeight(static_cast<QFont::Weight>(CreatorTypography::WeightRegular));
+
     application->setFont(applicationFont);
 }
 
