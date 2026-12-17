@@ -249,125 +249,18 @@ void CreatorStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleO
     painter->restore();
 }
 
-void CreatorStyle::applyTypographyRole(QWidget *widget, CreatorTypography::Role role)
+void CreatorStyle::applyTextStyle(QWidget *widget, double pointSize, int weight, const QColor &color, bool italic)
 {
     if (widget == nullptr)
         return;
-
-    double pointSize = CreatorTypography::BodySize;
-    int weight = CreatorTypography::WeightRegular;
-    bool italic = false;
-
-    switch (role)
-    {
-    case CreatorTypography::Role::Body:
-        break;
-
-    case CreatorTypography::Role::PageTitle:
-        pointSize = CreatorTypography::PageTitleSize;
-        weight = CreatorTypography::WeightBold;
-        break;
-
-    case CreatorTypography::Role::SectionTitle:
-        pointSize = CreatorTypography::SectionTitleSize;
-        weight = CreatorTypography::WeightSemiBold;
-        break;
-
-    case CreatorTypography::Role::CardTitle:
-        pointSize = CreatorTypography::CardTitleSize;
-        weight = CreatorTypography::WeightSemiBold;
-        break;
-
-    case CreatorTypography::Role::StateTitle:
-        pointSize = CreatorTypography::StateTitleSize;
-        weight = CreatorTypography::WeightSemiBold;
-        break;
-
-    case CreatorTypography::Role::Description:
-        pointSize = CreatorTypography::DescriptionSize;
-        italic = true;
-        break;
-
-    case CreatorTypography::Role::FieldLabel:
-        pointSize = CreatorTypography::FieldLabelSize;
-        weight = CreatorTypography::WeightSemiBold;
-        break;
-
-    case CreatorTypography::Role::HelperText:
-        pointSize = CreatorTypography::HelperTextSize;
-        break;
-
-    case CreatorTypography::Role::ErrorText:
-        pointSize = CreatorTypography::ErrorTextSize;
-        weight = CreatorTypography::WeightMedium;
-        break;
-
-    case CreatorTypography::Role::ButtonText:
-        pointSize = CreatorTypography::ButtonTextSize;
-        weight = CreatorTypography::WeightSemiBold;
-        break;
-
-    case CreatorTypography::Role::MenuText:
-        pointSize = CreatorTypography::MenuTextSize;
-        weight = CreatorTypography::WeightMedium;
-        break;
-
-    case CreatorTypography::Role::MenuSection:
-        pointSize = CreatorTypography::MenuSectionSize;
-        weight = CreatorTypography::WeightBold;
-        break;
-    }
 
     QFont font = widget->font();
     font.setFamily(QString::fromLatin1(CreatorTypography::FontFamily));
     font.setPointSizeF(pointSize);
-    font.setItalic(italic);
     font.setWeight(static_cast<QFont::Weight>(weight));
+    font.setItalic(italic);
 
     widget->setFont(font);
-}
-
-void CreatorStyle::applyTextRole(QWidget *widget, CreatorColors::TextRole role)
-{
-    if (widget == nullptr)
-        return;
-
-    QColor color = CreatorColors::TextPrimary;
-
-    switch (role)
-    {
-    case CreatorColors::TextRole::Primary:
-        color = CreatorColors::TextPrimary;
-        break;
-
-    case CreatorColors::TextRole::Secondary:
-        color = CreatorColors::TextSecondary;
-        break;
-
-    case CreatorColors::TextRole::Muted:
-        color = CreatorColors::TextMuted;
-        break;
-
-    case CreatorColors::TextRole::Accent:
-        color = CreatorColors::Accent;
-        break;
-
-    case CreatorColors::TextRole::Success:
-        color = CreatorColors::Success;
-        break;
-
-    case CreatorColors::TextRole::Warning:
-        color = CreatorColors::Warning;
-        break;
-
-    case CreatorColors::TextRole::Danger:
-        color = CreatorColors::Danger;
-        break;
-
-    case CreatorColors::TextRole::Info:
-        color = CreatorColors::Info;
-        break;
-    }
 
     QPalette palette = widget->palette();
     palette.setColor(QPalette::WindowText, color);
@@ -375,4 +268,113 @@ void CreatorStyle::applyTextRole(QWidget *widget, CreatorColors::TextRole role)
     palette.setColor(QPalette::ButtonText, color);
 
     widget->setPalette(palette);
+}
+
+void CreatorStyle::applyPageTitle(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::PageTitleSize,
+        CreatorTypography::WeightBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applySectionTitle(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::SectionTitleSize,
+        CreatorTypography::WeightSemiBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applyCardTitle(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::CardTitleSize,
+        CreatorTypography::WeightSemiBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applyStateTitle(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::StateTitleSize,
+        CreatorTypography::WeightSemiBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applyDescription(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::DescriptionSize,
+        CreatorTypography::WeightRegular,
+        CreatorColors::TextSecondary,
+        true
+    );
+}
+
+void CreatorStyle::applyFieldLabel(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::FieldLabelSize,
+        CreatorTypography::WeightSemiBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applyHelperText(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::HelperTextSize,
+        CreatorTypography::WeightRegular,
+        CreatorColors::TextSecondary
+    );
+}
+
+void CreatorStyle::applyErrorText(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::ErrorTextSize,
+        CreatorTypography::WeightMedium,
+        CreatorColors::Danger
+    );
+}
+
+void CreatorStyle::applyButtonText(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::ButtonTextSize,
+        CreatorTypography::WeightSemiBold,
+        CreatorColors::TextPrimary
+    );
+}
+
+void CreatorStyle::applyMenuText(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::MenuTextSize,
+        CreatorTypography::WeightMedium,
+        CreatorColors::TextSecondary
+    );
+}
+
+void CreatorStyle::applyMenuSection(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::MenuSectionSize,
+        CreatorTypography::WeightBold,
+        CreatorColors::TextMuted
+    );
+}
+
+void CreatorStyle::applySecondaryText(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::BodySize,
+        CreatorTypography::WeightRegular,
+        CreatorColors::TextSecondary
+    );
 }

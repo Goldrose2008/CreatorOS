@@ -15,14 +15,9 @@ FormField::FormField(QWidget *parent)
     layout_->setContentsMargins(0, 0, 0, 0);
     layout_->setSpacing(CreatorMetrics::SpacingSmall);
 
-    CreatorStyle::applyTypographyRole(label_, CreatorTypography::Role::FieldLabel);
-    CreatorStyle::applyTextRole(label_, CreatorColors::TextRole::Primary);
-
-    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::HelperText);
-    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
-
-    CreatorStyle::applyTypographyRole(errorLabel_, CreatorTypography::Role::ErrorText);
-    CreatorStyle::applyTextRole(errorLabel_, CreatorColors::TextRole::Danger);
+    CreatorStyle::applyFieldLabel(label_);
+    CreatorStyle::applyHelperText(descriptionLabel_);
+    CreatorStyle::applyErrorText(errorLabel_);
 
     layout_->addWidget(label_);
     layout_->addWidget(descriptionLabel_);

@@ -41,12 +41,8 @@ EntityCard::EntityCard(LocalizationService &localization, QWidget *parent)
     contentWidgetsLayout_->setContentsMargins(0, 0, 0, 0);
     contentWidgetsLayout_->setSpacing(CreatorMetrics::SpacingMedium);
 
-    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::CardTitle);
-    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
-
-    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
-    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
-
+    CreatorStyle::applyCardTitle(titleLabel_);
+    CreatorStyle::applyDescription(descriptionLabel_);
     descriptionLabel_->setWordWrap(true);
     
     titleLayout_->addWidget(titleLabel_);
@@ -129,8 +125,8 @@ void EntityCard::addUrl(const QString &url)
     urlText->setMinimumWidth(0);
     urlText->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
-    CreatorStyle::applyTextRole(urlText, CreatorColors::TextRole::Secondary);
-
+    CreatorStyle::applySecondaryText(urlText);
+    
     connect(
         urlText->document()->documentLayout(),
         &QAbstractTextDocumentLayout::documentSizeChanged,

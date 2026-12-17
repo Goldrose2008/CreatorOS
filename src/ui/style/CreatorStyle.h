@@ -21,6 +21,19 @@ public:
     QSize sizeFromContents(QStyle::ContentsType type, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget = nullptr) const override;
     void drawPrimitive(QStyle::PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
 
-    static void applyTypographyRole(QWidget *widget, CreatorTypography::Role role);
-    static void applyTextRole(QWidget *widget, CreatorColors::TextRole role);
+    static void applyPageTitle(QWidget *widget);
+    static void applySectionTitle(QWidget *widget);
+    static void applyCardTitle(QWidget *widget);
+    static void applyStateTitle(QWidget *widget);
+    static void applyDescription(QWidget *widget);
+    static void applyFieldLabel(QWidget *widget);
+    static void applyHelperText(QWidget *widget);
+    static void applyErrorText(QWidget *widget);
+    static void applyButtonText(QWidget *widget);
+    static void applyMenuText(QWidget *widget);
+    static void applyMenuSection(QWidget *widget);
+    static void applySecondaryText(QWidget *widget);
+
+    private:
+        static void applyTextStyle(QWidget *widget, double pointSize, int weight, const QColor &color, bool italic = false);
 };

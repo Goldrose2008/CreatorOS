@@ -10,8 +10,7 @@ Section::Section(QWidget *parent) : QWidget(parent), titleLabel_(new QLabel(this
     layout_->setContentsMargins(0, 0, 0, 0);
     layout_->setSpacing(CreatorMetrics::SpacingMedium);
 
-    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::SectionTitle);
-    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
+    CreatorStyle::applySectionTitle(titleLabel_);
     
     layout_->addWidget(titleLabel_);
 }

@@ -16,8 +16,7 @@ MenuSection::MenuSection(QWidget *parent) : QWidget(parent), label_(new QLabel(t
     );
     layout->addWidget(label_);
 
-    CreatorStyle::applyTypographyRole(label_, CreatorTypography::Role::MenuSection);
-    CreatorStyle::applyTextRole(label_, CreatorColors::TextRole::Muted);
+    CreatorStyle::applyMenuSection(label_);
 }
 
 void MenuSection::setText(const QString &text)

@@ -20,11 +20,8 @@ StateWidget::StateWidget(QWidget *parent)
     layout_->setSpacing(CreatorMetrics::SpacingSmall);
     layout_->setAlignment(Qt::AlignCenter);
 
-    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::StateTitle);
-    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
-
-    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
-    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
+    CreatorStyle::applyStateTitle(titleLabel_);
+    CreatorStyle::applyDescription(descriptionLabel_);
 
     layout_->addWidget(titleLabel_);
     layout_->addWidget(descriptionLabel_);

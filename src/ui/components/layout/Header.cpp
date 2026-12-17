@@ -16,10 +16,8 @@ Header::Header(QWidget *parent)
     textLayout->setContentsMargins(0, 0, 0, 0);
     textLayout->setSpacing(CreatorMetrics::SpacingSmall);
 
-    CreatorStyle::applyTypographyRole(titleLabel_, CreatorTypography::Role::PageTitle);
-    CreatorStyle::applyTextRole(titleLabel_, CreatorColors::TextRole::Primary);
-    CreatorStyle::applyTypographyRole(descriptionLabel_, CreatorTypography::Role::Description);
-    CreatorStyle::applyTextRole(descriptionLabel_, CreatorColors::TextRole::Secondary);
+    CreatorStyle::applyPageTitle(titleLabel_);
+    CreatorStyle::applyDescription(descriptionLabel_);
     
     descriptionLabel_->setWordWrap(true);
 
