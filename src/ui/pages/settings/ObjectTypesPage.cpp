@@ -21,6 +21,7 @@
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
+#include "../../style/CreatorStyle.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/object_types/ObjectTypeService.h"
 #include "../../../domain/models/ObjectType.h"
@@ -112,7 +113,9 @@ void ObjectTypesPage::reload()
                 expandButton->setCheckable(true);
                 expandButton->setChecked(false);
                 expandButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-                expandButton->setStyleSheet(QStringLiteral("QToolButton { border: none; text-align: left; font-weight: bold; }"));
+                expandButton->setAutoRaise(true);
+                CreatorStyle::applySectionToggle(expandButton);
+                expandButton->setStyleSheet(QStringLiteral("QToolButton { text-align: left; }"));
 
                 auto *editButton = new QPushButton(localization_.text(QStringLiteral("common.action.edit")), section);
                 auto *deleteButton = new QPushButton(localization_.text(QStringLiteral("common.action.delete")), section);

@@ -23,6 +23,7 @@ public:
 
     static void applyPageTitle(QWidget *widget);
     static void applySectionTitle(QWidget *widget);
+    static void applySectionToggle(QWidget *widget);
     static void applyCardTitle(QWidget *widget);
     static void applyStateTitle(QWidget *widget);
     static void applyDescription(QWidget *widget);
@@ -34,6 +35,6 @@ public:
     static void applyMenuSection(QWidget *widget);
     static void applySecondaryText(QWidget *widget);
 
-    private:
-        static void applyTextStyle(QWidget *widget, double pointSize, int weight, const QColor &color, bool italic = false);
+private:
+    static void applyTextStyle(QWidget *widget, double pointSize, int weight, const QColor &color, bool italic = false);
 };

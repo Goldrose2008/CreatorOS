@@ -288,6 +288,15 @@ void CreatorStyle::applySectionTitle(QWidget *widget)
     );
 }
 
+void CreatorStyle::applySectionToggle(QWidget *widget)
+{
+    applyTextStyle(widget,
+        CreatorTypography::BodySize,
+        CreatorTypography::WeightBold,
+        CreatorColors::TextPrimary
+    );
+}
+
 void CreatorStyle::applyCardTitle(QWidget *widget)
 {
     applyTextStyle(widget,
