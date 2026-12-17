@@ -61,6 +61,9 @@ namespace CreatorMetrics
     inline constexpr int SpacingXLarge = 24;
 
     inline constexpr int MenuItemHeight = 42;
+    inline constexpr int MenuItemIconLeft = 14;
+    inline constexpr int MenuItemTextLeft = 48;
+    inline constexpr int MenuItemTextRight = 12;
     inline constexpr int ControlHeight = 40;
 
     inline constexpr int CornerRadius = 10;

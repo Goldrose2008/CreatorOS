@@ -1,7 +1,9 @@
 #include "MenuItem.h"
 
 #include <QPainter>
+#include <QPen>
 
+#include "../../style/CreatorStyle.h"
 #include "../../style/StyleResources.h"
 
 MenuItem::MenuItem(QWidget *parent) : QAbstractButton(parent)
@@ -10,6 +12,7 @@ MenuItem::MenuItem(QWidget *parent) : QAbstractButton(parent)
     setAttribute(Qt::WA_Hover, true);
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
+    CreatorStyle::applyMenuText(this);
 
     connect(this, &QAbstractButton::clicked, this, [this] {emit triggered(route_);});
 }
@@ -41,12 +44,7 @@ void MenuItem::paintEvent(QPaintEvent *)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
-    const QRectF backgroundRect{
-        0.5,
-        0.5,
-        width() - 1.0,
-        height() - 1.0
-    };
+    const QRectF backgroundRect{0.5, 0.5, width() - 1.0, height() - 1.0};
 
     if (isChecked())
         painter.setBrush(CreatorColors::Active);
@@ -58,11 +56,30 @@ void MenuItem::paintEvent(QPaintEvent *)
     painter.setPen(Qt::NoPen);
     painter.drawRoundedRect(backgroundRect, CreatorMetrics::SmallCornerRadius, CreatorMetrics::SmallCornerRadius);
 
-    constexpr int iconSize = 20;
-    constexpr int iconLeft = 14;
-    const int iconTop = (height() - iconSize) / 2;
+    if (hasFocus())
+    {
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(CreatorColors::Accent, CreatorMetrics::FocusBorderWidth));
 
-    icon_.paint(&painter, QRect(iconLeft, iconTop, iconSize, iconSize), Qt::AlignCenter);
+        painter.drawRoundedRect(
+            backgroundRect.adjusted(
+                CreatorMetrics::FocusBorderWidth / 2.0,
+                CreatorMetrics::FocusBorderWidth / 2.0,
+                -CreatorMetrics::FocusBorderWidth / 2.0,
+                -CreatorMetrics::FocusBorderWidth / 2.0
+            ),
+            CreatorMetrics::SmallCornerRadius,
+            CreatorMetrics::SmallCornerRadius
+        );
+    }
+
+    const int iconSize = CreatorMetrics::IconSizeMedium;
+    const int iconTop = (height() - iconSize) / 2;
+    const QIcon::Mode iconMode = !isEnabled() ? QIcon::Disabled : underMouse() ? QIcon::Active : QIcon::Normal;
+    const QIcon::State iconState = isChecked() ? QIcon::On : QIcon::Off;
+
+    icon_.paint(&painter, QRect(CreatorMetrics::MenuItemIconLeft, iconTop, iconSize, iconSize), Qt::AlignCenter, iconMode, iconState);
+
     QColor textColor = CreatorColors::TextSecondary;
 
     if (isChecked() || underMouse())
@@ -75,9 +92,9 @@ void MenuItem::paintEvent(QPaintEvent *)
     painter.setFont(font());
 
     const QRect textRect{
-        48,
+        CreatorMetrics::MenuItemTextLeft,
         0,
-        width() - 60,
+        width() - CreatorMetrics::MenuItemTextLeft - CreatorMetrics::MenuItemTextRight,
         height()
     };
 
