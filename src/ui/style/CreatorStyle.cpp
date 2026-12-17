@@ -21,7 +21,7 @@ void CreatorStyle::polish(QApplication *application)
 {
     QProxyStyle::polish(application);
 
-    const int fontId = QFontDatabase::addApplicationFont(":/fonts/InterVariable.ttf");
+    const int fontId = QFontDatabase::addApplicationFont(":/fonts/IBMPlexSans-Regular.ttf");
 
     if (fontId < 0)
     {
@@ -29,7 +29,7 @@ void CreatorStyle::polish(QApplication *application)
         return;
     }
 
-    const int italicFontId = QFontDatabase::addApplicationFont(":/fonts/InterVariable-Italic.ttf");
+    const int italicFontId = QFontDatabase::addApplicationFont(":/fonts/IBMPlexSans-Italic.ttf");
 
     if (italicFontId < 0)
         qWarning() << "Failed to load Inter italic font.";

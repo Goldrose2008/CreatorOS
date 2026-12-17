@@ -87,7 +87,7 @@ namespace CreatorMetrics
 
 namespace CreatorTypography
 {
-    inline constexpr char FontFamily[] = "Inter Variable";
+    inline constexpr char FontFamily[] = "IBM Plex Sans";
 
     enum class Role
     {
