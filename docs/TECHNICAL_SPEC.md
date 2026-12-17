@@ -1079,7 +1079,7 @@ EntityDetails предоставляет общий каркас подробн�
 Контракт данных задаётся структурой `MetadataItem` с полями `type`, `label`, `value` и `visibleIn`. `MetadataType` содержит типы метаданных, `MetadataValue` является `std::variant<QString, QDate>`, а `visibleIn` — список режимов `MetadataMode` (`Compact` и/или `Full`). Публичный API `MetadataView` предоставляет установку набора элементов (`setItems(...)`) и режима отображения (`setMode(...)`).
 
 На текущем этапе для Object предусмотрены только три типа элементов:
-- `ObjectType` — название типа объекта, текстовое значение;
+- `ObjectType` — тип объекта, значение типа `ObjectType`;
 - `Description` — описание конкретного Object, текстовое значение;
 - `Deadline` — дедлайн, значение типа даты без времени.
 
