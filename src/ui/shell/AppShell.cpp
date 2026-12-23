@@ -67,7 +67,7 @@ AppShell::AppShell(
 
     auto *objectsPage = new ObjectsPage(objectService, objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
-    auto *objectDetailsPage = new ObjectDetailsPage(objectService, *localization_, workspace_);
+    auto *objectDetailsPage = new ObjectDetailsPage(objectService, objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects/details"), objectDetailsPage});
 
     connect(

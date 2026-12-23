@@ -4,10 +4,13 @@
 
 #include "../../components/entity/EntityDetails.h"
 
+class QProgressBar;
 class Header;
-class StateWidget;
-class ObjectService;
 class LocalizationService;
+class MetadataView;
+class ObjectService;
+class ObjectTypeService;
+class StateWidget;
 
 class ObjectDetailsPage final : public EntityDetails
 {
@@ -16,6 +19,7 @@ class ObjectDetailsPage final : public EntityDetails
 public:
     explicit ObjectDetailsPage(
         ObjectService &objectService,
+        ObjectTypeService &objectTypeService,
         LocalizationService &localization,
         QWidget *parent = nullptr
     );
@@ -29,8 +33,11 @@ private:
     void showError();
 
     ObjectService &objectService_;
+    ObjectTypeService &objectTypeService_;
     LocalizationService &localization_;
 
     Header *header_;
     StateWidget *stateWidget_;
+    MetadataView *metadataView_;
+    QProgressBar *progressBar_;
 };
