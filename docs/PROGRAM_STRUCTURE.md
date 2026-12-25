@@ -157,7 +157,6 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/components/layout/Panel.h + Panel.cpp` | Panel через `SurfaceWidget` с цветом обычной поверхности. |
 | `src/ui/components/layout/Card.h + Card.cpp` | Card с elevated-вариантом поверхности. |
 | `src/ui/components/layout/Section.h + Section.cpp` | Section. |
-| 
 
 ### Navigation
 

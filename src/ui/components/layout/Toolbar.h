@@ -24,6 +24,6 @@ signals:
     void searchTextChanged(const QString &text);
 
 private:
-    QHBoxLayout *layout_;
     QLineEdit *searchEdit_;
+    QHBoxLayout *layout_;
 };
