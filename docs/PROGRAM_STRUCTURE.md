@@ -123,9 +123,9 @@ Service реализует прикладные сценарии работы с
 UI-компоненты, страницы, навигация, shell и визуальные стили на Qt Widgets.
 
 ### 8.1. UI Components — `src/ui/components`
-### Entity
+#### Entity
 
-`/entity/MetadataView` - Общий компонент отображения типизированной мета-информации в компактном и полном режимах.
+`/MetadataView` - Общий компонент отображения типизированной мета-информации в компактном и полном режимах.
 
 | Файл | Назначение |
 |---|---|
@@ -133,13 +133,7 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/components/entity/EntityDetails.h + EntityDetails.cpp` | Реализация общей структуры `EntityDetails`: navigation, header, состояния, summary/info, actions. |
 | `src/ui/components/entity/EntityList.h + EntityList.cpp` | Реализация списка сущностей: добавление и очистка элементов, подсчёт текущего количества; размещён рядом с общими entity-компонентами. |
 
-### Foundation
-
-| Файл | Назначение |
-|---|---|
-| `src/ui/components/foundation/SurfaceWidget.h + SurfaceWidget.cpp` | Общая отрисовка поверхности: фон, рамка, скругление, внутренние отступы и интервалы. |
-
-### Forms
+#### Forms
 
 | Файл | Назначение |
 |---|---|
@@ -147,17 +141,23 @@ UI-компоненты, страницы, навигация, shell и визу
 | `src/ui/components/forms/EditorDialog.h + EditorDialog.cpp` | Реализация общего layout, кнопок Save/Cancel, хранения режима и вызова виртуального `applyChanges()` перед закрытием диалога. |
 | `src/ui/components/forms/ConfirmModal.h + ConfirmModal.cpp` | Реализация общего layout, текста подтверждения, кнопок подтверждения/отмены и выполнения переданного callback только после подтверждения. |
 
-### Layout
+#### Foundation
+
+| Файл | Назначение |
+|---|---|
+| `src/ui/components/foundation/SurfaceWidget.h + SurfaceWidget.cpp` | Общая отрисовка поверхности: фон, рамка, скругление, внутренние отступы и интервалы. |
+
+#### Layout
 В этой папке распологаются универсальные компоненты, которые формируют структуру и компоновку пользовательского интерфейса.
 
 `/Header` - Заголовок всех страниц приложения.
-
+`/Toolbar` - Панель управления, которая содержит поисковую строку, переключение вида отображения контента.
 
 
 | `src/ui/components/layout/Panel.h + Panel.cpp` | Panel через `SurfaceWidget` с цветом обычной поверхности. |
 | `src/ui/components/layout/Card.h + Card.cpp` | Card с elevated-вариантом поверхности. |
 | `src/ui/components/layout/Section.h + Section.cpp` | Section. |
-| `src/ui/components/layout/Toolbar.h + Toolbar.cpp` | Toolbar и его методов добавления widgets/stretch. |
+| 
 
 ### Navigation
 
