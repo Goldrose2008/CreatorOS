@@ -1,5 +1,6 @@
 #include "Toolbar.h"
 
+#include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QComboBox>
 #include <QLineEdit>
@@ -8,11 +9,17 @@
 
 #include "../../style/StyleResources.h"
 
+class QAbstractButton;
+
 Toolbar::Toolbar(QWidget *parent) 
     : QWidget(parent), 
       searchEdit_(new QLineEdit(this)),
       sortFieldCombo_(new QComboBox(this)),
       sortDirectionButton_(new QToolButton(this)),
+      viewModeGroup_(new QButtonGroup(this)),
+      singleColumnCardsButton_(new QToolButton(this)),
+      twoColumnCardsButton_(new QToolButton(this)),
+      tableButton_(new QToolButton(this)),
       sortAscending_(true),
       layout_(new QHBoxLayout(this))
 {
@@ -52,6 +59,40 @@ Toolbar::Toolbar(QWidget *parent)
         &QToolButton::clicked,
         this,
         &Toolbar::handleSortDirectionClicked
+    );
+
+    viewModeGroup_->setExclusive(true);
+    singleColumnCardsButton_->setCheckable(true);
+    twoColumnCardsButton_->setCheckable(true);
+    tableButton_->setCheckable(true);
+    
+    singleColumnCardsButton_->setAutoRaise(true);
+    twoColumnCardsButton_->setAutoRaise(true);
+    tableButton_->setAutoRaise(true);
+    
+    singleColumnCardsButton_->setText("▤");
+    twoColumnCardsButton_->setText("▥");
+    tableButton_->setText("▦");
+
+    viewModeGroup_->addButton(singleColumnCardsButton_, static_cast<int>(ViewMode::SingleColumnCards));
+    viewModeGroup_->addButton(twoColumnCardsButton_, static_cast<int>(ViewMode::TwoColumnCards));
+    viewModeGroup_->addButton(tableButton_, static_cast<int>(ViewMode::Table));
+
+    singleColumnCardsButton_->setChecked(true);
+
+    layout_->addWidget(singleColumnCardsButton_);
+    layout_->addWidget(twoColumnCardsButton_);
+    layout_->addWidget(tableButton_);
+
+    singleColumnCardsButton_->hide();
+    twoColumnCardsButton_->hide();
+    tableButton_->hide();
+
+    connect(
+        viewModeGroup_,
+        &QButtonGroup::idClicked,
+        this,
+        &Toolbar::handleViewModeClicked
     );
 }
 
@@ -159,4 +200,51 @@ void Toolbar::handleSortDirectionClicked()
 void Toolbar::updateSortDirectionButton()
 {
     sortDirectionButton_->setText(sortAscending_ ? "↑" : "↓");
+}
+
+void Toolbar::setViewSwitcherVisible(bool visible)
+{
+    singleColumnCardsButton_->setVisible(visible);
+    twoColumnCardsButton_->setVisible(visible);
+    tableButton_->setVisible(visible);
+}
+
+void Toolbar::setViewModeTooltips(const QString &singleColumnCards, const QString &twoColumnCards, const QString &table)
+{
+    singleColumnCardsButton_->setToolTip(singleColumnCards);
+    singleColumnCardsButton_->setAccessibleName(singleColumnCards);
+
+    twoColumnCardsButton_->setToolTip(twoColumnCards);
+    twoColumnCardsButton_->setAccessibleName(twoColumnCards);
+
+    tableButton_->setToolTip(table);
+    tableButton_->setAccessibleName(table);
+}
+
+void Toolbar::setViewMode(ViewMode mode)
+{
+    QAbstractButton *button = viewModeGroup_->button(static_cast<int>(mode));
+
+    if (button == nullptr)
+        return;
+
+    button->setChecked(true);
+}
+
+Toolbar::ViewMode Toolbar::viewMode() const
+{
+    const int id = viewModeGroup_->checkedId();
+
+    if (id < 0)
+        return ViewMode::SingleColumnCards;
+
+    return static_cast<ViewMode>(id);
+}
+
+void Toolbar::handleViewModeClicked(int id)
+{
+    if (viewModeGroup_->button(id) == nullptr)
+        return;
+
+    emit viewModeChanged(static_cast<ViewMode>(id));
 }
