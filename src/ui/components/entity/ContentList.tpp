@@ -7,6 +7,8 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <utility>
+
 #include "../states/EmptyState.h"
 #include "../states/ErrorState.h"
 #include "../states/LoadingState.h"
@@ -122,6 +124,7 @@ void ContentList<T>::setErrorState(const QString &title, const QString &descript
 template <typename T>
 void ContentList<T>::showLoading()
 {
+    itemsReady_ = false;
     stateStack_->setCurrentWidget(loadingState_);
 }
 
@@ -140,6 +143,7 @@ void ContentList<T>::showEmpty()
 template <typename T>
 void ContentList<T>::showError()
 {
+    itemsReady_ = false;
     stateStack_->setCurrentWidget(errorState_);
 }
 
@@ -171,4 +175,31 @@ void ContentList<T>::setSearchText(const QString &text)
 
     if (itemsReady_)
         updateItems();
+}
+
+template <typename T>
+void ContentList<T>::updateItems()
+{
+    clearItems();
+
+    if (items_.empty())
+    {
+        showEmpty();
+        return;
+    }
+
+    const QString query = searchText_.trimmed();
+
+    for (const SearchableItem &item : items_)
+    {
+        if (!query.isEmpty() && !item.searchText.contains(query, Qt::CaseInsensitive))
+            continue;
+
+        addItem(itemFactory_(item.value));
+    }
+
+    if (itemCount_ == 0)
+        showEmpty();
+    else
+        showList();
 }

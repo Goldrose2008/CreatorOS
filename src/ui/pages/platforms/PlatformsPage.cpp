@@ -60,11 +60,11 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
     layout->addWidget(header);
     layout->addWidget(platformList_, 1);
 
-    connect(
-        platformList_,
-        &EntityList::retryRequested,
-        this,
-        &PlatformsPage::reload
+    platformList_->setRetryHandler(
+        [this]()
+        {
+            reload();
+        }
     );
 
     reload();

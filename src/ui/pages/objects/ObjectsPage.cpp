@@ -63,16 +63,11 @@ ObjectsPage::ObjectsPage(
     layout->addWidget(header);
     layout->addWidget(objectList_, 1);
 
-    connect(
-        objectList_,
-        objectList_->setRetryHandler(
-            [this]()
-            {
-                reload();
-            }
-        );
-        this,
-        &ObjectsPage::reload
+    objectList_->setRetryHandler(
+        [this]()
+        {
+            reload();
+        }
     );
 
     reload();
@@ -94,6 +89,28 @@ void ObjectsPage::reload()
 
         objectList_->setItems(
             objects,
+            [this, objectTypesById](const Object &object)
+            {
+                QStringList searchValues;
+
+                searchValues.append(QString::fromStdString(object.name));
+
+                if (object.description.has_value())
+                    searchValues.append(QString::fromStdString(object.description.value()));
+
+                if (object.objectTypeId.has_value())
+                {
+                    const auto iterator = objectTypesById.constFind(object.objectTypeId.value());
+
+                    if (iterator != objectTypesById.cend())
+                        searchValues.append(QString::fromUtf8(iterator.value().name.c_str()));
+                }
+
+                if (object.deadlineAt.has_value())
+                    searchValues.append(QString::fromStdString(object.deadlineAt.value()));
+
+                return searchValues.join(QLatin1Char(' '));
+            },
             [this, objectTypesById](const Object &object) -> QWidget *
             {
                 auto *item = new EntityCard(localization_, objectList_);
@@ -164,28 +181,6 @@ void ObjectsPage::reload()
                 return item;
             }
         );
-        [this, objectTypesById](const Object &object)
-        {
-            QStringList searchValues;
-
-            searchValues.append(QString::fromStdString(object.name));
-
-            if (object.description.has_value())
-                searchValues.append(QString::fromStdString(object.description.value()));
-
-            if (object.objectTypeId.has_value())
-            {
-                const auto iterator = objectTypesById.constFind(object.objectTypeId.value());
-
-                if (iterator != objectTypesById.cend())
-                    searchValues.append(QString::fromUtf8(iterator.value().name.c_str()));
-            }
-
-            if (object.deadlineAt.has_value())
-                searchValues.append(QString::fromStdString(object.deadlineAt.value()));
-
-            return searchValues.join(QLatin1Char(' '));
-        },
     }
     catch (const std::exception &)
     {

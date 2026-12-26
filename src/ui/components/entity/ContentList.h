@@ -6,8 +6,6 @@
 #include <QString>
 #include <QWidget>
 
-#include "ContentList.tpp"
-
 class QScrollArea;
 class QStackedWidget;
 class QVBoxLayout;
@@ -78,3 +76,5 @@ private:
     int itemCount_{0};
     bool itemsReady_{false};
 };
+
+#include "ContentList.tpp"
