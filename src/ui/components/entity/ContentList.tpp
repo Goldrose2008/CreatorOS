@@ -1,4 +1,4 @@
-#include "EntityList.h"
+#include "ContentList.h"
 
 #include <QFrame>
 #include <QLayoutItem>
@@ -13,7 +13,8 @@
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 
-EntityList::EntityList(LocalizationService &localization, QWidget *parent)
+template <typename T>
+ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     : QWidget(parent),
       scrollArea_(new QScrollArea(this)),
       contentWidget_(new QWidget(scrollArea_)),
@@ -51,13 +52,18 @@ EntityList::EntityList(LocalizationService &localization, QWidget *parent)
         errorState_,
         &ErrorState::retryRequested,
         this,
-        &EntityList::retryRequested
+        [this]()
+        {
+            if (retryHandler_)
+                retryHandler_();
+        }
     );
 
     showList();
 }
 
-void EntityList::addItem(QWidget *item)
+template <typename T>
+void ContentList<T>::addItem(QWidget *item)
 {
     if (item == nullptr)
         return;
@@ -66,7 +72,8 @@ void EntityList::addItem(QWidget *item)
     ++itemCount_;
 }
 
-void EntityList::clearItems()
+template <typename T>
+void ContentList<T>::clearItems()
 {
     while (layout_->count() > 1)
     {
@@ -85,45 +92,83 @@ void EntityList::clearItems()
     itemCount_ = 0;
 }
 
-int EntityList::count() const
+template <typename T>
+int ContentList<T>::count() const
 {
     return itemCount_;
 }
 
-void EntityList::setLoadingTitle(const QString &title)
+template <typename T>
+void ContentList<T>::setLoadingTitle(const QString &title)
 {
     loadingState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.loading")) : title);
 }
 
-void EntityList::setEmptyState(const QString &title, const QString &description)
+template <typename T>
+void ContentList<T>::setEmptyState(const QString &title, const QString &description)
 {
     emptyState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.title")) : title);
     emptyState_->setDescription(description.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.description")) : description);
 }
 
-void EntityList::setErrorState(const QString &title, const QString &description, const QString &retryText)
+template <typename T>
+void ContentList<T>::setErrorState(const QString &title, const QString &description, const QString &retryText)
 {
     errorState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.error.title")) : title);
     errorState_->setDescription(description.isEmpty() ? localization_.text(QStringLiteral("common.state.error.load")) : description);
     errorState_->setRetryText(retryText.isEmpty() ? localization_.text(QStringLiteral("common.action.retry")) : retryText);
 }
 
-void EntityList::showLoading()
+template <typename T>
+void ContentList<T>::showLoading()
 {
     stateStack_->setCurrentWidget(loadingState_);
 }
 
-void EntityList::showList()
+template <typename T>
+void ContentList<T>::showList()
 {
     stateStack_->setCurrentWidget(scrollArea_);
 }
 
-void EntityList::showEmpty()
+template <typename T>
+void ContentList<T>::showEmpty()
 {
     stateStack_->setCurrentWidget(emptyState_);
 }
 
-void EntityList::showError()
+template <typename T>
+void ContentList<T>::showError()
 {
     stateStack_->setCurrentWidget(errorState_);
+}
+
+template <typename T>
+void ContentList<T>::setRetryHandler(RetryHandler handler)
+{
+    retryHandler_ = std::move(handler);
+}
+
+template <typename T>
+void ContentList<T>::setItems(const std::vector<T> &items, SearchTextProvider searchTextProvider, ItemFactory itemFactory)
+{
+    items_.clear();
+    itemFactory_ = std::move(itemFactory);
+
+    for (const T &item : items)
+    {
+        items_.push_back({item, searchTextProvider(item)});
+    }
+
+    itemsReady_ = true;
+    updateItems();
+}
+
+template <typename T>
+void ContentList<T>::setSearchText(const QString &text)
+{
+    searchText_ = text;
+
+    if (itemsReady_)
+        updateItems();
 }

@@ -71,8 +71,8 @@ qt_add_executable(CreatorOS
     src/ui/components/entity/EntityCard.h
     src/ui/components/entity/EntityDetails.cpp
     src/ui/components/entity/EntityDetails.h
-    src/ui/components/entity/EntityList.cpp
-    src/ui/components/entity/EntityList.h
+    src/ui/components/entity/ContentList.tpp
+    src/ui/components/entity/ContentList.h
     src/ui/components/entity/MetadataView.cpp
     src/ui/components/entity/MetadataView.h
 

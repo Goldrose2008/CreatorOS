@@ -125,13 +125,14 @@ UI-компоненты, страницы, навигация, shell и визу
 ### 8.1. UI Components — `src/ui/components`
 #### Entity
 
+`/ContentList` - шаблонный компонент управления коллекцией
 `/MetadataView` - Общий компонент отображения типизированной мета-информации в компактном и полном режимах.
+
 
 | Файл | Назначение |
 |---|---|
 | `src/ui/components/entity/EntityCard.h + EntityCard.cpp` | Реализация общего каркаса и UI-поведения `EntityCard`: заголовок, описание, статус, прогресс, метаданные, дополнительные области и действия. |
 | `src/ui/components/entity/EntityDetails.h + EntityDetails.cpp` | Реализация общей структуры `EntityDetails`: navigation, header, состояния, summary/info, actions. |
-| `src/ui/components/entity/EntityList.h + EntityList.cpp` | Реализация списка сущностей: добавление и очистка элементов, подсчёт текущего количества; размещён рядом с общими entity-компонентами. |
 
 #### Forms
 

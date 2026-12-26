@@ -1,0 +1,80 @@
+#pragma once
+
+#include <functional>
+#include <vector>
+
+#include <QString>
+#include <QWidget>
+
+#include "ContentList.tpp"
+
+class QScrollArea;
+class QStackedWidget;
+class QVBoxLayout;
+
+class EmptyState;
+class ErrorState;
+class LoadingState;
+class LocalizationService;
+
+template <typename T>
+class ContentList final : public QWidget
+{
+public:
+    using SearchTextProvider = std::function<QString(const T &)>;
+    using ItemFactory = std::function<QWidget *(const T &)>;
+    using RetryHandler = std::function<void()>;
+
+    explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
+
+    void setRetryHandler(RetryHandler handler);
+
+    void setItems(
+        const std::vector<T> &items,
+        SearchTextProvider searchTextProvider,
+        ItemFactory itemFactory
+    );
+
+    void setSearchText(const QString &text);
+
+    void addItem(QWidget *item);
+    void clearItems();
+    int count() const;
+
+    void setLoadingTitle(const QString &title = QString());
+    void setEmptyState(const QString &title = QString(), const QString &description = QString());
+    void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
+
+    void showLoading();
+    void showList();
+    void showEmpty();
+    void showError();
+
+private:
+    struct SearchableItem
+    {
+        T value;
+        QString searchText;
+    };
+
+    void updateItems();
+
+    QScrollArea *scrollArea_;
+    QWidget *contentWidget_;
+    QVBoxLayout *layout_;
+
+    QStackedWidget *stateStack_;
+    LoadingState *loadingState_;
+    EmptyState *emptyState_;
+    ErrorState *errorState_;
+
+    LocalizationService &localization_;
+
+    std::vector<SearchableItem> items_;
+    ItemFactory itemFactory_;
+    RetryHandler retryHandler_;
+
+    QString searchText_;
+    int itemCount_{0};
+    bool itemsReady_{false};
+};

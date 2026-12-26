@@ -13,7 +13,7 @@
 #include "PlatformEditorDialog.h"
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/entity/EntityCard.h"
-#include "../../components/entity/EntityList.h"
+#include "../../components/entity/ContentList.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
@@ -25,7 +25,7 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
     : QWidget(parent),
       platformService_(platformService),
       localization_(localization),
-      platformList_(new EntityList(localization_, this))
+      platformList_(new ContentList<Platform>(localization_, this))
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);

@@ -12,7 +12,7 @@
 
 #include "ObjectEditorDialog.h"
 #include "../../components/entity/EntityCard.h"
-#include "../../components/entity/EntityList.h"
+#include "../../components/entity/ContentList.h"
 #include "../../components/entity/MetadataView.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
@@ -32,7 +32,7 @@ ObjectsPage::ObjectsPage(
       objectService_(objectService),
       objectTypeService_(objectTypeService),
       localization_(localization),
-      objectList_(new EntityList(localization_, this))
+      objectList_(new ContentList<Object>(localization_, this))
 {
     auto *layout = new QVBoxLayout(this);
 
@@ -65,7 +65,12 @@ ObjectsPage::ObjectsPage(
 
     connect(
         objectList_,
-        &EntityList::retryRequested,
+        objectList_->setRetryHandler(
+            [this]()
+            {
+                reload();
+            }
+        );
         this,
         &ObjectsPage::reload
     );
@@ -159,6 +164,28 @@ void ObjectsPage::reload()
                 return item;
             }
         );
+        [this, objectTypesById](const Object &object)
+        {
+            QStringList searchValues;
+
+            searchValues.append(QString::fromStdString(object.name));
+
+            if (object.description.has_value())
+                searchValues.append(QString::fromStdString(object.description.value()));
+
+            if (object.objectTypeId.has_value())
+            {
+                const auto iterator = objectTypesById.constFind(object.objectTypeId.value());
+
+                if (iterator != objectTypesById.cend())
+                    searchValues.append(QString::fromUtf8(iterator.value().name.c_str()));
+            }
+
+            if (object.deadlineAt.has_value())
+                searchValues.append(QString::fromStdString(object.deadlineAt.value()));
+
+            return searchValues.join(QLatin1Char(' '));
+        },
     }
     catch (const std::exception &)
     {
