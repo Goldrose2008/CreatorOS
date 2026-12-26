@@ -7,6 +7,7 @@
 class QButtonGroup;
 class QHBoxLayout;
 class QComboBox;
+class QLabel;
 class QLineEdit;
 class QString;
 class QToolButton;
@@ -49,6 +50,10 @@ public:
     void setViewMode(ViewMode mode);
     ViewMode viewMode() const;
 
+    void setResultCountVisible(bool visible);
+    void setResultCountFormat(const QString &format);
+    void setResultCount(int count);
+
 signals:
     void searchTextChanged(const QString &text);
     void sortChanged(const QString &fieldId, bool ascending);
@@ -61,6 +66,7 @@ private slots:
 
 private:
     void updateSortDirectionButton();
+    void updateResultCountLabel();
     
     QLineEdit *searchEdit_;
     QComboBox *sortFieldCombo_;
@@ -69,6 +75,9 @@ private:
     QToolButton *singleColumnCardsButton_;
     QToolButton *twoColumnCardsButton_;
     QToolButton *tableButton_;
+    QLabel *resultCountLabel_;
+    QString resultCountFormat_{"%1"};
+    int resultCount_{0};
     bool sortAscending_;
     QHBoxLayout *layout_;
 };

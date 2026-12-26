@@ -3,6 +3,7 @@
 #include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QSignalBlocker>
 #include <QToolButton>
@@ -20,6 +21,7 @@ Toolbar::Toolbar(QWidget *parent)
       singleColumnCardsButton_(new QToolButton(this)),
       twoColumnCardsButton_(new QToolButton(this)),
       tableButton_(new QToolButton(this)),
+      resultCountLabel_(new QLabel(this)),
       sortAscending_(true),
       layout_(new QHBoxLayout(this))
 {
@@ -94,6 +96,10 @@ Toolbar::Toolbar(QWidget *parent)
         this,
         &Toolbar::handleViewModeClicked
     );
+
+    resultCountLabel_->setText(QString::number(resultCount_));
+    resultCountLabel_->hide();
+    layout_->addWidget(resultCountLabel_);
 }
 
 void Toolbar::addWidget(QWidget *widget)
@@ -247,4 +253,26 @@ void Toolbar::handleViewModeClicked(int id)
         return;
 
     emit viewModeChanged(static_cast<ViewMode>(id));
+}
+
+void Toolbar::setResultCountVisible(bool visible)
+{
+    resultCountLabel_->setVisible(visible);
+}
+
+void Toolbar::setResultCountFormat(const QString &format)
+{
+    resultCountFormat_ = format;
+    updateResultCountLabel();
+}
+
+void Toolbar::setResultCount(int count)
+{
+    resultCount_ = count;
+    updateResultCountLabel();
+}
+
+void Toolbar::updateResultCountLabel()
+{
+    resultCountLabel_->setText(resultCountFormat_.arg(resultCount_));
 }
