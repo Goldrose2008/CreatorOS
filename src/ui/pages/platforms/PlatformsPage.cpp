@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include <QDialog>
+#include <QHash>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -77,20 +78,53 @@ void PlatformsPage::reload()
     try
     {
         const std::vector<Platform> platforms = platformService_.getAllPlatforms();
+        QHash<qint64, PlatformServiceInfo> servicesById;
 
-        platformList_->setItems(platforms,
-            [this](const Platform &platform) -> QWidget *
+        for (const Platform &platform : platforms)
+        {
+            if (servicesById.contains(platform.serviceId))
+                continue;
+
+            const auto service = platformService_.getPlatformServiceByID(platform.serviceId);
+
+            if (!service.has_value())
+                throw std::runtime_error("Platform service could not be loaded.");
+
+            servicesById.insert(platform.serviceId, service.value());
+        }
+
+        platformList_->setItems(
+            platforms,
+            [servicesById](const Platform &platform)
             {
-                const auto service = platformService_.getPlatformServiceByID(platform.serviceId);
+                QStringList searchValues;
+                searchValues.append(QString::fromStdString(platform.name));
+                const auto service = servicesById.constFind(platform.serviceId);
 
-                if (!service.has_value())
-                    throw std::runtime_error("Platform service could not be loaded.");
+                if (service != servicesById.cend())
+                    searchValues.append(QString::fromStdString(service.value().name));
 
+                if (platform.username.has_value())
+                    searchValues.append(QString::fromStdString(platform.username.value()));
+
+                if (platform.externalId.has_value())
+                    searchValues.append(QString::fromStdString(platform.externalId.value()));
+
+                if (platform.profileUrl.has_value())
+                    searchValues.append(QString::fromStdString(platform.profileUrl.value()));
+
+                if (service != servicesById.cend())
+                    searchValues.append(QString::fromStdString(service.value().websiteUrl));
+
+                return searchValues.join(QLatin1Char(' '));
+            },
+            [this, servicesById](const Platform &platform) -> QWidget *
+            {
+                const auto service = servicesById.constFind(platform.serviceId);
                 auto *item = new EntityCard(localization_, platformList_);
                 item->setTitle(QString::fromStdString(platform.name));
-                item->setDescription(QString::fromStdString(service->name));
-                item->addUrl(QString::fromStdString(service->websiteUrl));
-               
+                item->setDescription(QString::fromStdString(service.value().name));
+                item->addUrl(QString::fromStdString(service.value().websiteUrl));
                 QStringList metadata;
 
                 if (platform.username.has_value())
@@ -104,7 +138,6 @@ void PlatformsPage::reload()
 
                 auto *editButton = new QPushButton(localization_.text(QStringLiteral("common.action.edit")), item);
                 auto *deleteButton = new QPushButton(localization_.text(QStringLiteral("common.action.delete")), item);
-
                 item->addAction(editButton);
                 item->addAction(deleteButton);
 
@@ -115,7 +148,7 @@ void PlatformsPage::reload()
                     [this, platform]()
                     {
                         PlatformEditorDialog dialog(platformService_, localization_, this, platform);
-                        
+
                         if (dialog.exec() == QDialog::Accepted)
                             reload();
                     }

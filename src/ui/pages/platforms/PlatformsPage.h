@@ -3,6 +3,8 @@
 
 #include <QWidget>
 
+#include "../../../domain/models/Platform.h"
+
 template <typename T> 
 class ContentList;
 
