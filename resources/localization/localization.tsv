@@ -100,4 +100,4 @@ system	Система	System
 toolbar.view.single_column	Карточки в один столбец	Single-column cards
 toolbar.view.table	Таблица	Table
 toolbar.view.two_columns	Карточки в два столбца	Two-column cards
-toolbar.results_count   Найдено: %1 Found: %1
+toolbar.results_count	Найдено: %1	Found: %1
