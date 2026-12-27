@@ -5,6 +5,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <algorithm>
 #include <utility>
 
 #include "../states/EmptyState.h"
@@ -151,6 +152,52 @@ void ContentList<T>::setLoadingTitle(const QString &title)
 }
 
 template <typename T>
+void ContentList<T>::setSortCriteria(std::vector<SortCriterion> criteria)
+{
+    sortCriteria_ = std::move(criteria);
+    bool currentCriterionExists = false;
+
+    for (const SortCriterion &criterion : sortCriteria_)
+    {
+        if (criterion.id == sortCriterionId_)
+        {
+            currentCriterionExists = true;
+            break;
+        }
+    }
+
+    if (!currentCriterionExists)
+        sortCriterionId_.clear();
+
+    if (itemsReady_)
+        updateItems();
+}
+
+template <typename T>
+void ContentList<T>::setSort(const QString &criterionId, bool ascending)
+{
+    bool criterionExists = false;
+
+    for (const SortCriterion &criterion : sortCriteria_)
+    {
+        if (criterion.id == criterionId)
+        {
+            criterionExists = true;
+            break;
+        }
+    }
+
+    if (!criterionExists)
+        return;
+
+    sortCriterionId_ = criterionId;
+    sortAscending_ = ascending;
+
+    if (itemsReady_)
+        updateItems();
+}
+
+template <typename T>
 void ContentList<T>::setEmptyState(const QString &title, const QString &description)
 {
     emptyState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.title")) : title);
@@ -203,6 +250,7 @@ void ContentList<T>::updateItems()
     }
 
     const QString query = searchText_.trimmed();
+    std::vector<const SearchableItem *> visibleItems;
 
     for (const SearchableItem &item : items_)
     {
@@ -223,8 +271,39 @@ void ContentList<T>::updateItems()
         if (!passesFilters)
             continue;
             
-        addItem(itemFactory_(item.value));
+        visibleItems.push_back(&item);
     }
+
+    const SortCriterion *selectedCriterion = nullptr;
+
+    for (const SortCriterion &criterion : sortCriteria_)
+    {
+        if (criterion.id == sortCriterionId_)
+        {
+            selectedCriterion = &criterion;
+            break;
+        }
+    }
+
+    if (selectedCriterion != nullptr && selectedCriterion->comparator)
+    {
+        const SortComparator &comparator = selectedCriterion->comparator;
+
+        std::stable_sort(
+            visibleItems.begin(),
+            visibleItems.end(),
+            [this, &comparator](const SearchableItem *left, const SearchableItem *right)
+            {
+                if (sortAscending_)
+                    return comparator(left->value, right->value);
+
+                return comparator(right->value, left->value);
+            }
+        );
+    }
+
+    for (const SearchableItem *item : visibleItems)
+        addItem(itemFactory_(item->value));
 
     if (itemCount_ == 0)
         showEmpty();

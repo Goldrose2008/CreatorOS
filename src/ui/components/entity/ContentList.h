@@ -22,7 +22,14 @@ public:
     using SearchTextProvider = std::function<QString(const T &)>;
     using ItemFactory = std::function<QWidget *(const T &)>;
     using FilterPredicate = std::function<bool(const T &)>;
+    using SortComparator = std::function<bool(const T &, const T &)>;
     using RetryHandler = std::function<void()>;
+
+    struct SortCriterion
+    {
+        QString id;
+        SortComparator comparator;
+    };
 
     explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
 
@@ -37,6 +44,8 @@ public:
     void setSearchText(const QString &text);
     void setFilters(std::vector<FilterPredicate> filters);
     void setLoadingTitle(const QString &title = QString());
+    void setSortCriteria(std::vector<SortCriterion> criteria);
+    void setSort(const QString &criterionId, bool ascending);
     void setEmptyState(const QString &title = QString(), const QString &description = QString());
     void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
 
@@ -73,6 +82,9 @@ private:
     RetryHandler retryHandler_;
     QString searchText_;
     std::vector<FilterPredicate> filters_;
+    std::vector<SortCriterion> sortCriteria_;
+    QString sortCriterionId_;
+    bool sortAscending_{true};
 };
 
 #include "ContentList.tpp"
