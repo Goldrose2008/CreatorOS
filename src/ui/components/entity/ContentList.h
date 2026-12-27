@@ -21,24 +21,21 @@ class ContentList final : public QWidget
 public:
     using SearchTextProvider = std::function<QString(const T &)>;
     using ItemFactory = std::function<QWidget *(const T &)>;
+    using FilterPredicate = std::function<bool(const T &)>;
     using RetryHandler = std::function<void()>;
 
     explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
 
-    void setRetryHandler(RetryHandler handler);
-
-    void setItems(
-        const std::vector<T> &items,
-        SearchTextProvider searchTextProvider,
-        ItemFactory itemFactory
-    );
-
-    void setSearchText(const QString &text);
-
     void addItem(QWidget *item);
     void clearItems();
+    void refreshItems();
+    void setItems(const std::vector<T> &items, SearchTextProvider searchTextProvider, ItemFactory itemFactory);
+
     int count() const;
 
+    void setRetryHandler(RetryHandler handler);
+    void setSearchText(const QString &text);
+    void setFilters(std::vector<FilterPredicate> filters);
     void setLoadingTitle(const QString &title = QString());
     void setEmptyState(const QString &title = QString(), const QString &description = QString());
     void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
@@ -70,11 +67,12 @@ private:
 
     std::vector<SearchableItem> items_;
     ItemFactory itemFactory_;
-    RetryHandler retryHandler_;
-
-    QString searchText_;
     int itemCount_{0};
     bool itemsReady_{false};
+
+    RetryHandler retryHandler_;
+    QString searchText_;
+    std::vector<FilterPredicate> filters_;
 };
 
 #include "ContentList.tpp"

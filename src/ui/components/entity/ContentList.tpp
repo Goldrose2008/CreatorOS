@@ -93,9 +93,55 @@ void ContentList<T>::clearItems()
 }
 
 template <typename T>
+void ContentList<T>::refreshItems()
+{
+    if (itemsReady_)
+        updateItems();
+}
+
+template <typename T>
+void ContentList<T>::setItems(const std::vector<T> &items, SearchTextProvider searchTextProvider, ItemFactory itemFactory)
+{
+    items_.clear();
+    itemFactory_ = std::move(itemFactory);
+
+    for (const T &item : items)
+    {
+        items_.push_back({item, searchTextProvider(item)});
+    }
+
+    itemsReady_ = true;
+    updateItems();
+}
+
+template <typename T>
 int ContentList<T>::count() const
 {
     return itemCount_;
+}
+
+template <typename T>
+void ContentList<T>::setRetryHandler(RetryHandler handler)
+{
+    retryHandler_ = std::move(handler);
+}
+
+template <typename T>
+void ContentList<T>::setSearchText(const QString &text)
+{
+    searchText_ = text;
+
+    if (itemsReady_)
+        updateItems();
+}
+
+template <typename T>
+void ContentList<T>::setFilters(std::vector<FilterPredicate> filters)
+{
+    filters_ = std::move(filters);
+
+    if (itemsReady_)
+        updateItems();
 }
 
 template <typename T>
@@ -146,36 +192,6 @@ void ContentList<T>::showError()
 }
 
 template <typename T>
-void ContentList<T>::setRetryHandler(RetryHandler handler)
-{
-    retryHandler_ = std::move(handler);
-}
-
-template <typename T>
-void ContentList<T>::setItems(const std::vector<T> &items, SearchTextProvider searchTextProvider, ItemFactory itemFactory)
-{
-    items_.clear();
-    itemFactory_ = std::move(itemFactory);
-
-    for (const T &item : items)
-    {
-        items_.push_back({item, searchTextProvider(item)});
-    }
-
-    itemsReady_ = true;
-    updateItems();
-}
-
-template <typename T>
-void ContentList<T>::setSearchText(const QString &text)
-{
-    searchText_ = text;
-
-    if (itemsReady_)
-        updateItems();
-}
-
-template <typename T>
 void ContentList<T>::updateItems()
 {
     clearItems();
@@ -193,6 +209,20 @@ void ContentList<T>::updateItems()
         if (!query.isEmpty() && !item.searchText.contains(query, Qt::CaseInsensitive))
             continue;
 
+        bool passesFilters = true;
+
+        for (const FilterPredicate &filter : filters_)
+        {
+            if (filter && !filter(item.value))
+            {
+                passesFilters = false;
+                break;
+            }
+        }
+
+        if (!passesFilters)
+            continue;
+            
         addItem(itemFactory_(item.value));
     }
 
