@@ -7,7 +7,8 @@
 
 #include "../../../domain/models/ObjectType.h"
 
-class EntityList;
+template <typename T>
+class ContentList;
 class LocalizationService;
 class ObjectTypeService;
 
@@ -27,6 +28,6 @@ public:
 private:
     ObjectTypeService &objectTypeService_;
     LocalizationService &localization_;
-    EntityList *objectTypesList_;
+    ContentList<ObjectType> *objectTypesList_;
     std::unordered_map<std::int64_t, ObjectType> editedObjectTypes_;
 };

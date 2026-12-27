@@ -2,7 +2,8 @@
 
 #include <QWidget>
 
-class EntityList;
+template <typename T>
+class ContentList;
 class LocalizationService;
 class PlatformService;
 struct PlatformServiceInfo;
@@ -27,5 +28,5 @@ private:
     PlatformService &platformService_;
     LocalizationService &localization_;
 
-    EntityList *servicesList_;
+    ContentList<PlatformServiceInfo> *servicesList_;
 };

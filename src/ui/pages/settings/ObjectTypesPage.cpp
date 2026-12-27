@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -17,7 +18,7 @@
 #include <utility>
 
 #include "ObjectTypeEditorDialog.h"
-#include "../../components/entity/EntityList.h"
+#include "../../components/entity/ContentList.h"
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
@@ -34,7 +35,7 @@ ObjectTypesPage::ObjectTypesPage(
     : QWidget(parent),
       objectTypeService_(objectTypeService),
       localization_(localization),
-      objectTypesList_(new EntityList(localization_, this))
+      objectTypesList_(new ContentList<ObjectType>(localization_, this))
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -51,11 +52,11 @@ ObjectTypesPage::ObjectTypesPage(
     layout->addWidget(header);
     layout->addWidget(objectTypesList_, 1);
 
-    connect(
-        objectTypesList_,
-        &EntityList::retryRequested,
-        this,
-        &ObjectTypesPage::reload
+    objectTypesList_->setRetryHandler(
+        [this]()
+        {
+            reload();
+        }
     );
 
     connect(
@@ -85,6 +86,17 @@ void ObjectTypesPage::reload()
 
         objectTypesList_->setItems(
             objectTypes,
+            [this](const ObjectType &objectType)
+            {
+                QStringList searchValues;
+
+                searchValues.append(QString::fromStdString(objectType.name));
+
+                if (objectType.description.has_value())
+                    searchValues.append(QString::fromStdString(objectType.description.value()));
+
+                return searchValues.join(QLatin1Char(' '));
+            },
             [this, canDelete](const ObjectType &storedObjectType) -> QWidget *
             {
                 ObjectType objectType = storedObjectType;

@@ -1,5 +1,3 @@
-#include "ContentList.h"
-
 #include <QFrame>
 #include <QLayoutItem>
 #include <QScrollArea>

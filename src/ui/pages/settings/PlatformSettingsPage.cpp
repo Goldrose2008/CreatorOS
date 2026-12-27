@@ -6,12 +6,13 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QStringList>
 #include <QVBoxLayout>
 
 #include <exception>
 
 #include "../../components/entity/EntityCard.h"
-#include "../../components/entity/EntityList.h"
+#include "../../components/entity/ContentList.h"
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/Header.h"
 #include "../../localization/LocalizationService.h"
@@ -23,7 +24,7 @@ PlatformSettingsPage::PlatformSettingsPage(PlatformService &platformService, Loc
     : QWidget(parent),
       platformService_(platformService),
       localization_(localization),
-      servicesList_(new EntityList(localization_, this))
+      servicesList_(new ContentList<PlatformServiceInfo>(localization_, this))
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -41,11 +42,11 @@ PlatformSettingsPage::PlatformSettingsPage(PlatformService &platformService, Loc
     layout->addWidget(header);
     layout->addWidget(servicesList_, 1);
 
-    connect(
-        servicesList_,
-        &EntityList::retryRequested,
-        this,
-        &PlatformSettingsPage::reload
+    servicesList_->setRetryHandler(
+        [this]()
+        {
+            reload();
+        }
     );
 
     reload();
@@ -61,6 +62,15 @@ void PlatformSettingsPage::reload()
 
         servicesList_->setItems(
             services,
+            [this](const PlatformServiceInfo &service)
+            {
+                QStringList searchValues;
+
+                searchValues.append(QString::fromStdString(service.name));
+                searchValues.append(QString::fromStdString(service.websiteUrl));
+
+                return searchValues.join(QLatin1Char(' '));
+            },
             [this](const PlatformServiceInfo &service) -> QWidget *
             {
                 auto *card = new EntityCard(localization_, servicesList_);
