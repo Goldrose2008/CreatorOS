@@ -77,7 +77,8 @@ void ContentList<T>::addItem(QWidget *item)
     const int row = itemCount_ / columnCount;
     const int column = itemCount_ % columnCount;
 
-    layout_->addWidget(item, row, column);
+    const int columnSpan = columnCount == 1 ? 2 : 1;
+    layout_->addWidget(item, row, column, 1, columnSpan);
     ++itemCount_;
 }
 
@@ -268,6 +269,7 @@ template <typename T>
 void ContentList<T>::updateItems()
 {
     clearItems();
+    visibleItems_.clear();
 
     if (items_.empty())
     {
@@ -276,8 +278,6 @@ void ContentList<T>::updateItems()
     }
 
     const QString query = searchText_.trimmed();
-    
-    visibleItems_.clear();
 
     for (const SearchableItem &item : items_)
     {
