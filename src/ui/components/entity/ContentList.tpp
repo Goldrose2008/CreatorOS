@@ -298,7 +298,7 @@ void ContentList<T>::updateItems()
         if (!passesFilters)
             continue;
             
-        visibleItems.push_back(&item);
+        visibleItems_.push_back(&item);
     }
 
     const SortCriterion *selectedCriterion = nullptr;
@@ -317,8 +317,8 @@ void ContentList<T>::updateItems()
         const SortComparator &comparator = selectedCriterion->comparator;
 
         std::stable_sort(
-            visibleItems.begin(),
-            visibleItems.end(),
+            visibleItems_.begin(),
+            visibleItems_.end(),
             [this, &comparator](const SearchableItem *left, const SearchableItem *right)
             {
                 if (sortAscending_)
