@@ -1,4 +1,5 @@
 #include <QFrame>
+#include <QGridLayout>
 #include <QLayoutItem>
 #include <QScrollArea>
 #include <QStackedWidget>
@@ -19,7 +20,7 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     : QWidget(parent),
       scrollArea_(new QScrollArea(this)),
       contentWidget_(new QWidget(scrollArea_)),
-      layout_(new QVBoxLayout(contentWidget_)),
+      layout_(new QGridLayout(contentWidget_)),
       stateStack_(new QStackedWidget(this)),
       loadingState_(new LoadingState(this)),
       emptyState_(new EmptyState(this)),
@@ -32,8 +33,11 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     scrollArea_->setFrameShape(QFrame::NoFrame);
 
     layout_->setContentsMargins(0, 0, 0, 0);
-    layout_->setSpacing(CreatorMetrics::SpacingMedium);
-    layout_->addStretch();
+    layout_->setHorizontalSpacing(CreatorMetrics::SpacingMedium);
+    layout_->setVerticalSpacing(CreatorMetrics::SpacingMedium);
+
+    layout_->setColumnStretch(0, 1);
+    layout_->setColumnStretch(1, 1);
 
     stateStack_->addWidget(scrollArea_);
     stateStack_->addWidget(loadingState_);
@@ -69,14 +73,18 @@ void ContentList<T>::addItem(QWidget *item)
     if (item == nullptr)
         return;
 
-    layout_->insertWidget(layout_->count() - 1, item);
+    const int columnCount = viewMode_ == ViewMode::SingleColumnCards ? 1 : 2;
+    const int row = itemCount_ / columnCount;
+    const int column = itemCount_ % columnCount;
+
+    layout_->addWidget(item, row, column);
     ++itemCount_;
 }
 
 template <typename T>
 void ContentList<T>::clearItems()
 {
-    while (layout_->count() > 1)
+    while (layout_->count() > 0)
     {
         QLayoutItem *layoutItem = layout_->takeAt(0);
 
@@ -213,6 +221,24 @@ void ContentList<T>::setErrorState(const QString &title, const QString &descript
 }
 
 template <typename T>
+void ContentList<T>::setViewMode(ViewMode mode)
+{
+    if (viewMode_ == mode)
+        return;
+
+    viewMode_ = mode;
+
+    if (itemsReady_)
+        displayItems();
+}
+
+template <typename T>
+typename ContentList<T>::ViewMode ContentList<T>::viewMode() const
+{
+    return viewMode_;
+}
+
+template <typename T>
 void ContentList<T>::showLoading()
 {
     itemsReady_ = false;
@@ -250,7 +276,8 @@ void ContentList<T>::updateItems()
     }
 
     const QString query = searchText_.trimmed();
-    std::vector<const SearchableItem *> visibleItems;
+    
+    visibleItems_.clear();
 
     for (const SearchableItem &item : items_)
     {
@@ -302,7 +329,15 @@ void ContentList<T>::updateItems()
         );
     }
 
-    for (const SearchableItem *item : visibleItems)
+    displayItems();
+}
+
+template <typename T>
+void ContentList<T>::displayItems()
+{
+    clearItems();
+
+    for (const SearchableItem *item : visibleItems_)
         addItem(itemFactory_(item->value));
 
     if (itemCount_ == 0)

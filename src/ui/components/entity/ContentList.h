@@ -6,9 +6,9 @@
 #include <QString>
 #include <QWidget>
 
+class QGridLayout;
 class QScrollArea;
 class QStackedWidget;
-class QVBoxLayout;
 
 class EmptyState;
 class ErrorState;
@@ -31,6 +31,12 @@ public:
         SortComparator comparator;
     };
 
+    enum class ViewMode
+    {
+        SingleColumnCards,
+        TwoColumnCards
+    };
+
     explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
 
     void addItem(QWidget *item);
@@ -48,7 +54,10 @@ public:
     void setSort(const QString &criterionId, bool ascending);
     void setEmptyState(const QString &title = QString(), const QString &description = QString());
     void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
-
+    void setViewMode(ViewMode mode);
+    
+    ViewMode viewMode() const;
+    
     void showLoading();
     void showList();
     void showEmpty();
@@ -62,10 +71,11 @@ private:
     };
 
     void updateItems();
+    void displayItems();
 
     QScrollArea *scrollArea_;
     QWidget *contentWidget_;
-    QVBoxLayout *layout_;
+    QGridLayout *layout_;
 
     QStackedWidget *stateStack_;
     LoadingState *loadingState_;
@@ -79,6 +89,8 @@ private:
     int itemCount_{0};
     bool itemsReady_{false};
 
+    std::vector<const SearchableItem *> visibleItems_;
+    ViewMode viewMode_{ViewMode::SingleColumnCards};
     RetryHandler retryHandler_;
     QString searchText_;
     std::vector<FilterPredicate> filters_;
