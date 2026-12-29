@@ -66,6 +66,7 @@ public:
     void setSortCriteria(std::vector<SortCriterion> criteria);
     void setSort(const QString &criterionId, bool ascending);
     void setEmptyState(const QString &title = QString(), const QString &description = QString());
+    void setNoResultsState(const QString &title = QString(), const QString &description = QString());
     void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
     void setViewMode(ViewMode mode);
     void setTableColumns(std::vector<TableColumn> columns);
@@ -88,6 +89,7 @@ private:
     void updateItems();
     void displayItems();
     void notifyResultCountChanged() const;
+    void showNoResults();
 
     QScrollArea *scrollArea_;
     QWidget *contentWidget_;
@@ -97,6 +99,8 @@ private:
     QStackedWidget *stateStack_;
     LoadingState *loadingState_;
     EmptyState *emptyState_;
+    QString noResultsTitle_;
+    QString noResultsDescription_;
     ErrorState *errorState_;
 
     LocalizationService &localization_;

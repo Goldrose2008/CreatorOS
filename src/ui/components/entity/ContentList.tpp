@@ -268,6 +268,13 @@ void ContentList<T>::setEmptyState(const QString &title, const QString &descript
 }
 
 template <typename T>
+void ContentList<T>::setNoResultsState(const QString &title, const QString &description)
+{
+    noResultsTitle_ = title.isEmpty() ? localization_.text(QStringLiteral("common.state.no_results.title")) : title;
+    noResultsDescription_ = description.isEmpty() ? localization_.text(QStringLiteral("common.state.no_results.description")) : description;
+}
+
+template <typename T>
 void ContentList<T>::setErrorState(const QString &title, const QString &description, const QString &retryText)
 {
     errorState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.error.title")) : title);
@@ -327,6 +334,24 @@ template <typename T>
 void ContentList<T>::showEmpty()
 {
     itemCount_ = 0;
+    stateStack_->setCurrentWidget(emptyState_);
+    notifyResultCountChanged();
+}
+
+template <typename T>
+void ContentList<T>::showEmpty()
+{
+    itemCount_ = 0;
+    stateStack_->setCurrentWidget(emptyState_);
+    notifyResultCountChanged();
+}
+
+template <typename T>
+void ContentList<T>::showNoResults()
+{
+    itemCount_ = 0;
+    emptyState_->setTitle(noResultsTitle_);
+    emptyState_->setDescription(noResultsDescription_);
     stateStack_->setCurrentWidget(emptyState_);
     notifyResultCountChanged();
 }
@@ -470,7 +495,10 @@ void ContentList<T>::displayItems()
 
     if (itemCount_ == 0)
     {
-        showEmpty();
+        if (items_.empty())
+            showEmpty();
+        else
+            showNoResults();
     }
     else
     {

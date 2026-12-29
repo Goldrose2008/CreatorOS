@@ -28,6 +28,8 @@ common.state.empty.title	Пока ничего нет	Nothing here yet
 common.state.error.load	Произошла ошибка при загрузке данных.	An error occurred while loading data.
 common.state.error.title	Ошибка	Error
 common.state.loading	Загрузка...	Loading...
+common.state.no_results.description	Попробуйте изменить поисковый запрос или параметры фильтрации.	Try changing your search query or filter settings.
+common.state.no_results.title	Ничего не найдено	No results found
 common.state.not_found.description	Объект больше не существует или недоступен.	The object no longer exists or is unavailable.
 common.state.not_found.title	Не найдено	Not found
 common.status.archived	Архив	Archived
