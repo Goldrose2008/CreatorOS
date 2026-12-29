@@ -339,14 +339,6 @@ void ContentList<T>::showEmpty()
 }
 
 template <typename T>
-void ContentList<T>::showEmpty()
-{
-    itemCount_ = 0;
-    stateStack_->setCurrentWidget(emptyState_);
-    notifyResultCountChanged();
-}
-
-template <typename T>
 void ContentList<T>::showNoResults()
 {
     itemCount_ = 0;
