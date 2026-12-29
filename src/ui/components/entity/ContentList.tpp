@@ -62,6 +62,7 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
 
     setLoadingTitle();
     setEmptyState();
+    setNoResultsState();
     setErrorState();
 
     auto *mainLayout = new QVBoxLayout(this);
@@ -263,8 +264,10 @@ void ContentList<T>::setSort(const QString &criterionId, bool ascending)
 template <typename T>
 void ContentList<T>::setEmptyState(const QString &title, const QString &description)
 {
-    emptyState_->setTitle(title.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.title")) : title);
-    emptyState_->setDescription(description.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.description")) : description);
+    emptyStateTitle_ = title.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.title")) : title;
+    emptyStateDescription_ = description.isEmpty() ? localization_.text(QStringLiteral("common.state.empty.description")) : description;
+    emptyState_->setTitle(emptyStateTitle_);
+    emptyState_->setDescription(emptyStateDescription_);
 }
 
 template <typename T>
@@ -334,6 +337,8 @@ template <typename T>
 void ContentList<T>::showEmpty()
 {
     itemCount_ = 0;
+    emptyState_->setTitle(emptyStateTitle_);
+    emptyState_->setDescription(emptyStateDescription_);
     stateStack_->setCurrentWidget(emptyState_);
     notifyResultCountChanged();
 }

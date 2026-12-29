@@ -101,6 +101,8 @@ private:
     EmptyState *emptyState_;
     QString noResultsTitle_;
     QString noResultsDescription_;
+    QString emptyStateTitle_;
+    QString emptyStateDescription_;
     ErrorState *errorState_;
 
     LocalizationService &localization_;
