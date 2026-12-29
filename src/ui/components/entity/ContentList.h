@@ -24,6 +24,8 @@ public:
     using FilterPredicate = std::function<bool(const T &)>;
     using SortComparator = std::function<bool(const T &, const T &)>;
     using RetryHandler = std::function<void()>;
+    using CellFactory = std::function<QWidget *(const T &)>;
+    using RowActivatedHandler = std::function<void(const T &)>;
 
     struct SortCriterion
     {
@@ -31,10 +33,18 @@ public:
         SortComparator comparator;
     };
 
+    struct TableColumn
+    {
+        QString id;
+        QString title;
+        CellFactory cellFactory;
+    };
+
     enum class ViewMode
     {
         SingleColumnCards,
-        TwoColumnCards
+        TwoColumnCards,
+        Table
     };
 
     explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
@@ -55,6 +65,8 @@ public:
     void setEmptyState(const QString &title = QString(), const QString &description = QString());
     void setErrorState(const QString &title = QString(), const QString &description = QString(), const QString &retryText = QString());
     void setViewMode(ViewMode mode);
+    void setTableColumns(std::vector<TableColumn> columns);
+    void setRowActivatedHandler(RowActivatedHandler handler);
     
     ViewMode viewMode() const;
     
@@ -97,6 +109,8 @@ private:
     std::vector<SortCriterion> sortCriteria_;
     QString sortCriterionId_;
     bool sortAscending_{true};
+    std::vector<TableColumn> tableColumns_;
+    RowActivatedHandler rowActivatedHandler_;
 };
 
 #include "ContentList.tpp"
