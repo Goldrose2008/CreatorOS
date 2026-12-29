@@ -1,8 +1,12 @@
+#include <QAbstractItemView>
 #include <QFrame>
 #include <QGridLayout>
+#include <QHeaderView>
 #include <QLayoutItem>
 #include <QScrollArea>
 #include <QStackedWidget>
+#include <QStringList>
+#include <QTableWidget>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -21,6 +25,7 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
       scrollArea_(new QScrollArea(this)),
       contentWidget_(new QWidget(scrollArea_)),
       layout_(new QGridLayout(contentWidget_)),
+      tableWidget_(new QTableWidget(contentWidget_)),
       stateStack_(new QStackedWidget(this)),
       loadingState_(new LoadingState(this)),
       emptyState_(new EmptyState(this)),
@@ -44,6 +49,15 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     stateStack_->addWidget(emptyState_);
     stateStack_->addWidget(errorState_);
 
+    tableWidget_->setShowGrid(false);
+    tableWidget_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tableWidget_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    tableWidget_->setSelectionMode(QAbstractItemView::SingleSelection);
+
+    tableWidget_->verticalHeader()->hide();
+    tableWidget_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    tableWidget_->hide();
+
     setLoadingTitle();
     setEmptyState();
     setErrorState();
@@ -61,6 +75,22 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
         {
             if (retryHandler_)
                 retryHandler_();
+        }
+    );
+
+    connect(
+        tableWidget_,
+        &QTableWidget::cellDoubleClicked,
+        this,
+        [this](int row, int)
+        {
+            if (!rowActivatedHandler_)
+                return;
+
+            if (row < 0 || static_cast<std::size_t>(row) >= visibleItems_.size())
+                return;
+
+            rowActivatedHandler_(visibleItems_[static_cast<std::size_t>(row)]->value);
         }
     );
 
@@ -95,8 +125,16 @@ void ContentList<T>::clearItems()
         QWidget *widget = layoutItem->widget();
         delete layoutItem;
 
-        if (widget != nullptr)
+        if (widget == tableWidget_)
+        {
+            tableWidget_->hide();
+            tableWidget_->clearContents();
+            tableWidget_->setRowCount(0);
+        }
+        else if (widget != nullptr)
+        {
             widget->deleteLater();
+        }
     }
 
     itemCount_ = 0;
@@ -234,6 +272,21 @@ void ContentList<T>::setViewMode(ViewMode mode)
 }
 
 template <typename T>
+void ContentList<T>::setTableColumns(std::vector<TableColumn> columns)
+{
+    tableColumns_ = std::move(columns);
+
+    if (itemsReady_ && viewMode_ == ViewMode::Table)
+        displayItems();
+}
+
+template <typename T>
+void ContentList<T>::setRowActivatedHandler(RowActivatedHandler handler)
+{
+    rowActivatedHandler_ = std::move(handler);
+}
+
+template <typename T>
 typename ContentList<T>::ViewMode ContentList<T>::viewMode() const
 {
     return viewMode_;
@@ -337,8 +390,45 @@ void ContentList<T>::displayItems()
 {
     clearItems();
 
-    for (const SearchableItem *item : visibleItems_)
+    if (viewMode_ == ViewMode::Table)
+    {
+        QStringList headers;
+
+        for (const TableColumn &column : tableColumns_)
+            headers.append(column.title);
+
+        tableWidget_->setColumnCount(static_cast<int>(tableColumns_.size()));
+        tableWidget_->setHorizontalHeaderLabels(headers);
+        tableWidget_->setRowCount(static_cast<int>(visibleItems_.size()));
+
+        for (std::size_t row = 0; row < visibleItems_.size(); ++row)
+        {
+            const T &item = visibleItems_[row]->value;
+
+            for (std::size_t column = 0; column < tableColumns_.size(); ++column)
+            {
+                const TableColumn &tableColumn = tableColumns_[column];
+
+                if (!tableColumn.cellFactory)
+                    continue;
+
+                QWidget *cellWidget = tableColumn.cellFactory(item);
+
+                if (cellWidget != nullptr)
+                    tableWidget_->setCellWidget(static_cast<int>(row), static_cast<int>(column), cellWidget);
+            }
+        }
+
+        tableWidget_->resizeRowsToContents();
+        layout_->addWidget(tableWidget_, 0, 0, 1, 2);
+        tableWidget_->show();
+        itemCount_ = static_cast<int>(visibleItems_.size());
+    }
+    else
+    {   
+        for (const SearchableItem *item : visibleItems_)
         addItem(itemFactory_(item->value));
+    }
 
     if (itemCount_ == 0)
         showEmpty();

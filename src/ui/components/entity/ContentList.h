@@ -9,6 +9,7 @@
 class QGridLayout;
 class QScrollArea;
 class QStackedWidget;
+class QTableWidget;
 
 class EmptyState;
 class ErrorState;
@@ -88,6 +89,7 @@ private:
     QScrollArea *scrollArea_;
     QWidget *contentWidget_;
     QGridLayout *layout_;
+    QTableWidget *tableWidget_;
 
     QStackedWidget *stateStack_;
     LoadingState *loadingState_;
