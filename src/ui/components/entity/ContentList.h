@@ -15,6 +15,7 @@ class EmptyState;
 class ErrorState;
 class LoadingState;
 class LocalizationService;
+class Toolbar;
 
 template <typename T>
 class ContentList final : public QWidget
@@ -51,6 +52,8 @@ public:
 
     explicit ContentList(LocalizationService &localization, QWidget *parent = nullptr);
 
+    void connectToolbar(Toolbar *toolbar);
+    
     void addItem(QWidget *item);
     void clearItems();
     void refreshItems();
