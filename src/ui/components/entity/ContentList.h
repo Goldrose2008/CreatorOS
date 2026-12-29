@@ -27,6 +27,7 @@ public:
     using RetryHandler = std::function<void()>;
     using CellFactory = std::function<QWidget *(const T &)>;
     using RowActivatedHandler = std::function<void(const T &)>;
+    using ResultCountChangedHandler = std::function<void(int)>;
 
     struct SortCriterion
     {
@@ -58,6 +59,7 @@ public:
     int count() const;
 
     void setRetryHandler(RetryHandler handler);
+    void setResultCountChangedHandler(ResultCountChangedHandler handler);
     void setSearchText(const QString &text);
     void setFilters(std::vector<FilterPredicate> filters);
     void setLoadingTitle(const QString &title = QString());
@@ -85,6 +87,7 @@ private:
 
     void updateItems();
     void displayItems();
+    void notifyResultCountChanged() const;
 
     QScrollArea *scrollArea_;
     QWidget *contentWidget_;
@@ -106,6 +109,7 @@ private:
     std::vector<const SearchableItem *> visibleItems_;
     ViewMode viewMode_{ViewMode::SingleColumnCards};
     RetryHandler retryHandler_;
+    ResultCountChangedHandler resultCountChangedHandler_;
     QString searchText_;
     std::vector<FilterPredicate> filters_;
     std::vector<SortCriterion> sortCriteria_;

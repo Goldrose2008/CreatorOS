@@ -177,6 +177,20 @@ void ContentList<T>::setRetryHandler(RetryHandler handler)
 }
 
 template <typename T>
+void ContentList<T>::setResultCountChangedHandler(ResultCountChangedHandler handler)
+{
+    resultCountChangedHandler_ = std::move(handler);
+    notifyResultCountChanged();
+}
+
+template <typename T>
+void ContentList<T>::notifyResultCountChanged() const
+{
+    if (resultCountChangedHandler_)
+        resultCountChangedHandler_(itemCount_);
+}
+
+template <typename T>
 void ContentList<T>::setSearchText(const QString &text)
 {
     searchText_ = text;
@@ -298,7 +312,9 @@ template <typename T>
 void ContentList<T>::showLoading()
 {
     itemsReady_ = false;
+    itemCount_ = 0;
     stateStack_->setCurrentWidget(loadingState_);
+    notifyResultCountChanged();
 }
 
 template <typename T>
@@ -310,14 +326,18 @@ void ContentList<T>::showList()
 template <typename T>
 void ContentList<T>::showEmpty()
 {
+    itemCount_ = 0;
     stateStack_->setCurrentWidget(emptyState_);
+    notifyResultCountChanged();
 }
 
 template <typename T>
 void ContentList<T>::showError()
 {
     itemsReady_ = false;
+    itemCount_ = 0;
     stateStack_->setCurrentWidget(errorState_);
+    notifyResultCountChanged();
 }
 
 template <typename T>
@@ -449,7 +469,13 @@ void ContentList<T>::displayItems()
     }
 
     if (itemCount_ == 0)
+    {
         showEmpty();
+    }
     else
+    {
         showList();
+        notifyResultCountChanged();
+    }
 }
+
