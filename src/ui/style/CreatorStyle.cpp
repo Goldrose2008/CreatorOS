@@ -3,12 +3,15 @@
 #include <QApplication>
 #include <QFont>
 #include <QFontDatabase>
+#include <QFrame>
+#include <QHeaderView>
 #include <QLineEdit>
 #include <QPainter>
 #include <QPalette>
 #include <QStyleOption>
 #include <QStringList>
 #include <QStyleFactory>
+#include <QTableWidget>
 #include <QWidget>
 
 #include "StyleResources.h"
@@ -385,5 +388,55 @@ void CreatorStyle::applySecondaryText(QWidget *widget)
         CreatorTypography::BodySize,
         CreatorTypography::WeightRegular,
         CreatorColors::TextSecondary
+    );
+}
+
+void CreatorStyle::applyTableStyle(QTableWidget *table)
+{
+    if (table == nullptr)
+        return;
+
+    table->setStyleSheet(
+        QStringLiteral(
+            "QTableWidget {"
+            " background-color: %1;"
+            " color: %2;"
+            " border: none;"
+            "}"
+        ).arg(
+            CreatorColors::Surface.name(),
+            CreatorColors::TextPrimary.name()
+        )
+    );
+
+    table->horizontalHeader()->setStyleSheet(
+        QStringLiteral(
+            "QHeaderView::section {"
+            " background-color: %1;"
+            " color: %2;"
+            " border: none;"
+            " border-bottom: 1px solid %3;"
+            " padding: 8px 12px;"
+            "}"
+        ).arg(
+            CreatorColors::Surface.name(),
+            CreatorColors::TextPrimary.name(),
+            CreatorColors::Border.name()
+        )
+    );
+}
+
+void CreatorStyle::applyTableRowSeparator(QFrame *separator)
+{
+    if (separator == nullptr)
+        return;
+
+    separator->setStyleSheet(
+        QStringLiteral(
+            "QFrame {"
+            " border: none;"
+            " border-top: 1px solid %1;"
+            "}"
+        ).arg(CreatorColors::Border.name())
     );
 }

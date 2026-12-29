@@ -4,8 +4,10 @@
 #include <QSize>
 #include "StyleResources.h"
 
+class QFrame;
 class QPainter;
 class QStyleOption;
+class QTableWidget;
 class QWidget;
 
 class CreatorStyle final : public QProxyStyle
@@ -34,6 +36,8 @@ public:
     static void applyMenuText(QWidget *widget);
     static void applyMenuSection(QWidget *widget);
     static void applySecondaryText(QWidget *widget);
+    static void applyTableStyle(QTableWidget *table);
+    static void applyTableRowSeparator(QFrame *separator);
 
 private:
     static void applyTextStyle(QWidget *widget, double pointSize, int weight, const QColor &color, bool italic = false);

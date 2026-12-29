@@ -17,6 +17,7 @@
 #include "../states/ErrorState.h"
 #include "../states/LoadingState.h"
 #include "../../localization/LocalizationService.h"
+#include "../../style/CreatorStyle.h"
 #include "../../style/StyleResources.h"
 
 template <typename T>
@@ -50,6 +51,7 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     stateStack_->addWidget(errorState_);
 
     tableWidget_->setShowGrid(false);
+    CreatorStyle::applyTableStyle(tableWidget_);
     tableWidget_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tableWidget_->setSelectionBehavior(QAbstractItemView::SelectRows);
     tableWidget_->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -408,26 +410,42 @@ void ContentList<T>::displayItems()
             for (std::size_t column = 0; column < tableColumns_.size(); ++column)
             {
                 const TableColumn &tableColumn = tableColumns_[column];
+                QWidget *cellWidget = nullptr;
 
-                if (!tableColumn.cellFactory)
-                    continue;
+                if (tableColumn.cellFactory)
+                    cellWidget = tableColumn.cellFactory(item);
 
-                QWidget *cellWidget = tableColumn.cellFactory(item);
+                auto *cellContainer = new QWidget(tableWidget_);
+                auto *cellLayout = new QVBoxLayout(cellContainer);
+                cellLayout->setContentsMargins(12, 8, 12, 0);
+                cellLayout->setSpacing(0);
 
                 if (cellWidget != nullptr)
-                    tableWidget_->setCellWidget(static_cast<int>(row), static_cast<int>(column), cellWidget);
+                    cellLayout->addWidget(cellWidget);
+
+                if (row + 1 < visibleItems_.size())
+                {
+                    auto *separator = new QFrame(cellContainer);
+                    separator->setFrameShape(QFrame::HLine);
+                    separator->setFixedHeight(1);
+                    CreatorStyle::applyTableRowSeparator(separator);
+                    cellLayout->addWidget(separator);
+                }
+
+                tableWidget_->setCellWidget(static_cast<int>(row), static_cast<int>(column), cellContainer);
             }
         }
 
         tableWidget_->resizeRowsToContents();
         layout_->addWidget(tableWidget_, 0, 0, 1, 2);
         tableWidget_->show();
+
         itemCount_ = static_cast<int>(visibleItems_.size());
     }
     else
-    {   
+    {
         for (const SearchableItem *item : visibleItems_)
-        addItem(itemFactory_(item->value));
+            addItem(itemFactory_(item->value));
     }
 
     if (itemCount_ == 0)
