@@ -3,6 +3,7 @@
 
 #include <QDate>
 #include <QHash>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QtMath>
@@ -15,6 +16,7 @@
 #include "../../components/entity/ContentList.h"
 #include "../../components/entity/MetadataView.h"
 #include "../../components/layout/Header.h"
+#include "../../components/layout/Toolbar.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/StyleResources.h"
 #include "../../../application/objects/ObjectService.h"
@@ -60,7 +62,71 @@ ObjectsPage::ObjectsPage(
     );
 
     objectList_->setEmptyState(QString(), localization_.text(QStringLiteral("objects.empty.description")));
+    
+    auto *toolbar = new Toolbar(this);
+    toolbar->setSearchVisible(true);
+    toolbar->setSortVisible(true);
+    toolbar->setSortOptions({
+        {QStringLiteral("name"), localization_.text(QStringLiteral("common.label.name"))},
+        {QStringLiteral("deadline"), localization_.text(QStringLiteral("objects.deadline"))},
+        {QStringLiteral("progress"), localization_.text(QStringLiteral("common.label.progress"))}
+    });
+    toolbar->setViewSwitcherVisible(true);
+    toolbar->setViewModeTooltips(
+        localization_.text(QStringLiteral("toolbar.view.single_column")),
+        localization_.text(QStringLiteral("toolbar.view.two_columns")),
+        localization_.text(QStringLiteral("toolbar.view.table"))
+    );
+    toolbar->setResultCountVisible(true);
+    toolbar->setResultCountFormat(localization_.text(QStringLiteral("toolbar.results_count")));
+
+    objectList_->setSortCriteria(
+    {
+        {
+            QStringLiteral("name"),
+            [](const Object &left, const Object &right)
+            {
+                return left.name < right.name;
+            }
+        },
+        {
+            QStringLiteral("deadline"),
+            [](const Object &left, const Object &right)
+            {
+                if (left.deadlineAt.has_value() != right.deadlineAt.has_value())
+                    return left.deadlineAt.has_value();
+
+                if (!left.deadlineAt.has_value())
+                    return false;
+
+                return left.deadlineAt.value() < right.deadlineAt.value();
+            }
+        },
+        {
+            QStringLiteral("progress"),
+            [](const Object &left, const Object &right)
+            {
+                if (left.progress.has_value() != right.progress.has_value())
+                    return left.progress.has_value();
+
+                if (!left.progress.has_value())
+                    return false;
+
+                return left.progress.value() < right.progress.value();
+            }
+        }
+    });
+
+    objectList_->setRowActivatedHandler(
+        [this](const Object &object)
+        {
+            emit objectOpenRequested(object.id);
+        }
+    );
+    objectList_->connectToolbar(toolbar);
+
     layout->addWidget(header);
+    layout->addWidget(toolbar);
     layout->addWidget(objectList_, 1);
 
     objectList_->setRetryHandler(
@@ -86,6 +152,59 @@ void ObjectsPage::reload()
 
         for (const ObjectType &objectType : objectTypes)
             objectTypesById.insert(objectType.id, objectType);
+
+        objectList_->setTableColumns({
+            {
+                QStringLiteral("name"),
+                localization_.text(QStringLiteral("common.label.name")),
+                [](const Object &object) -> QWidget *
+                {
+                    return new QLabel(QString::fromStdString(object.name));
+                }
+            },
+            {
+                QStringLiteral("type"),
+                localization_.text(QStringLiteral("objects.type")),
+                [this, objectTypesById](const Object &object) -> QWidget *
+                {
+                    QString typeName;
+
+                    if (object.objectTypeId.has_value())
+                    {
+                        const auto iterator = objectTypesById.constFind(object.objectTypeId.value());
+
+                        if (iterator != objectTypesById.cend())
+                            typeName = QString::fromStdString(iterator.value().name);
+                    }
+
+                    return new QLabel(typeName);
+                }
+            },
+            {
+                QStringLiteral("progress"),
+                localization_.text(QStringLiteral("common.label.progress")),
+                [](const Object &object) -> QWidget *
+                {
+                    const QString value = object.progress.has_value()
+                        ? QString::number(qRound(object.progress.value())) + QStringLiteral("%")
+                        : QString();
+
+                    return new QLabel(value);
+                }
+            },
+            {
+                QStringLiteral("deadline"),
+                localization_.text(QStringLiteral("objects.deadline")),
+                [](const Object &object) -> QWidget *
+                {
+                    const QString value = object.deadlineAt.has_value()
+                        ? QString::fromStdString(object.deadlineAt.value())
+                        : QString();
+
+                    return new QLabel(value);
+                }
+            }
+        });
 
         objectList_->setItems(
             objects,
