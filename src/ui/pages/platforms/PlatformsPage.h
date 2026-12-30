@@ -21,6 +21,9 @@ public:
     void reload();
 
 private:
+    void editPlatform(const Platform &platform);
+    void deletePlatform(const Platform &platform);
+    
     PlatformService &platformService_;
     LocalizationService &localization_;
 
