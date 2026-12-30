@@ -3,6 +3,7 @@
 #include <functional>
 #include <vector>
 
+#include <QMetaObject>
 #include <QString>
 #include <QWidget>
 
@@ -119,6 +120,9 @@ private:
     ViewMode viewMode_{ViewMode::SingleColumnCards};
     RetryHandler retryHandler_;
     ResultCountChangedHandler resultCountChangedHandler_;
+    QMetaObject::Connection searchTextConnection_;
+    QMetaObject::Connection sortConnection_;
+    QMetaObject::Connection viewModeConnection_;
     QString searchText_;
     std::vector<FilterPredicate> filters_;
     std::vector<SortCriterion> sortCriteria_;

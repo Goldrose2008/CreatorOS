@@ -3,6 +3,7 @@
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QLayoutItem>
+#include <QPointer>
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QStringList>
@@ -13,6 +14,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "../layout/Toolbar.h"
 #include "../states/EmptyState.h"
 #include "../states/ErrorState.h"
 #include "../states/LoadingState.h"
@@ -98,6 +100,98 @@ ContentList<T>::ContentList(LocalizationService &localization, QWidget *parent)
     );
 
     showList();
+}
+
+template <typename T>
+void ContentList<T>::connectToolbar(Toolbar *toolbar)
+{
+    QObject::disconnect(searchTextConnection_);
+    QObject::disconnect(sortConnection_);
+    QObject::disconnect(viewModeConnection_);
+
+    searchTextConnection_ = QMetaObject::Connection();
+    sortConnection_ = QMetaObject::Connection();
+    viewModeConnection_ = QMetaObject::Connection();
+
+    if (toolbar == nullptr)
+    {
+        setResultCountChangedHandler({});
+        return;
+    }
+
+    searchTextConnection_ = connect(
+        toolbar,
+        &Toolbar::searchTextChanged,
+        this,
+        [this](const QString &text)
+        {
+            setSearchText(text);
+        }
+    );
+
+    sortConnection_ = connect(
+        toolbar,
+        &Toolbar::sortChanged,
+        this,
+        [this](const QString &criterionId, bool ascending)
+        {
+            setSort(criterionId, ascending);
+        }
+    );
+
+    viewModeConnection_ = connect(
+        toolbar,
+        &Toolbar::viewModeChanged,
+        this,
+        [this](Toolbar::ViewMode mode)
+        {
+            switch (mode)
+            {
+                case Toolbar::ViewMode::SingleColumnCards:
+                    setViewMode(ViewMode::SingleColumnCards);
+                    break;
+
+                case Toolbar::ViewMode::TwoColumnCards:
+                    setViewMode(ViewMode::TwoColumnCards);
+                    break;
+
+                case Toolbar::ViewMode::Table:
+                    setViewMode(ViewMode::Table);
+                    break;
+            }
+        }
+    );
+
+    setSearchText(toolbar->searchText());
+    const QString sortCriterionId = toolbar->sortFieldId();
+
+    if (!sortCriterionId.isEmpty())
+        setSort(sortCriterionId, toolbar->sortAscending());
+
+    switch (toolbar->viewMode())
+    {
+        case Toolbar::ViewMode::SingleColumnCards:
+            setViewMode(ViewMode::SingleColumnCards);
+            break;
+
+        case Toolbar::ViewMode::TwoColumnCards:
+            setViewMode(ViewMode::TwoColumnCards);
+            break;
+
+        case Toolbar::ViewMode::Table:
+            setViewMode(ViewMode::Table);
+            break;
+    }
+
+    const QPointer<Toolbar> toolbarGuard(toolbar);
+
+    setResultCountChangedHandler(
+        [toolbarGuard](int count)
+        {
+            if (toolbarGuard)
+                toolbarGuard->setResultCount(count);
+        }
+    );
 }
 
 template <typename T>
