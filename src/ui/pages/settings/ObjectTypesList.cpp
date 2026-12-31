@@ -21,6 +21,7 @@
 #include "../../components/entity/ContentList.h"
 #include "../../components/forms/ConfirmModal.h"
 #include "../../components/layout/Header.h"
+#include "../../components/layout/Toolbar.h"
 #include "../../localization/LocalizationService.h"
 #include "../../style/CreatorStyle.h"
 #include "../../style/StyleResources.h"
@@ -49,7 +50,16 @@ ObjectTypesList::ObjectTypesList(
     header->addAction(createButton);
     
     objectTypesList_->setEmptyState(QString(), localization_.text(QStringLiteral("object_types.empty.description")));
+
+    auto *toolbar = new Toolbar(this);
+    toolbar->setSearchVisible(true);
+    toolbar->setResultCountVisible(true);
+    toolbar->setResultCountFormat(localization_.text(QStringLiteral("toolbar.results_count")));
+
+    objectTypesList_->connectToolbar(toolbar);
+
     layout->addWidget(header);
+    layout->addWidget(toolbar);
     layout->addWidget(objectTypesList_, 1);
 
     objectTypesList_->setRetryHandler(
