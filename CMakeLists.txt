@@ -115,22 +115,22 @@ qt_add_executable(CreatorOS
     src/ui/navigation/NavigationController.cpp
     src/ui/navigation/NavigationController.h
 
-    src/ui/pages/objects/ObjectsPage.cpp
-    src/ui/pages/objects/ObjectsPage.h
+    src/ui/pages/objects/ObjectsList.cpp
+    src/ui/pages/objects/ObjectsList.h
     src/ui/pages/objects/ObjectDetailsPage.cpp
     src/ui/pages/objects/ObjectDetailsPage.h
     src/ui/pages/objects/ObjectEditorDialog.cpp
     src/ui/pages/objects/ObjectEditorDialog.h
 
-    src/ui/pages/platforms/PlatformsPage.cpp
-    src/ui/pages/platforms/PlatformsPage.h
+    src/ui/pages/platforms/PlatformsList.cpp
+    src/ui/pages/platforms/PlatformsList.h
     src/ui/pages/platforms/PlatformEditorDialog.cpp
     src/ui/pages/platforms/PlatformEditorDialog.h
 
     src/ui/pages/settings/ObjectTypeEditorDialog.cpp
     src/ui/pages/settings/ObjectTypeEditorDialog.h
-    src/ui/pages/settings/ObjectTypesPage.cpp
-    src/ui/pages/settings/ObjectTypesPage.h
+    src/ui/pages/settings/ObjectTypesList.cpp
+    src/ui/pages/settings/ObjectTypesList.h
     src/ui/pages/settings/PlatformSettingsPage.cpp
     src/ui/pages/settings/PlatformSettingsPage.h
     src/ui/shell/AppShell.cpp

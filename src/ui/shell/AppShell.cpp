@@ -14,10 +14,10 @@
 #include "../navigation/NavigationController.h"
 #include "../navigation/CurrentPage.h"
 #include "../pages/objects/ObjectDetailsPage.h"
-#include "../pages/objects/ObjectsPage.h"
-#include "../pages/platforms/PlatformsPage.h"
+#include "../pages/objects/ObjectsList.h"
+#include "../pages/platforms/PlatformsList.h"
 #include "../pages/settings/PlatformSettingsPage.h"
-#include "../pages/settings/ObjectTypesPage.h"
+#include "../pages/settings/ObjectTypesList.h"
 #include "../style/CreatorStyle.h"
 #include "../style/StyleResources.h"
 #include "../../application/objects/ObjectService.h"
@@ -65,14 +65,14 @@ AppShell::AppShell(
 
     addDebugPlaceholderPage(QStringLiteral("home"));
 
-    auto *objectsPage = new ObjectsPage(objectService, objectTypeService, *localization_, workspace_);
-    navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsPage});
+    auto *objectsList = new ObjectsList(objectService, objectTypeService, *localization_, workspace_);
+    navigation_->addPage(CurrentPage{QStringLiteral("objects"), objectsList});
     auto *objectDetailsPage = new ObjectDetailsPage(objectService, objectTypeService, *localization_, workspace_);
     navigation_->addPage(CurrentPage{QStringLiteral("objects/details"), objectDetailsPage});
 
     connect(
-        objectsPage,
-        &ObjectsPage::objectOpenRequested,
+        objectsList,
+        &ObjectsList::objectOpenRequested,
         this,
         [this, objectDetailsPage](std::int64_t objectId)
         {
@@ -91,18 +91,18 @@ AppShell::AppShell(
         }
     );
 
-    auto *platformsPage = new PlatformsPage(platformService, *localization_, workspace_);
-    navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsPage});
+    auto *platformsList = new PlatformsList(platformService, *localization_, workspace_);
+    navigation_->addPage(CurrentPage{QStringLiteral("platforms"), platformsList});
 
     addDebugPlaceholderPage(QStringLiteral("planning"));
     addDebugPlaceholderPage(QStringLiteral("library"));
     addDebugPlaceholderPage(QStringLiteral("analytics"));
 
 // Настройки
-    auto *objectTypesPage = new ObjectTypesPage(objectTypeService, *localization_, workspace_);
+    auto *objectTypesList = new ObjectTypesList(objectTypeService, *localization_, workspace_);
     auto *platformSettingsPage = new PlatformSettingsPage(platformService, *localization_, workspace_);
 
-    navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesPage});
+    navigation_->addPage(CurrentPage{QStringLiteral("settings/object-types"), objectTypesList});
     navigation_->addPage(CurrentPage{QStringLiteral("settings/platform"), platformSettingsPage});
     
     connect(
@@ -164,20 +164,20 @@ AppShell::AppShell(
         navigation_,
         &NavigationController::currentPageChanged,
         this,
-        [objectsPage](const QString &route)
+        [objectsList](const QString &route)
         {
             if (route == QStringLiteral("objects"))
-                objectsPage->reload();
+                objectsList->reload();
         });    
 
     connect(
         navigation_,
         &NavigationController::currentPageChanged,
         this,
-        [objectTypesPage](const QString &route)
+        [objectTypesList](const QString &route)
         {
             if (route == QStringLiteral("settings/object-types"))
-                objectTypesPage->reload();
+                objectTypesList->reload();
         }
     );
 

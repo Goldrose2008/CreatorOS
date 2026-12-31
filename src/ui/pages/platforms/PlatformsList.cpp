@@ -1,4 +1,4 @@
-#include "PlatformsPage.h"
+#include "PlatformsList.h"
 
 #include <exception>
 #include <stdexcept>
@@ -24,7 +24,7 @@
 #include "../../../domain/models/Platform.h"
 #include "../../../domain/models/PlatformServiceInfo.h"
 
-PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationService &localization, QWidget *parent)
+PlatformsList::PlatformsList(PlatformService &platformService, LocalizationService &localization, QWidget *parent)
     : QWidget(parent),
       platformService_(platformService),
       localization_(localization),
@@ -133,7 +133,7 @@ PlatformsPage::PlatformsPage(PlatformService &platformService, LocalizationServi
     reload();
 }
 
-void PlatformsPage::reload()
+void PlatformsList::reload()
 {
     platformList_->showLoading();
 
@@ -331,7 +331,7 @@ void PlatformsPage::reload()
     }
 }
 
-void PlatformsPage::editPlatform(const Platform &platform)
+void PlatformsList::editPlatform(const Platform &platform)
 {
     PlatformEditorDialog dialog(platformService_, localization_, this, platform);
 
@@ -339,7 +339,7 @@ void PlatformsPage::editPlatform(const Platform &platform)
         reload();
 }
 
-void PlatformsPage::deletePlatform(const Platform &platform)
+void PlatformsList::deletePlatform(const Platform &platform)
 {
     ConfirmModal::confirm(this,
         localization_.text(QStringLiteral("common.dialog.delete.title")),

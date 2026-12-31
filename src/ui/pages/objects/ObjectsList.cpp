@@ -1,5 +1,5 @@
 
-#include "ObjectsPage.h"
+#include "ObjectsList.h"
 
 #include <QDate>
 #include <QHash>
@@ -24,7 +24,7 @@
 #include "../../../domain/models/Object.h"
 #include "../../../domain/models/ObjectType.h"
 
-ObjectsPage::ObjectsPage(
+ObjectsList::ObjectsList(
     ObjectService &objectService,
     ObjectTypeService &objectTypeService,
     LocalizationService &localization,
@@ -139,7 +139,7 @@ ObjectsPage::ObjectsPage(
     reload();
 }
 
-void ObjectsPage::reload()
+void ObjectsList::reload()
 {
     objectList_->showLoading();
 

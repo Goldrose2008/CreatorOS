@@ -1,23 +1,25 @@
+
 #pragma once
 
 #include <QWidget>
-
+#include <QString>
 #include <cstdint>
-#include <unordered_map>
 
-#include "../../../domain/models/ObjectType.h"
-
-template <typename T>
-class ContentList;
 class LocalizationService;
+class ObjectService;
 class ObjectTypeService;
+struct Object;
 
-class ObjectTypesPage final : public QWidget
+template <typename T> 
+class ContentList;
+
+class ObjectsList final : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit ObjectTypesPage(
+    explicit ObjectsList(
+        ObjectService &objectService,
         ObjectTypeService &objectTypeService,
         LocalizationService &localization,
         QWidget *parent = nullptr
@@ -25,9 +27,13 @@ public:
 
     void reload();
 
+signals:
+    void objectOpenRequested(std::int64_t objectId);
+
 private:
+    ObjectService &objectService_;
     ObjectTypeService &objectTypeService_;
     LocalizationService &localization_;
-    ContentList<ObjectType> *objectTypesList_;
-    std::unordered_map<std::int64_t, ObjectType> editedObjectTypes_;
+
+    ContentList<Object> *objectList_;
 };

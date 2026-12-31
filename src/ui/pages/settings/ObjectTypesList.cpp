@@ -1,4 +1,4 @@
-#include "ObjectTypesPage.h"
+#include "ObjectTypesList.h"
 
 #include <QDialog>
 #include <QFrame>
@@ -27,7 +27,7 @@
 #include "../../../application/object_types/ObjectTypeService.h"
 #include "../../../domain/models/ObjectType.h"
 
-ObjectTypesPage::ObjectTypesPage(
+ObjectTypesList::ObjectTypesList(
     ObjectTypeService &objectTypeService,
     LocalizationService &localization,
     QWidget *parent
@@ -75,7 +75,7 @@ ObjectTypesPage::ObjectTypesPage(
     reload();
 }
 
-void ObjectTypesPage::reload()
+void ObjectTypesList::reload()
 {
     objectTypesList_->showLoading();
 

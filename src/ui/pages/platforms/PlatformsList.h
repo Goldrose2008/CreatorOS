@@ -11,12 +11,12 @@ class ContentList;
 class LocalizationService;
 class PlatformService;
 
-class PlatformsPage final : public QWidget
+class PlatformsList final : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit PlatformsPage(PlatformService &platformService, LocalizationService &localization, QWidget *parent = nullptr);
+    explicit PlatformsList(PlatformService &platformService, LocalizationService &localization, QWidget *parent = nullptr);
 
     void reload();
 
