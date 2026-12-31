@@ -4,9 +4,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QLineEdit>
 #include <QMessageBox>
-#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QStringList>
 #include <QToolButton>
@@ -109,12 +107,7 @@ void ObjectTypesList::reload()
             },
             [this, canDelete](const ObjectType &storedObjectType) -> QWidget *
             {
-                ObjectType objectType = storedObjectType;
-                const auto edited = editedObjectTypes_.find(objectType.id);
-
-                if (edited != editedObjectTypes_.end())
-                    objectType = edited->second;
-
+                const ObjectType objectType = storedObjectType;
                 auto *section = new QFrame(objectTypesList_);
                 auto *sectionLayout = new QVBoxLayout(section);
 
@@ -161,22 +154,10 @@ void ObjectTypesList::reload()
                 descriptionLabel->setText(localization_.text(QStringLiteral("common.label.description")) + QStringLiteral(": ") + (objectType.description.has_value()
                     ? QString::fromStdString(objectType.description.value()) : localization_.text(QStringLiteral("object_types.description.empty"))));
 
-                auto *nameEdit = new QLineEdit(detailsWidget);
-                nameEdit->setText(QString::fromStdString(objectType.name));
-                auto *descriptionEdit = new QPlainTextEdit(detailsWidget);
-
-                if (objectType.description.has_value())
-                    descriptionEdit->setPlainText(QString::fromStdString(objectType.description.value()));
-
-                descriptionEdit->setMinimumHeight(80);
                 detailsLayout->addWidget(nameLabel);
                 detailsLayout->addWidget(descriptionLabel);
-                detailsLayout->addWidget(nameEdit);
-                detailsLayout->addWidget(descriptionEdit);
 
                 detailsWidget->setVisible(false);
-                nameEdit->setVisible(false);
-                descriptionEdit->setVisible(false);
                 sectionLayout->addWidget(detailsWidget);
 
                 connect(
@@ -194,45 +175,12 @@ void ObjectTypesList::reload()
                     editButton,
                     &QPushButton::clicked,
                     section,
-                    [this, objectType, expandButton, nameLabel, descriptionLabel, nameEdit, descriptionEdit, editButton]()
+                    [this, objectType]()
                     {
-                        if (!expandButton->isChecked())
-                            expandButton->setChecked(true);
+                        ObjectTypeEditorDialog dialog(objectTypeService_, localization_, this, objectType);
 
-                        const bool editing = nameEdit->isVisible();
-
-                        if (!editing)
-                        {
-                            nameLabel->setVisible(false);
-                            descriptionLabel->setVisible(false);
-                            nameEdit->setVisible(true);
-                            descriptionEdit->setVisible(true);
-                            nameEdit->setFocus();
-                            editButton->setText(localization_.text(QStringLiteral("common.action.done")));
-                        }
-                        else
-                        {
-                            ObjectType editedObjectType = objectType;
-                            editedObjectType.name = nameEdit->text().toStdString();
-                            const QString description = descriptionEdit->toPlainText();
-
-                            if (description.trimmed().isEmpty())
-                                editedObjectType.description = std::nullopt;
-                            else
-                                editedObjectType.description = description.toStdString();
-
-                            editedObjectTypes_[objectType.id] = editedObjectType;
-                            nameLabel->setText(localization_.text(QStringLiteral("common.label.name")) + QStringLiteral(": ") + nameEdit->text());
-
-                            descriptionLabel->setText(localization_.text(QStringLiteral("common.label.description")) + QStringLiteral(": ") + (editedObjectType.description.has_value()
-                                ? QString::fromStdString(editedObjectType.description.value()) : localization_.text(QStringLiteral("object_types.description.empty"))));
-
-                            nameEdit->setVisible(false);
-                            descriptionEdit->setVisible(false);
-                            nameLabel->setVisible(true);
-                            descriptionLabel->setVisible(true);
-                            editButton->setText(localization_.text(QStringLiteral("common.action.edit")));
-                        }
+                        if (dialog.exec() == QDialog::Accepted)
+                            reload();
                     }
                 );
 
@@ -261,7 +209,6 @@ void ObjectTypesList::reload()
                                         return;
                                     }
 
-                                    editedObjectTypes_.erase(objectType.id);
                                     reload();
                                 }
                                 catch (const std::invalid_argument &)

@@ -5,13 +5,14 @@
 #include <QString>
 #include <cstdint>
 
+class QWidget;
+
+template <typename T> 
+class ContentList;
 class LocalizationService;
 class ObjectService;
 class ObjectTypeService;
 struct Object;
-
-template <typename T> 
-class ContentList;
 
 class ObjectsList final : public QWidget
 {
@@ -36,4 +37,7 @@ private:
     LocalizationService &localization_;
 
     ContentList<Object> *objectList_;
+
+    void editObject(const Object &object);
+    QWidget *createActions(const Object &object);
 };

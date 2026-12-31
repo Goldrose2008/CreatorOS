@@ -3,7 +3,6 @@
 #include <QWidget>
 
 #include <cstdint>
-#include <unordered_map>
 
 #include "../../../domain/models/ObjectType.h"
 
@@ -29,5 +28,4 @@ private:
     ObjectTypeService &objectTypeService_;
     LocalizationService &localization_;
     ContentList<ObjectType> *objectTypesList_;
-    std::unordered_map<std::int64_t, ObjectType> editedObjectTypes_;
 };

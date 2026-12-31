@@ -3,6 +3,7 @@
 
 #include <QDate>
 #include <QHash>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -203,6 +204,14 @@ void ObjectsList::reload()
 
                     return new QLabel(value);
                 }
+            },
+            {
+                QStringLiteral("actions"),
+                QString(),
+                [this](const Object &object) -> QWidget *
+                {
+                    return createActions(object);
+                }
             }
         });
 
@@ -241,6 +250,8 @@ void ObjectsList::reload()
                         emit objectOpenRequested(object.id);
                     }
                 );
+
+                item->addAction(createActions(object));
 
                 QList<MetadataItem> metadataItems;
 
@@ -305,4 +316,35 @@ void ObjectsList::reload()
     {
         objectList_->showError();
     }
+}
+
+
+void ObjectsList::editObject(const Object &object)
+{
+    ObjectEditorDialog dialog(objectService_, objectTypeService_, localization_, this, object);
+
+    if (dialog.exec() == QDialog::Accepted)
+        reload();
+}
+
+QWidget *ObjectsList::createActions(const Object &object)
+{
+    auto *container = new QWidget();
+    auto *actionsLayout = new QHBoxLayout(container);
+    actionsLayout->setContentsMargins(0, 0, 0, 0);
+    actionsLayout->setSpacing(CreatorMetrics::SpacingSmall);
+    auto *editButton = new QPushButton(localization_.text(QStringLiteral("common.action.edit")), container);
+    actionsLayout->addWidget(editButton);
+
+    connect(
+        editButton,
+        &QPushButton::clicked,
+        this,
+        [this, object]()
+        {
+            editObject(object);
+        }
+    );
+
+    return container;
 }
